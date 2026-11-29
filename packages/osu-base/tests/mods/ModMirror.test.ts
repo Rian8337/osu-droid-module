@@ -45,3 +45,11 @@ test("Test toString", () => {
     mod.flippedAxes.value = Axes.Both;
     expect(mod.toString()).toBe("MR (↔, ↕)");
 });
+
+test("Test flipped axes display", () => {
+    const { flippedAxes } = new ModMirror();
+
+    expect(flippedAxes.formatValue(Axes.X)).toBe("Horizontal");
+    expect(flippedAxes.formatValue(Axes.Y)).toBe("Vertical");
+    expect(flippedAxes.formatValue(Axes.Both)).toBe("Both");
+});

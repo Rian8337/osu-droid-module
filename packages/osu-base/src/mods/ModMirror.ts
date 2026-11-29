@@ -41,6 +41,18 @@ export class ModMirror
         "The axes to reflect the hit objects along.",
         Axes.X,
         [Axes.X, Axes.Y, Axes.Both],
+        (axes) => {
+            switch (axes) {
+                case Axes.X:
+                    return "Horizontal";
+
+                case Axes.Y:
+                    return "Vertical";
+
+                case Axes.Both:
+                    return "Both";
+            }
+        },
     );
 
     override isCompatibleWith(other: Mod): boolean {
