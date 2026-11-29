@@ -9,6 +9,7 @@ import { SequenceHitSampleInfo } from "./SequenceHitSampleInfo";
 import { TimedHitSampleInfo } from "./TimedHitSampleInfo";
 import { Modes } from "../../constants/Modes";
 import { BeatmapDifficulty } from "../sections/BeatmapDifficulty";
+import { pure } from "../../utils/pure";
 
 /**
  * Represents a spinner in a beatmap.
@@ -17,11 +18,13 @@ import { BeatmapDifficulty } from "../sections/BeatmapDifficulty";
  * position of a spinner is always at 256x192.
  */
 export class Spinner extends HitObject {
-    private static readonly baseSpinnerSpinSample =
-        /* @__PURE__ */ new BankHitSampleInfo("spinnerspin");
+    private static readonly baseSpinnerSpinSample = pure(
+        () => new BankHitSampleInfo("spinnerspin"),
+    );
 
-    private static readonly baseSpinnerBonusSample =
-        /* @__PURE__ */ new BankHitSampleInfo("spinnerbonus");
+    private static readonly baseSpinnerBonusSample = pure(
+        () => new BankHitSampleInfo("spinnerbonus"),
+    );
 
     private _endTime: number;
 

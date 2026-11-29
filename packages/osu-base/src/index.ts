@@ -210,6 +210,7 @@ export * from "./utils/path";
 export * from "./utils/PathApproximator";
 export * from "./utils/Playfield";
 export * from "./utils/Precision";
+export * from "./utils/pure";
 export * from "./utils/RGBColor";
 export * from "./utils/SliderPath";
 export * from "./utils/Utils";
