@@ -1,3 +1,4 @@
+import { describe, expect, test } from "vitest";
 import { BeatmapDifficulty, ModEasy, ModMap, Modes } from "../../src";
 import { ModReplayV6 } from "../../src/mods/ModReplayV6";
 

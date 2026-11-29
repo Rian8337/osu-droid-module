@@ -122,7 +122,7 @@ export class DroidReading extends HarmonicSkill {
     ): number {
         let difficulty = DroidReadingEvaluator.evaluateDifficultyOf(
             current,
-            this.mods
+            this.mods,
         );
 
         if (this.mods.has(ModRelax)) {

@@ -14,10 +14,7 @@ export abstract class OsuFlowAimEvaluator {
         current: OsuDifficultyHitObject,
         withSliders: boolean,
     ): number {
-        if (
-            current.object instanceof Spinner ||
-            current.index <= 1
-        ) {
+        if (current.object instanceof Spinner || current.index <= 1) {
             return 0;
         }
 
@@ -33,7 +30,12 @@ export abstract class OsuFlowAimEvaluator {
             ? last.lazyJumpDistance
             : last.jumpDistance;
 
-        const currentVelocity = this.calculateCurrentVelocity(current, last, currentDistance, withSliders);
+        const currentVelocity = this.calculateCurrentVelocity(
+            current,
+            last,
+            currentDistance,
+            withSliders,
+        );
         const prevVelocity = prevDistance / last.strainTime;
 
         let flowDifficulty = currentVelocity;
@@ -42,7 +44,11 @@ export abstract class OsuFlowAimEvaluator {
         flowDifficulty *= this.calculateAngularVelocityBonus(current, last);
 
         flowDifficulty += this.calculateAcuteAngleBonus(
-            current, last, lastLast, next, currentVelocity
+            current,
+            last,
+            lastLast,
+            next,
+            currentVelocity,
         );
 
         flowDifficulty += this.calculateVelocityChangeBonus(
@@ -51,12 +57,8 @@ export abstract class OsuFlowAimEvaluator {
             currentVelocity,
             prevVelocity,
             currentDistance,
-            this.calculateOverlapWeight(
-                current,
-                last,
-                lastLast
-            ),
-            withSliders
+            this.calculateOverlapWeight(current, last, lastLast),
+            withSliders,
         );
 
         if (current.object instanceof Slider && withSliders) {
@@ -76,10 +78,14 @@ export abstract class OsuFlowAimEvaluator {
         );
     }
 
-    private static calculateRhythmChangeBonus(current: OsuDifficultyHitObject, last: OsuDifficultyHitObject): number {
+    private static calculateRhythmChangeBonus(
+        current: OsuDifficultyHitObject,
+        last: OsuDifficultyHitObject,
+    ): number {
         const bonus = Math.pow(
             (Math.max(current.strainTime, last.strainTime) -
-                Math.min(current.strainTime, last.strainTime)) / 50,
+                Math.min(current.strainTime, last.strainTime)) /
+                50,
             4,
         );
 
@@ -90,7 +96,10 @@ export abstract class OsuFlowAimEvaluator {
      * Scales flow difficulty by angular velocity.
      * This nerfs consistent angles whilst buffing "erratic" flow.
      */
-    private static calculateAngularVelocityBonus(current: OsuDifficultyHitObject, last: OsuDifficultyHitObject): number {
+    private static calculateAngularVelocityBonus(
+        current: OsuDifficultyHitObject,
+        last: OsuDifficultyHitObject,
+    ): number {
         if (current.angle === null || last.angle === null) {
             return 1;
         }
@@ -109,15 +118,14 @@ export abstract class OsuFlowAimEvaluator {
         prev: OsuDifficultyHitObject,
         prevPrev: OsuDifficultyHitObject,
         next: OsuDifficultyHitObject | null,
-        currentVelocity: number
+        currentVelocity: number,
     ): number {
         if (current.angle === null || typeof next?.angle !== "number") {
             return 0;
         }
 
-        const currentAcuteness = OsuSnapAimEvaluator.calculateAcuteAngleAcuteness(
-            current.angle,
-        );
+        const currentAcuteness =
+            OsuSnapAimEvaluator.calculateAcuteAngleAcuteness(current.angle);
 
         const nextAcuteness = OsuSnapAimEvaluator.calculateAcuteAngleAcuteness(
             next.angle,
@@ -159,14 +167,15 @@ export abstract class OsuFlowAimEvaluator {
         } else {
             acuteness = nextAcuteness;
 
-            overlapWeight = this.calculateOverlapWeight(
-                next,
-                current,
-                prev,
-            );
+            overlapWeight = this.calculateOverlapWeight(next, current, prev);
         }
 
-        return currentVelocity * acuteness * overlapWeight * this.acuteAngleMultiplier;
+        return (
+            currentVelocity *
+            acuteness *
+            overlapWeight *
+            this.acuteAngleMultiplier
+        );
     }
 
     private static calculateVelocityChangeBonus(
@@ -176,7 +185,7 @@ export abstract class OsuFlowAimEvaluator {
         prevVelocity: number,
         currentDistance: number,
         overlappedNotesWeight: number,
-        withSliders: boolean
+        withSliders: boolean,
     ): number {
         if (Math.max(prevVelocity, currentVelocity) === 0) {
             return 0;
@@ -188,8 +197,14 @@ export abstract class OsuFlowAimEvaluator {
 
         const velocityDistanceCap = current.normalizedDiameter * 1.1;
 
-        currentVelocity = Math.min(currentVelocity, velocityDistanceCap / current.strainTime);
-        prevVelocity = Math.min(prevVelocity, velocityDistanceCap / last.strainTime);
+        currentVelocity = Math.min(
+            currentVelocity,
+            velocityDistanceCap / current.strainTime,
+        );
+        prevVelocity = Math.min(
+            prevVelocity,
+            velocityDistanceCap / last.strainTime,
+        );
 
         // Scale with ratio of difference compared to 0.5 * max distance.
         const distanceRatio = MathUtils.smoothstep(
@@ -199,13 +214,14 @@ export abstract class OsuFlowAimEvaluator {
             1,
         );
 
-        let velocityChangeBonus = Math.abs(prevVelocity - currentVelocity) * distanceRatio;
+        let velocityChangeBonus =
+            Math.abs(prevVelocity - currentVelocity) * distanceRatio;
 
         velocityChangeBonus *= Math.pow(
             Math.min(current.strainTime, last.strainTime) /
                 Math.max(current.strainTime, last.strainTime),
             3,
-        )
+        );
 
         return (
             velocityChangeBonus *
@@ -214,7 +230,9 @@ export abstract class OsuFlowAimEvaluator {
         );
     }
 
-    private static calculateSliderBonus(current: OsuDifficultyHitObject): number {
+    private static calculateSliderBonus(
+        current: OsuDifficultyHitObject,
+    ): number {
         return current.travelDistance / current.travelTime;
     }
 
@@ -222,10 +240,9 @@ export abstract class OsuFlowAimEvaluator {
         current: OsuDifficultyHitObject,
         prev: OsuDifficultyHitObject,
         currentDistance: number,
-        withSliders: boolean
+        withSliders: boolean,
     ): number {
         let currentVelocity = currentDistance / current.strainTime;
-
 
         if (prev.object instanceof Slider && withSliders) {
             // If the last object is a slider, then we extend the travel velocity through the slider into the current object.
@@ -245,7 +262,7 @@ export abstract class OsuFlowAimEvaluator {
     private static calculateOverlapWeight(
         first: OsuDifficultyHitObject,
         second: OsuDifficultyHitObject,
-        third: OsuDifficultyHitObject
+        third: OsuDifficultyHitObject,
     ): number {
         const o1 = this.calculateOverlapFactor(first, second);
         const o2 = this.calculateOverlapFactor(first, third);

@@ -11,6 +11,7 @@ import { Mod } from "./Mod";
 
 import { DecimalModSetting } from "./settings/DecimalModSetting";
 import { NullableIntegerModSetting } from "./settings/NullableIntegerModSetting";
+import { pure } from "../utils/pure";
 
 /**
  * Represents the Random mod.
@@ -18,10 +19,13 @@ import { NullableIntegerModSetting } from "./settings/NullableIntegerModSetting"
 export class ModRandom
     extends Mod
     implements
-    IModApplicableToDroid,
-    IModApplicableToOsu,
-    IModApplicableToBeatmap {
-    private static readonly playfieldDiagonal = Playfield.baseSize.length;
+        IModApplicableToDroid,
+        IModApplicableToOsu,
+        IModApplicableToBeatmap
+{
+    private static readonly playfieldDiagonal = pure(
+        () => Playfield.baseSize.length,
+    );
 
     override readonly name = "Random";
     override readonly acronym = "RD";
@@ -110,11 +114,11 @@ export class ModRandom
                 const totalOffset =
                     // sectionOffset and oneTimeOffset should mainly affect patterns with large spacing.
                     (sectionOffset + oneTimeOffset) *
-                    positionInfo.distanceFromPrevious +
+                        positionInfo.distanceFromPrevious +
                     // flowChangeOffset should mainly affect streams.
                     flowChangeOffset *
-                    (ModRandom.playfieldDiagonal -
-                        positionInfo.distanceFromPrevious);
+                        (ModRandom.playfieldDiagonal -
+                            positionInfo.distanceFromPrevious);
 
                 positionInfo.relativeAngle = this.getRelativeTargetAngle(
                     positionInfo.distanceFromPrevious,
@@ -170,11 +174,11 @@ export class ModRandom
 
         const angle =
             2.16 /
-            (1 +
-                200 *
-                Math.exp(
-                    0.036 * (targetDistance + customOffsetX * 2 - 310),
-                )) +
+                (1 +
+                    200 *
+                        Math.exp(
+                            0.036 * (targetDistance + customOffsetX * 2 - 310),
+                        )) +
             0.5 +
             offset +
             customOffsetY;
@@ -199,7 +203,7 @@ export class ModRandom
         // Exclude new-combo-spam and 1-2-combos.
         const previousObjectStartedCombo =
             positionInfos[Math.max(0, i - 2)].hitObject.indexInCurrentCombo >
-            1 && positionInfos[i - 1].hitObject.isNewCombo;
+                1 && positionInfos[i - 1].hitObject.isNewCombo;
 
         const previousObjectWasOnDownBeat =
             HitObjectGenerationUtils.isHitObjectOnBeat(
@@ -228,7 +232,7 @@ export class ModRandom
         // Exclude new-combo-spam and 1-2-combos.
         const previousObjectStartedCombo =
             positionInfos[Math.max(0, i - 2)].hitObject.indexInCurrentCombo >
-            1 && positionInfos[i - 1].hitObject.isNewCombo;
+                1 && positionInfos[i - 1].hitObject.isNewCombo;
 
         return previousObjectStartedCombo && this.random!.nextDouble() < 0.6;
     }

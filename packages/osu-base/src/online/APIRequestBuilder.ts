@@ -5,7 +5,7 @@ import { RequestResponse } from "./RequestResponse";
 /**
  * The base of API request builders.
  */
-// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters
+// oxlint-disable-next-line typescript/no-unnecessary-type-parameters
 export abstract class APIRequestBuilder<TEndpoint extends string> {
     /**
      * The main point of API host.

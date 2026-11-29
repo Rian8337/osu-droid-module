@@ -1,7 +1,7 @@
 import { BeatmapDifficulty } from "../beatmap/sections/BeatmapDifficulty";
 import { Mod } from "../mods/Mod";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// oxlint-disable-next-line typescript/no-explicit-any
 type ModClass<T extends Mod = Mod> = abstract new (...args: any[]) => T;
 
 /**
@@ -27,7 +27,7 @@ export class ScoreMultiplierCalculator {
          * {@link BeatmapDifficulty} for the beatmap **before** any {@link Mod} application.
          */
         protected readonly difficulty: BeatmapDifficulty | null,
-    ) { }
+    ) {}
 
     /**
      * Defines a score multiplier for the given {@link Mod}.

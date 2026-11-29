@@ -1,3 +1,4 @@
+import { expect, test } from "vitest";
 import { Random } from "../../src";
 
 test("Test 10 repeated nextDouble", () => {

@@ -1,3 +1,4 @@
+import { expect, test } from "vitest";
 import { readFileSync, writeFileSync } from "fs";
 import { join } from "path";
 import {

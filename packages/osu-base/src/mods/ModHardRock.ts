@@ -20,10 +20,11 @@ import { ModReplayV6 } from "./ModReplayV6";
 export class ModHardRock
     extends Mod
     implements
-    IModApplicableToDroid,
-    IModApplicableToOsuStable,
-    IModApplicableToDifficulty,
-    IModApplicableToHitObject {
+        IModApplicableToDroid,
+        IModApplicableToOsuStable,
+        IModApplicableToDifficulty,
+        IModApplicableToHitObject
+{
     override readonly acronym = "HR";
     override readonly name = "Hard Rock";
 
@@ -49,9 +50,9 @@ export class ModHardRock
             // The 0.125 scale that was added before replay version 7 was in screen pixels. We need it in osu! pixels.
             difficulty.cs = CircleSizeCalculator.oldDroidScaleToDroidCS(
                 scale -
-                CircleSizeCalculator.oldDroidScaleScreenPixelsToOsuPixels(
-                    0.125,
-                ),
+                    CircleSizeCalculator.oldDroidScaleScreenPixelsToOsuPixels(
+                        0.125,
+                    ),
             );
         }
 

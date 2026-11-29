@@ -1,3 +1,4 @@
+import { expect, test } from "vitest";
 import { DecimalModSetting, ModObjectScaleTween } from "../../src";
 
 class DummyModObjectScaleTween extends ModObjectScaleTween {

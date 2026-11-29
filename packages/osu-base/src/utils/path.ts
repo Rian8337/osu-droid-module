@@ -52,7 +52,7 @@ function normalizeStringPosix(path: string, allowAboveRoot: boolean): string {
         } else if (code === 47 /*/*/) {
             break;
         } else {
-            code = 47 /*/*/;
+            code = 47; /*/*/
         }
 
         if (code === 47 /*/*/) {

@@ -220,7 +220,6 @@ export abstract class DroidSnapAimEvaluator {
         return velocityChangeBonus * this.velocityChangeMultiplier;
     }
 
-
     private static calculateSliderBonus(
         current: DroidDifficultyHitObject,
     ): number {

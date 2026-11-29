@@ -44,7 +44,7 @@ if (!beatmapInfo.title) {
 
 // Calculate osu!droid difficulty
 const droidRating = new DroidDifficultyCalculator(
-    beatmapInfo.beatmap
+    beatmapInfo.beatmap,
 ).calculate();
 
 console.log(droidRating);
@@ -67,8 +67,8 @@ console.log(rating.osu);
 
 Parameters can be applied to alter the result of the calculation:
 
--   Mods: Modifications that will be considered when calculating the difficulty of a beatmap. Defaults to none.
--   Custom statistics: Used to apply a custom speed multiplier and force AR. Defaults to none.
+- Mods: Modifications that will be considered when calculating the difficulty of a beatmap. Defaults to none.
+- Custom statistics: Used to apply a custom speed multiplier and force AR. Defaults to none.
 
 ```js
 import { MapInfo, MapStats, ModUtil } from "@rian8337/osu-base";
@@ -120,14 +120,14 @@ const rating = new MapStars(beatmapInfo.beatmap);
 
 // osu!droid performance
 const droidPerformance = new DroidPerformanceCalculator(
-    rating.droid.attributes
+    rating.droid.attributes,
 ).calculate();
 
 console.log(droidPerformance);
 
 // osu!standard performance
 const osuPerformance = new OsuPerformanceCalculator(
-    rating.osu.attributes
+    rating.osu.attributes,
 ).calculate();
 
 console.log(osuPerformance);
@@ -137,11 +137,11 @@ console.log(osuPerformance);
 
 Parameters can be passed to alter the result of the calculation:
 
--   Combo: The maximum combo achieved. Defaults to the beatmap's maximum combo.
--   Accuracy: The accuracy achieved. Defaults to 100%.
--   Misses: The amount of misses achieved.
--   Tap penalty: Penalty given from three-finger detection. Only applied for osu!droid gamemode. Defaults to 1.
--   Custom statistics: Used to apply a custom speed multiplier and force AR. Defaults to none.
+- Combo: The maximum combo achieved. Defaults to the beatmap's maximum combo.
+- Accuracy: The accuracy achieved. Defaults to 100%.
+- Misses: The amount of misses achieved.
+- Tap penalty: Penalty given from three-finger detection. Only applied for osu!droid gamemode. Defaults to 1.
+- Custom statistics: Used to apply a custom speed multiplier and force AR. Defaults to none.
 
 ```js
 import { Accuracy, MapInfo, MapStats } from "@rian8337/osu-base";

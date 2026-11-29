@@ -8,7 +8,8 @@ import { DecimalModSetting } from "./settings/DecimalModSetting";
  */
 export class ModWindDown
     extends ModTimeRamp
-    implements IModApplicableToDroid, IModApplicableToOsu {
+    implements IModApplicableToDroid, IModApplicableToOsu
+{
     override readonly name = "Wind Down";
     override readonly acronym = "WD";
 

@@ -1,3 +1,4 @@
+import { describe, expect, test } from "vitest";
 import { Anchor, Easing, StoryboardSprite, Vector2 } from "../../../../src";
 
 const createSprite = () =>

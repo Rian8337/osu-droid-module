@@ -1,3 +1,4 @@
+import { describe, expect, test } from "vitest";
 import { Easing, Interpolation, Vector2 } from "../../src";
 
 test("Test linear interpolation of numbers", () => {

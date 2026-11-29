@@ -18,21 +18,22 @@ import { EmptyHitWindow } from "../EmptyHitWindow";
 import { SequenceHitSampleInfo } from "./SequenceHitSampleInfo";
 import { TimedHitSampleInfo } from "./TimedHitSampleInfo";
 import { FileHitSampleInfo } from "./FileHitSampleInfo";
+import { pure } from "../../utils/pure";
 
 /**
  * Represents a slider in a beatmap.
  */
 export class Slider extends HitObject {
-    private static readonly baseNormalSlideSample = new BankHitSampleInfo(
-        "sliderslide",
+    private static readonly baseNormalSlideSample = pure(
+        () => new BankHitSampleInfo("sliderslide"),
     );
 
-    private static readonly baseWhistleSlideSample = new BankHitSampleInfo(
-        "sliderwhistle",
+    private static readonly baseWhistleSlideSample = pure(
+        () => new BankHitSampleInfo("sliderwhistle"),
     );
 
-    private static readonly baseTickSample = new BankHitSampleInfo(
-        "slidertick",
+    private static readonly baseTickSample = pure(
+        () => new BankHitSampleInfo("slidertick"),
     );
 
     override get position(): Vector2 {

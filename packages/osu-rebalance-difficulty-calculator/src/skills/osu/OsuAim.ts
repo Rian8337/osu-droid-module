@@ -142,7 +142,10 @@ export class OsuAim extends VariableLengthStrainSkill {
         current: OsuDifficultyHitObject,
     ): number {
         if (current.object instanceof Spinner) {
-            return OsuSpinnerEvaluator.evaluateDifficultyOf(current) * this.skillMultiplierSpinner;
+            return (
+                OsuSpinnerEvaluator.evaluateDifficultyOf(current) *
+                this.skillMultiplierSpinner
+            );
         }
 
         const snapDifficulty =

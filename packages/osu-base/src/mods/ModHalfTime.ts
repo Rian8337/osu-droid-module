@@ -10,7 +10,8 @@ import { ModRateAdjust } from "./ModRateAdjust";
  */
 export class ModHalfTime
     extends ModRateAdjust
-    implements IModApplicableToDroid, IModApplicableToOsuStable {
+    implements IModApplicableToDroid, IModApplicableToOsuStable
+{
     override readonly acronym = "HT";
     override readonly name = "Half Time";
 

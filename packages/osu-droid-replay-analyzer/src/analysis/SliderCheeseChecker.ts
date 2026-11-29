@@ -436,11 +436,7 @@ export class SliderCheeseChecker {
             return Interpolation.lerp(
                 prevPosition,
                 this.getCursorPosition(cursor),
-                Interpolation.reverseLerp(
-                    time,
-                    prevCursor.time,
-                    cursor.time,
-                ),
+                Interpolation.reverseLerp(time, prevCursor.time, cursor.time),
             );
         }
 

@@ -1,6 +1,4 @@
-import { BeatmapCountdown } from "../../../constants/BeatmapCountdown";
 import { BeatmapOverlayPosition } from "../../../constants/BeatmapOverlayPosition";
-import { GameMode } from "../../../constants/GameMode";
 import { SampleBank } from "../../../constants/SampleBank";
 import { Beatmap } from "../../Beatmap";
 import { SectionDecoder } from "../SectionDecoder";
@@ -26,9 +24,7 @@ export class BeatmapGeneralDecoder extends SectionDecoder<Beatmap> {
                 break;
 
             case "Countdown":
-                this.target.general.countdown = this.tryParseInt(
-                    p[1],
-                ) as BeatmapCountdown;
+                this.target.general.countdown = this.tryParseInt(p[1]);
                 break;
 
             case "SampleSet":
@@ -56,7 +52,7 @@ export class BeatmapGeneralDecoder extends SectionDecoder<Beatmap> {
                 break;
 
             case "Mode":
-                this.target.general.mode = this.tryParseInt(p[1]) as GameMode;
+                this.target.general.mode = this.tryParseInt(p[1]);
                 break;
 
             case "LetterboxInBreaks":

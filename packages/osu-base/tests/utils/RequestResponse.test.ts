@@ -1,3 +1,4 @@
+import { expect, test } from "vitest";
 import { RequestResponse } from "../../src";
 
 function response(

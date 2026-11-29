@@ -1,3 +1,4 @@
+import { expect, test } from "vitest";
 import { SliderRepeat, Vector2 } from "../../../../src";
 
 test("Test string concatenation", () => {

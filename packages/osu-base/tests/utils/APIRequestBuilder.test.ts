@@ -1,3 +1,4 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
     APIRequestError,
     DroidAPIRequestBuilder,
@@ -113,17 +114,17 @@ function mockResponse(
 
 describe("Test sendRequest", () => {
     beforeEach(() => {
-        jest.useFakeTimers();
-        jest.spyOn(global, "fetch");
+        vi.useFakeTimers();
+        vi.spyOn(global, "fetch");
     });
 
     afterEach(() => {
-        jest.useRealTimers();
-        jest.restoreAllMocks();
+        vi.useRealTimers();
+        vi.restoreAllMocks();
     });
 
     test("Resolves with full response shape on first success", async () => {
-        jest.mocked(global.fetch).mockResolvedValueOnce(
+        vi.mocked(global.fetch).mockResolvedValueOnce(
             mockResponse(
                 200,
                 "OK",
@@ -147,7 +148,7 @@ describe("Test sendRequest", () => {
     });
 
     test("Retries on 5xx with backoff, then resolves with the final response", async () => {
-        jest.mocked(global.fetch)
+        vi.mocked(global.fetch)
             .mockResolvedValueOnce(mockResponse(503, "Service Unavailable"))
             .mockResolvedValueOnce(mockResponse(503, "Service Unavailable"))
             .mockResolvedValueOnce(mockResponse(200, "OK"));
@@ -157,7 +158,7 @@ describe("Test sendRequest", () => {
         );
 
         const promise = builder.sendRequest();
-        await jest.runAllTimersAsync();
+        await vi.runAllTimersAsync();
         const result = await promise;
 
         expect(global.fetch).toHaveBeenCalledTimes(3);
@@ -168,15 +169,15 @@ describe("Test sendRequest", () => {
     test("Retries on thrown network error with backoff, then rejects with APIRequestError", async () => {
         const networkError = new Error("fetch failed");
 
-        jest.mocked(global.fetch).mockRejectedValue(networkError);
+        vi.mocked(global.fetch).mockRejectedValue(networkError);
 
         const builder = new DroidAPIRequestBuilder().setEndpoint(
             "getuserinfo.php",
         );
 
         const promise = builder.sendRequest();
-        promise.catch(() => {}); // prevent unhandled-rejection warning while timers drain
-        await jest.runAllTimersAsync();
+        promise.catch(() => undefined); // prevent unhandled-rejection warning while timers drain
+        await vi.runAllTimersAsync();
 
         await expect(promise).rejects.toThrow(APIRequestError);
         await expect(promise).rejects.toMatchObject({
@@ -187,7 +188,7 @@ describe("Test sendRequest", () => {
     });
 
     test("Does not retry a non-5xx response", async () => {
-        jest.mocked(global.fetch).mockResolvedValueOnce(
+        vi.mocked(global.fetch).mockResolvedValueOnce(
             mockResponse(429, "Too Many Requests", { "retry-after": "30" }),
         );
 
@@ -202,26 +203,24 @@ describe("Test sendRequest", () => {
     });
 
     test("Schedules exponential backoff with jitter between retries", async () => {
-        jest.mocked(global.fetch)
+        vi.mocked(global.fetch)
             .mockResolvedValueOnce(mockResponse(503, "Service Unavailable"))
             .mockResolvedValueOnce(mockResponse(503, "Service Unavailable"))
             .mockResolvedValueOnce(mockResponse(200, "OK"));
 
-        const setTimeoutSpy = jest.spyOn(global, "setTimeout");
+        const setTimeoutSpy = vi.spyOn(global, "setTimeout");
 
         const builder = new DroidAPIRequestBuilder().setEndpoint(
             "getuserinfo.php",
         );
 
         const promise = builder.sendRequest();
-        await jest.runAllTimersAsync();
+        await vi.runAllTimersAsync();
         await promise;
 
         // Only APIRequestBuilder's own delay() calls setTimeout during this flow,
         // so every recorded call corresponds to one retry's backoff delay.
-        const delays = setTimeoutSpy.mock.calls.map(
-            (call) => call[1] as number,
-        );
+        const delays = setTimeoutSpy.mock.calls.map((call) => call[1]!);
 
         expect(delays).toHaveLength(2);
 
@@ -238,10 +237,9 @@ describe("Test sendRequest", () => {
         // Keyed by URL rather than call order, so the assertions don't depend on how
         // the two concurrent calls' retries happen to interleave in time.
         let firstAttempts = 0;
-        let secondAttempts = 0;
 
-        jest.mocked(global.fetch).mockImplementation((input) => {
-            const url = input.toString();
+        vi.mocked(global.fetch).mockImplementation((input) => {
+            const url = input instanceof Request ? input.url : input.toString();
 
             if (url.includes("first=1")) {
                 ++firstAttempts;
@@ -252,8 +250,6 @@ describe("Test sendRequest", () => {
                         : mockResponse(200, "OK", {}, "first"),
                 );
             }
-
-            ++secondAttempts;
 
             return Promise.resolve(mockResponse(200, "OK", {}, "second"));
         });
@@ -270,7 +266,7 @@ describe("Test sendRequest", () => {
         builder.removeParameter("first").addParameter("second", 1);
         const secondPromise = builder.sendRequest();
 
-        await jest.runAllTimersAsync();
+        await vi.runAllTimersAsync();
 
         const [first, second] = await Promise.all([
             firstPromise,

@@ -1,3 +1,4 @@
+import { expect, test } from "vitest";
 import { EffectControlPoint } from "../../../src";
 
 test("Test timing point redundancy", () => {

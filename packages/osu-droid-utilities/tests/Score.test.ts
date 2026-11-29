@@ -1,3 +1,4 @@
+import { expect, test, vi } from "vitest";
 import {
     DroidAPIRequestBuilder,
     ModHidden,
@@ -24,7 +25,9 @@ const apiMock: APIScore = {
     good: 42,
     bad: 0,
     miss: 0,
+    sliderHeadHit: 1,
     sliderTickHit: 1,
+    sliderRepeatHit: 0,
     sliderEndHit: 1,
     date: 1639619724,
     hash: "70b1226af3d8b76d859982b505c4ce11",
@@ -60,7 +63,7 @@ test("Test fill information", () => {
 });
 
 test("Test getFromHash surfaces status detail on non-200 response", async () => {
-    jest.spyOn(
+    vi.spyOn(
         DroidAPIRequestBuilder.prototype,
         "sendRequest",
     ).mockResolvedValueOnce(

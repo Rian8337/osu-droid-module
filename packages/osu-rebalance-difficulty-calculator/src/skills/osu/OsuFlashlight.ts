@@ -116,7 +116,8 @@ export class OsuFlashlight extends OsuSkill {
         // Trying to account for this is more effort than its worth, so skip OD scaling.
         if (!(current.object instanceof Spinner)) {
             difficulty *=
-                0.985 + Math.pow(Math.max(0, current.overallDifficulty), 2) / 4000;
+                0.985 +
+                Math.pow(Math.max(0, current.overallDifficulty), 2) / 4000;
         }
 
         return difficulty;

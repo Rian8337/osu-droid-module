@@ -9,7 +9,8 @@ import { ModSuddenDeath } from "./ModSuddenDeath";
  */
 export class ModPerfect
     extends Mod
-    implements IModApplicableToDroid, IModApplicableToOsuStable {
+    implements IModApplicableToDroid, IModApplicableToOsuStable
+{
     override readonly acronym = "PF";
     override readonly name = "Perfect";
 

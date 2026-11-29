@@ -1,3 +1,4 @@
+import { expect, test } from "vitest";
 import { ModCustomSpeed } from "../../src";
 
 test("Test serialization", () => {

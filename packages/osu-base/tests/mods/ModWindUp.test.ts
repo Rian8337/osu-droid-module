@@ -1,3 +1,4 @@
+import { expect, test } from "vitest";
 import { ModWindUp } from "../../src";
 
 test("Test initial rate lower than final rate", () => {

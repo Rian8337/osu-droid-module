@@ -1,3 +1,4 @@
+import { describe, expect, test } from "vitest";
 // RangeConstrainedModSetting is abstract; IntegerModSetting is the simplest concrete subclass.
 import { IntegerModSetting } from "../../../src";
 

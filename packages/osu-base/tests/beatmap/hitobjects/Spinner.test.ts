@@ -1,4 +1,12 @@
-import { BeatmapControlPoints, BeatmapDifficulty, Modes, ObjectTypes, Spinner, Vector2 } from "../../../src";
+import { describe, expect, test } from "vitest";
+import {
+    BeatmapControlPoints,
+    BeatmapDifficulty,
+    Modes,
+    ObjectTypes,
+    Spinner,
+    Vector2,
+} from "../../../src";
 
 const createSpinner = (duration = 100) => {
     return new Spinner({
@@ -110,7 +118,11 @@ describe("Test required spins", () => {
             const droidDifficulty = new BeatmapDifficulty();
             droidDifficulty.od = od;
 
-            spinner.applyDefaults(new BeatmapControlPoints(), droidDifficulty, Modes.Droid);
+            spinner.applyDefaults(
+                new BeatmapControlPoints(),
+                droidDifficulty,
+                Modes.Droid,
+            );
 
             return spinner.spinsRequired;
         };
@@ -133,14 +145,20 @@ describe("Test required spins", () => {
         test("Requires 0.1 rotations for spinners shorter than 50ms", () => {
             expect(spinsRequired(49, 10)).toBe(Math.fround(0.1));
             expect(spinsRequired(0, 5)).toBe(Math.fround(0.1));
-            expect(spinsRequired(50, 5)).toBe(Math.fround(Math.fround(3) * Math.fround(0.05)));
+            expect(spinsRequired(50, 5)).toBe(
+                Math.fround(Math.fround(3) * Math.fround(0.05)),
+            );
         });
     });
 
     test("osu!standard gamemode", () => {
         const spinner = createSpinner(2000);
 
-        spinner.applyDefaults(new BeatmapControlPoints(), difficulty, Modes.Osu);
+        spinner.applyDefaults(
+            new BeatmapControlPoints(),
+            difficulty,
+            Modes.Osu,
+        );
 
         expect(spinner.spinsRequired).toBeGreaterThan(1);
     });

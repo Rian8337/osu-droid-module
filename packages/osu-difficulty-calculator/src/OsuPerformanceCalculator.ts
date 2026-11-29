@@ -311,7 +311,7 @@ export class OsuPerformanceCalculator extends PerformanceCalculator<
         }
 
         const realAccuracy = new Accuracy({
-            // eslint-disable-next-line @typescript-eslint/no-misused-spread
+            // oxlint-disable-next-line typescript/no-misused-spread
             ...this.computedAccuracy,
             n300: this.computedAccuracy.n300 - (this.totalHits - ncircles),
         });

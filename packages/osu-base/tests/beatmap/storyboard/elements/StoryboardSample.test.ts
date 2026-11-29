@@ -1,3 +1,4 @@
+import { expect, test } from "vitest";
 import { StoryboardSample } from "../../../../src";
 
 test("Test sample duration and end time", () => {

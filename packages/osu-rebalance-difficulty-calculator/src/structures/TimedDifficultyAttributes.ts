@@ -5,7 +5,9 @@ import { DifficultyAttributes } from "./DifficultyAttributes";
  *
  * Output by `DifficultyCalculator.calculateTimed` methods.
  */
-export interface TimedDifficultyAttributes<TAttributes extends DifficultyAttributes> {
+export interface TimedDifficultyAttributes<
+    TAttributes extends DifficultyAttributes,
+> {
     /**
      * The non-clock-adjusted time value at which the attributes take effect.
      */

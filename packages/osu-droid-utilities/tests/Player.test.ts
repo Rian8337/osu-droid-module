@@ -1,3 +1,4 @@
+import { expect, test, vi } from "vitest";
 import { DroidAPIRequestBuilder, RequestResponse } from "@rian8337/osu-base";
 import { APIPlayer } from "../src/APIPlayer";
 import { Player } from "../src/Player";
@@ -24,7 +25,9 @@ const apiMock: APIPlayer = {
             good: 42,
             bad: 0,
             miss: 0,
+            sliderHeadHit: null,
             sliderTickHit: null,
+            sliderRepeatHit: null,
             sliderEndHit: null,
             date: 1639619724,
             hash: "70b1226af3d8b76d859982b505c4ce11",
@@ -44,7 +47,9 @@ const apiMock: APIPlayer = {
             good: 3,
             bad: 0,
             miss: 0,
+            sliderHeadHit: 1,
             sliderTickHit: 2,
+            sliderRepeatHit: 0,
             sliderEndHit: 1,
             date: 1636183419,
             hash: "0830b2d3a56b590b11910b26df3a2d84",
@@ -68,7 +73,7 @@ test("Test fill information", () => {
 });
 
 test("Test getInformation surfaces status detail on non-200 response", async () => {
-    jest.spyOn(
+    vi.spyOn(
         DroidAPIRequestBuilder.prototype,
         "sendRequest",
     ).mockResolvedValueOnce(

@@ -1,3 +1,4 @@
+import { pure } from "../../utils/pure";
 import { BlendingEquation } from "./enums/BlendingEquation";
 import { BlendingType } from "./enums/BlendingType";
 
@@ -35,40 +36,52 @@ export class BlendingParameters {
      */
     alphaEquation: BlendingEquation;
 
-    static readonly none = new BlendingParameters(
-        BlendingType.One,
-        BlendingType.Zero,
-        BlendingType.One,
-        BlendingType.Zero,
-        BlendingEquation.Add,
-        BlendingEquation.Add,
+    static readonly none = pure(
+        () =>
+            new BlendingParameters(
+                BlendingType.One,
+                BlendingType.Zero,
+                BlendingType.One,
+                BlendingType.Zero,
+                BlendingEquation.Add,
+                BlendingEquation.Add,
+            ),
     );
 
-    static readonly inherit = new BlendingParameters(
-        BlendingType.Inherit,
-        BlendingType.Inherit,
-        BlendingType.Inherit,
-        BlendingType.Inherit,
-        BlendingEquation.Inherit,
-        BlendingEquation.Inherit,
+    static readonly inherit = pure(
+        () =>
+            new BlendingParameters(
+                BlendingType.Inherit,
+                BlendingType.Inherit,
+                BlendingType.Inherit,
+                BlendingType.Inherit,
+                BlendingEquation.Inherit,
+                BlendingEquation.Inherit,
+            ),
     );
 
-    static readonly mixture = new BlendingParameters(
-        BlendingType.SrcAlpha,
-        BlendingType.OneMinusSrcAlpha,
-        BlendingType.One,
-        BlendingType.One,
-        BlendingEquation.Add,
-        BlendingEquation.Add,
+    static readonly mixture = pure(
+        () =>
+            new BlendingParameters(
+                BlendingType.SrcAlpha,
+                BlendingType.OneMinusSrcAlpha,
+                BlendingType.One,
+                BlendingType.One,
+                BlendingEquation.Add,
+                BlendingEquation.Add,
+            ),
     );
 
-    static readonly additive = new BlendingParameters(
-        BlendingType.SrcAlpha,
-        BlendingType.One,
-        BlendingType.One,
-        BlendingType.One,
-        BlendingEquation.Add,
-        BlendingEquation.Add,
+    static readonly additive = pure(
+        () =>
+            new BlendingParameters(
+                BlendingType.SrcAlpha,
+                BlendingType.One,
+                BlendingType.One,
+                BlendingType.One,
+                BlendingEquation.Add,
+                BlendingEquation.Add,
+            ),
     );
 
     constructor(

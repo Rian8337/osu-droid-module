@@ -28,7 +28,7 @@ export class EnumModSetting<T> extends ModSetting<T> {
         super(name, key, description, defaultValue);
 
         this.entries = entries;
-        // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
+        // oxlint-disable-next-line typescript/restrict-template-expressions
         this.displayFormatter = displayFormatter ?? ((v) => `${v}`);
     }
 

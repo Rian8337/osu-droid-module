@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/prefer-literal-enum-member */
+/* oxlint-disable typescript/prefer-literal-enum-member */
 
 /**
  * Represents the grid size setting in the editor.

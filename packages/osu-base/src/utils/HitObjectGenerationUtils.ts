@@ -11,6 +11,7 @@ import { HitObjectPositionInfo } from "./HitObjectPositionInfo";
 import { Playfield } from "./Playfield";
 import { Precision } from "./Precision";
 import { SliderPath } from "./SliderPath";
+import { pure } from "./pure";
 
 /**
  * Utilities for {@link HitObject} generation.
@@ -28,8 +29,8 @@ export abstract class HitObjectGenerationUtils {
      */
     private static readonly precedingObjectsToShift = 10;
 
-    private static readonly borderDistance = Playfield.baseSize.scale(
-        this.playfieldEdgeRatio,
+    private static readonly borderDistance = pure(() =>
+        Playfield.baseSize.scale(this.playfieldEdgeRatio),
     );
 
     //#region Rotation

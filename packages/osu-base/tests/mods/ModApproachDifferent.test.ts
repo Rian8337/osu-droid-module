@@ -1,3 +1,4 @@
+import { expect, test } from "vitest";
 import { AnimationStyle, Easing, ModApproachDifferent } from "../../src";
 
 test("Test serialization", () => {

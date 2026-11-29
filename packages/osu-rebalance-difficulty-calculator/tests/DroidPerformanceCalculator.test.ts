@@ -1,3 +1,4 @@
+import { expect, test } from "vitest";
 import { Accuracy, BeatmapDecoder } from "@rian8337/osu-base";
 import { readFileSync } from "fs";
 import { join } from "path";
@@ -16,7 +17,9 @@ test("Test performance calculation with no successful hits does not return NaN",
     const timedAttributes = calculator.calculateTimed(beatmap);
 
     for (const entry of timedAttributes) {
-        const performance = new DroidPerformanceCalculator(entry.attributes).calculate({
+        const performance = new DroidPerformanceCalculator(
+            entry.attributes,
+        ).calculate({
             combo: 0,
             accPercent: new Accuracy({ n300: 0, n100: 0, n50: 0, nmiss: 0 }),
             sliderEndsDropped: 0,

@@ -1,3 +1,4 @@
+import { expect, test, vi } from "vitest";
 import { Utils } from "../../src";
 
 test("Test random array element getter", () => {
@@ -44,16 +45,16 @@ test.each([
 });
 
 test("Test sleeping function", async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
 
     const sleepPromise = Utils.sleep(5);
 
-    jest.advanceTimersByTime(5000);
+    vi.advanceTimersByTime(5000);
 
     await sleepPromise;
 
     expect(true).toBe(true);
 
-    jest.runOnlyPendingTimers();
-    jest.useRealTimers();
+    vi.runOnlyPendingTimers();
+    vi.useRealTimers();
 });

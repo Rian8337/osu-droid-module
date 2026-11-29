@@ -63,6 +63,7 @@ import { ModWiggle } from "../mods/ModWiggle";
 import { ModWindDown } from "../mods/ModWindDown";
 import { ModWindUp } from "../mods/ModWindUp";
 import { SerializedMod } from "../mods/SerializedMod";
+import { pure } from "./pure";
 import {
     describeType,
     isPlainObject,
@@ -75,7 +76,7 @@ export abstract class ModUtil {
     /**
      * All `Mod`s that exists, mapped by their acronym.
      */
-    static readonly allMods: ReadonlyMap<string, typeof Mod> = (() => {
+    static readonly allMods: ReadonlyMap<string, typeof Mod> = pure(() => {
         const mods = [
             // Janky order to keep the order on what players are used to
             ModAuto,
@@ -139,7 +140,7 @@ export abstract class ModUtil {
         }
 
         return map;
-    })();
+    });
 
     /**
      * Gets a list of mods from a PC modbits.

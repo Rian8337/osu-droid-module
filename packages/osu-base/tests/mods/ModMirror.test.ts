@@ -1,3 +1,4 @@
+import { expect, test } from "vitest";
 import { Axes, ModMirror } from "../../src";
 
 test("Test serialization", () => {

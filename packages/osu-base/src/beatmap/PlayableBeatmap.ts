@@ -56,7 +56,10 @@ export abstract class PlayableBeatmap implements IBeatmap {
      * @param baseBeatmap The base `IBeatmap` that was used to create this `PlayableBeatmap`.
      * @param mods The `Mod`s that were applied to this `PlayableBeatmap`.
      */
-    constructor(private readonly baseBeatmap: IBeatmap, mods: ModMap) {
+    constructor(
+        private readonly baseBeatmap: IBeatmap,
+        mods: ModMap,
+    ) {
         this.formatVersion = baseBeatmap.formatVersion;
         this.general = baseBeatmap.general;
         this.editor = baseBeatmap.editor;

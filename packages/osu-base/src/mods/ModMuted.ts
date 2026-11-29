@@ -11,7 +11,8 @@ import { IntegerModSetting } from "./settings/IntegerModSetting";
  */
 export class ModMuted
     extends Mod
-    implements IModApplicableToDroid, IModApplicableToOsu {
+    implements IModApplicableToDroid, IModApplicableToOsu
+{
     override readonly name = "Muted";
     override readonly acronym = "MU";
 

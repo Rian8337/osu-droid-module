@@ -1,6 +1,15 @@
 {
     "name": "Rian's osu! modules",
+    "out": "api-docs",
+    "entryPoints": [
+        "packages/*"
+    ],
     "entryPointStrategy": "packages",
+    "packageOptions": {
+        "entryPoints": [
+            "src/index.ts"
+        ]
+    },
     "excludeExternals": true,
     "excludePrivate": true,
     "excludeProtected": true

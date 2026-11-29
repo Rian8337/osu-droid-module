@@ -1,3 +1,4 @@
+import { expect, test } from "vitest";
 import { ModCustomSpeed, ModDifficultyAdjust, ModHardRock } from "../../src";
 
 test("Test mod equals", () => {

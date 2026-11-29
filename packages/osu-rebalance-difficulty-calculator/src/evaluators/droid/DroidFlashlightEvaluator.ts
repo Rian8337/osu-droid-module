@@ -3,7 +3,7 @@ import {
     ModHidden,
     ModMap,
     ModTraceable,
-    Slider
+    Slider,
 } from "@rian8337/osu-base";
 import { DroidDifficultyHitObject } from "../../preprocessing/DroidDifficultyHitObject";
 

@@ -7,7 +7,8 @@ import { Mod } from "./Mod";
  */
 export class ModSynesthesia
     extends Mod
-    implements IModApplicableToDroid, IModApplicableToOsu {
+    implements IModApplicableToDroid, IModApplicableToOsu
+{
     override readonly name = "Synesthesia";
     override readonly acronym = "SY";
 

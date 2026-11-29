@@ -1050,7 +1050,8 @@ export class ReplayAnalyzer {
         return new Vector2(
             ((x - (screenWidth - playfieldWidth) / 2) * Playfield.baseSize.x) /
                 playfieldWidth,
-            ((y - (screenHeight - playfieldHeight) / 2) * Playfield.baseSize.y) /
+            ((y - (screenHeight - playfieldHeight) / 2) *
+                Playfield.baseSize.y) /
                 playfieldHeight,
         );
     }

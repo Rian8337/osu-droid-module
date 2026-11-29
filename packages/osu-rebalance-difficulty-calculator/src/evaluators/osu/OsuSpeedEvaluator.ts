@@ -18,7 +18,10 @@ export abstract class OsuSpeedEvaluator {
      * @param current The current object.
      */
     static evaluateDifficultyOf(current: OsuDifficultyHitObject): number {
-        if (current.object instanceof Spinner && current.object.spinsRequired <= 0) {
+        if (
+            current.object instanceof Spinner &&
+            current.object.spinsRequired <= 0
+        ) {
             return 0;
         }
 
@@ -30,7 +33,10 @@ export abstract class OsuSpeedEvaluator {
             // to partially combine their delta times to treat it as a single press.
             const doubletapness = current.getDoubletapness(next);
 
-            deltaTime += next.strainTime * doubletapness * this.deltaInfluenceOnDoubletaps;
+            deltaTime +=
+                next.strainTime *
+                doubletapness *
+                this.deltaInfluenceOnDoubletaps;
         }
 
         return (

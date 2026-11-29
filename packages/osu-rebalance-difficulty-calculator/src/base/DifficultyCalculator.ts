@@ -131,7 +131,6 @@ export abstract class DifficultyCalculator<
         };
     }
 
-
     /**
      * Calculates the difficulty of a `Beatmap` with specific `Mod`s and returns a set of
      * `TimedDifficultyAttributes` representing the difficulty at every relevant time value in the `Beatmap`.
@@ -140,18 +139,26 @@ export abstract class DifficultyCalculator<
      * @param mods The `Mod`s to apply to the `Beatmap`.
      * @return The set of `TimedDifficultyAttributes`.
      */
-    calculateTimed(beatmap: Beatmap, mods?: ModMap): TimedDifficultyAttributes<TAttributes>[] {
+    calculateTimed(
+        beatmap: Beatmap,
+        mods?: ModMap,
+    ): TimedDifficultyAttributes<TAttributes>[] {
         if (beatmap.hitObjects.objects.length === 0) {
             return [];
         }
 
         const playableBeatmap = this.createPlayableBeatmap(beatmap, mods);
-        const attributes = Utils.initializeArray<TimedDifficultyAttributes<TAttributes>>(beatmap.hitObjects.objects.length);
+        const attributes = Utils.initializeArray<
+            TimedDifficultyAttributes<TAttributes>
+        >(beatmap.hitObjects.objects.length);
         const skills = this.createSkills(playableBeatmap);
-        const progressiveBeatmap = new ProgressiveCalculationBeatmap(playableBeatmap);
+        const progressiveBeatmap = new ProgressiveCalculationBeatmap(
+            playableBeatmap,
+        );
 
         const { objects } = playableBeatmap.hitObjects;
-        const difficultyObjects = this.createDifficultyHitObjects(playableBeatmap);
+        const difficultyObjects =
+            this.createDifficultyHitObjects(playableBeatmap);
         let currentIndex = 0;
 
         for (let i = 0; i < objects.length; ++i) {
@@ -159,7 +166,10 @@ export abstract class DifficultyCalculator<
 
             progressiveBeatmap.hitObjects.add(obj);
 
-            while (currentIndex < difficultyObjects.length && difficultyObjects[currentIndex].object.endTime <= obj.endTime) {
+            while (
+                currentIndex < difficultyObjects.length &&
+                difficultyObjects[currentIndex].object.endTime <= obj.endTime
+            ) {
                 for (const skill of skills) {
                     skill.process(difficultyObjects[currentIndex]);
                 }
@@ -169,10 +179,16 @@ export abstract class DifficultyCalculator<
 
             attributes[i] = {
                 time: obj.endTime,
-                attributes: this.createDifficultyAttributes(beatmap, progressiveBeatmap, skills, difficultyObjects.slice(0, currentIndex)),
+                attributes: this.createDifficultyAttributes(
+                    beatmap,
+                    progressiveBeatmap,
+                    skills,
+                    difficultyObjects.slice(0, currentIndex),
+                ),
                 sliderCount: progressiveBeatmap.hitObjects.sliders,
                 sliderTickCount: progressiveBeatmap.hitObjects.sliderTicks,
-                sliderRepeatCount: progressiveBeatmap.hitObjects.sliderRepeatPoints
+                sliderRepeatCount:
+                    progressiveBeatmap.hitObjects.sliderRepeatPoints,
             };
         }
 

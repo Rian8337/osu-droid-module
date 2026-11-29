@@ -1,3 +1,4 @@
+import { expect, test } from "vitest";
 import { ModFlashlight } from "../../src";
 
 test("Test serialization", () => {

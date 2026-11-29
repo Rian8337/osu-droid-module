@@ -1,3 +1,4 @@
+import { expect, test } from "vitest";
 import { DifficultyControlPoint } from "../../../src";
 
 test("Test timing point redundancy", () => {
@@ -40,6 +41,6 @@ test("Test string concatenation", () => {
     });
 
     expect(timingPoint.toString()).toBe(
-        "{ time: 1000, speed multiplier: 1.00, generate ticks: true }"
+        "{ time: 1000, speed multiplier: 1.00, generate ticks: true }",
     );
 });

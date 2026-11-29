@@ -2,7 +2,7 @@ import {
     Beatmap,
     DroidScoreMultiplierCalculator,
     PlayableBeatmap,
-    Spinner
+    Spinner,
 } from "@rian8337/osu-base";
 
 export abstract class DroidScoreUtils {
@@ -15,14 +15,19 @@ export abstract class DroidScoreUtils {
      * beatmap can be passed here too - see `DifficultyCalculator.calculateTimed`.
      * @returns The maximum spinner bonus.
      */
-    static calculateMaximumSpinnerBonus(beatmap: Beatmap, playableBeatmap: PlayableBeatmap): number {
+    static calculateMaximumSpinnerBonus(
+        beatmap: Beatmap,
+        playableBeatmap: PlayableBeatmap,
+    ): number {
         const { hitObjects } = playableBeatmap;
 
         if (hitObjects.spinners === 0) {
             return 0;
         }
 
-        const scoreMultiplier = new DroidScoreMultiplierCalculator(beatmap.difficulty).calculateFor(playableBeatmap.mods.values());
+        const scoreMultiplier = new DroidScoreMultiplierCalculator(
+            beatmap.difficulty,
+        ).calculateFor(playableBeatmap.mods.values());
         let bonus = 0;
 
         // In osu!droid, there is no time-based limit to spinner RPM, since the limit is
@@ -50,8 +55,8 @@ export abstract class DroidScoreUtils {
             const maximumPossibleBonusSpins = Math.max(
                 0,
                 Math.floor(totalPossibleSpins) -
-                Math.ceil(spinsRequiredBeforeBonus) +
-                1,
+                    Math.ceil(spinsRequiredBeforeBonus) +
+                    1,
             );
 
             bonus += maximumPossibleBonusSpins * 1000;

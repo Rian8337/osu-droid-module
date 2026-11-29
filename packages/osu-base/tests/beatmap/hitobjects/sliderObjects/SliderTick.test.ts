@@ -1,3 +1,4 @@
+import { expect, test } from "vitest";
 import { SliderTick, Vector2 } from "../../../../src";
 
 test("Test string concatenation", () => {
@@ -9,6 +10,6 @@ test("Test string concatenation", () => {
     });
 
     expect(sliderTick.toString()).toBe(
-        "Position: [100, 100], span index: 1, span start time: 50"
+        "Position: [100, 100], span index: 1, span start time: 50",
     );
 });

@@ -14,9 +14,10 @@ import { ModHidden } from "./ModHidden";
 export class ModFreezeFrame
     extends Mod
     implements
-    IModApplicableToDroid,
-    IModApplicableToOsu,
-    IModApplicableToBeatmap {
+        IModApplicableToDroid,
+        IModApplicableToOsu,
+        IModApplicableToBeatmap
+{
     override readonly name = "Freeze Frame";
     override readonly acronym = "FR";
 

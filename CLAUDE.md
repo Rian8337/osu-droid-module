@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## About
 
-This is a pnpm/lerna monorepo of TypeScript modules for working with osu! beatmaps, replays, and difficulty/performance calculation, used across the maintainer's other projects (Alice, droidppboard, tournament-set-maker). Modules **only support osu!standard beatmaps**. Node.js >= 18 is required.
+This is a pnpm/lerna monorepo of TypeScript modules for working with osu! beatmaps, replays, and difficulty/performance calculation, used across the maintainer's other projects (Alice, droidppboard, tournament-set-maker). Modules **only support osu!standard beatmaps**. Node.js >= 22 is required.
 
 ## Packages
 
@@ -21,34 +21,40 @@ Dependency direction is strictly one-way: `osu-base` → difficulty calculators 
 
 ## Common commands
 
-Run from the repo root unless noted. Lerna fans these out to each package.
+Run from the repo root unless noted. Lerna fans `build`, `typecheck` and `test` out to each package.
 
 ```bash
 pnpm install                 # install deps; postinstall builds all packages
-pnpm build                   # lerna run build (rollup, per package)
-pnpm lint                    # lerna run lint (eslint over src/**/*.ts)
-pnpm test                    # lerna run test (jest, per package)
-pnpm format-code              # prettier -w over packages/**
+pnpm build                   # lerna run build (tsdown, per package in dependency order)
+pnpm lint                    # oxlint over every package's src (one run from the root)
+pnpm typecheck               # lerna run typecheck (tsc over src + tests, no emit)
+pnpm test                    # lerna run test --concurrency 1 (vitest, one package at a time)
+pnpm format-code             # oxfmt over the repository
+pnpm generate-docs           # typedoc -> api-docs/ (git-ignored; deployed to GitHub Pages on release)
 ```
+
+CI (`.github/workflows/test.yml`) runs `typecheck`, `lint` and `oxfmt --check` on Node.js 26, and the tests on Node.js 22 (the oldest version `engines` allows) and 26. Its install builds every package with `CI` set, so the build's publint and arethetypeswrong checks run there too.
 
 Per-package (run inside `packages/<name>/`, or via `lerna run --scope @rian8337/<name> <script>`):
 
 ```bash
-pnpm build                   # rollup -c ../../rollup.config.mjs -> dist/index.js + typings/index.d.ts
-pnpm lint                    # eslint 'src/**/*.ts'
-pnpm test                    # jest --silent
+pnpm build                   # tsdown -c ../../tsdown.config.mts -> dist/index.{cjs,mjs,d.cts,d.mts}
+pnpm typecheck               # tsc -p tsconfig.json
+pnpm test                    # vitest run --config ../../vitest.config.mts
 ```
 
-Running a single test file (ts-jest, from inside the package directory):
+Running a single test file (from inside the package directory):
 
 ```bash
-npx jest tests/OsuDifficultyCalculator.test.ts
-npx jest -t "name of test or describe block"
+npx vitest run --config ../../vitest.config.mts tests/OsuDifficultyCalculator.test.ts
+npx vitest run --config ../../vitest.config.mts -t "name of test or describe block"
 ```
 
-Each package's `jest.config.js` extends the root `jest.config.base.js` (roots at `tests/`, isolated-modules ts-jest transform). The root `jest.config.js` aggregates all packages as projects, so `pnpm test` from root runs everything.
+Every package runs the shared root `vitest.config.mts`, which caps each run at 25% of CPU cores. The root `test` script runs packages one at a time (Lerna otherwise runs all of them at once), so 25% is also the limit for the whole repository. Vitest picks up `tests/**/*.test.ts` by default. Test files import their APIs explicitly (`import { describe, expect, test, vi } from "vitest"`); there are no globals. Tests must run from their package directory, because they read fixtures relative to `process.cwd()`.
 
-Building is required before another package can pick up changes via its `dependencies` entry, since packages import compiled `dist`/`typings` output, not raw `src`, when consumed as a dependency (e.g. `osu-rebalance-difficulty-calculator` imports `osu-base`'s built output).
+Each package has a `tsconfig.json` (covering `src` and `tests`, used by `typecheck` and editors) and a `tsconfig.build.json` (covering `src` only, used by the build). Vitest strips types without checking them, so `typecheck` is the only step that catches type errors in tests.
+
+Building is required before another package can pick up changes via its `dependencies` entry, since packages import compiled `dist` output, not raw `src`, when consumed as a dependency (e.g. `osu-rebalance-difficulty-calculator` imports `osu-base`'s built output).
 
 ## Architecture: difficulty calculators
 
@@ -70,10 +76,13 @@ When changing difficulty math, check whether the change belongs in the evaluator
 
 ## Code style
 
-- ESLint config (`eslint.config.mjs`) uses `typescript-eslint` `strictTypeChecked` + `stylisticTypeChecked` presets with type-aware linting (`projectService: true`). Non-null assertions and extraneous classes are explicitly allowed (rules turned off).
-- `tsconfig.json`: `strict: true`, `noImplicitOverride: true`, target ES6/ES2022 lib, CommonJS-interop friendly (`esModuleInterop`).
-- Prettier formats all of `packages/**` (`prettier.config.mjs`).
-- Each package builds to CommonJS (`dist/index.js`) plus a bundled `.d.ts` (`typings/index.d.ts`) via the shared root `rollup.config.mjs`; only those built files (not `src/`) are published (see each package's `files` field).
+- oxlint config (`.oxlintrc.json`) lists its rules explicitly instead of using categories: it mirrors typescript-eslint's `strictTypeChecked` + `stylisticTypeChecked` presets plus ESLint's `recommended`, with type-aware rules run by `oxlint-tsgolint` (`options.typeAware`). Non-null assertions and extraneous classes are allowed. It lints `src` and `tests`; root config files are ignored. Suppress a rule with `// oxlint-disable-next-line <rule>`, using the rule name as it appears in the config (e.g. `typescript/no-explicit-any`, `no-unused-vars`).
+- TypeScript 7 (the native compiler). `tsconfig.json`: `strict: true`, `noImplicitOverride: true`, `isolatedModules: true` (tsdown and Vitest compile each file on its own), target and lib ES2022, `moduleResolution: bundler`.
+- TypeDoc does not support TypeScript 7 yet, so `.pnpmfile.cjs` installs TypeScript 6 (`@typescript/typescript6`) for TypeDoc alone. Remove the hook once TypeDoc supports TypeScript 7.
+- oxfmt (`.oxfmtrc.json`, Prettier-compatible, 4-space indent) formats the repository except JSON and YAML.
+- Each package builds with the shared root `tsdown.config.mts` to CommonJS (`dist/index.cjs`) and ESM (`dist/index.mjs`), each with a bundled declaration file (`.d.cts`/`.d.mts`). The `exports` map sends `import` to ESM and `require` to CommonJS; `main`/`types` remain for `moduleResolution: node` consumers. Only those four files (not `src/`) are published (see each package's `files` field). With `CI` set, the build also runs `publint` and `attw` (are the types wrong) on the result.
+- Keep module-level code free of side effects, so that bundlers can drop what an app does not import. A static field initializer that calls a function or constructor, or reads a property (bundlers treat both as side effects), goes through osu-base's `pure` helper: `static readonly center = pure(() => this.baseSize.scale(0.5));`. Its declaration is marked `@__NO_SIDE_EFFECTS__`, so bundlers may drop any call whose result is unused, and osu-base's build turns each call inside osu-base into `/* @__PURE__ */ pure(...)`, which every bundler understands. Calls from other modules do not get that: Rolldown ignores the mark on calls from a module in an import cycle, which is why the tree-shaking test first builds osu-base into one module, as tsdown does, and esbuild and webpack do not follow it across modules at all. So the other packages (e.g. the calculators) just write `pure(() => ...)` too: the shared tsdown config runs `tools/annotatePureCalls.mts`, a Rolldown plugin that adds `/* @__PURE__ */` before each call to the `pure` imported from `@rian8337/osu-base` (tested in `packages/osu-difficulty-calculator/tests/AnnotatePureCalls.test.ts`). The root tsconfig sets `allowImportingTsExtensions` because that file is imported with its `.mts` extension, which Node needs; each `tsconfig.build.json` turns it back off. Only wrap code without side effects. Before osu-base did this, importing only `MathUtils` bundled 77 KB of it, including every mod. `packages/osu-base/tests/TreeShaking.test.ts` bundles standalone exports with Rolldown and fails if the mod list comes along.
+- Every package must ship both formats. A consumer that imports one package as ESM gets ESM for the packages it depends on too, so no process loads two copies of a class; `instanceof` checks across packages rely on that.
 
 ## Testing difficulty calculation results
 

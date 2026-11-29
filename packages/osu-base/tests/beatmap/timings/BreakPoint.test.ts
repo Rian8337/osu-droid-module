@@ -1,3 +1,4 @@
+import { expect, test } from "vitest";
 import { BreakPoint } from "../../../src";
 
 test("Test time coverage", () => {

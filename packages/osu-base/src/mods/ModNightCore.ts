@@ -10,7 +10,8 @@ import { ModRateAdjust } from "./ModRateAdjust";
  */
 export class ModNightCore
     extends ModRateAdjust
-    implements IModApplicableToDroid, IModApplicableToOsuStable {
+    implements IModApplicableToDroid, IModApplicableToOsuStable
+{
     override readonly acronym = "NC";
     override readonly name = "Night Core";
 

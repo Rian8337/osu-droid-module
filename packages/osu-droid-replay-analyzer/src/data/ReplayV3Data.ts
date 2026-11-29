@@ -63,9 +63,10 @@ export class ReplayV3Data extends ReplayData {
         if (this.replayVersion < 8) {
             // Replay versions 3 to 7 store the score after applying score multiplier
             // from mods, so we need to reverse it to get the base score.
-            const legacyScoreMultiplier = new DroidLegacyScoreMultiplierCalculator(
-                difficulty,
-            ).calculateFor(this.convertedMods.values());
+            const legacyScoreMultiplier =
+                new DroidLegacyScoreMultiplierCalculator(
+                    difficulty,
+                ).calculateFor(this.convertedMods.values());
 
             baseScore = Math.round(this.score / legacyScoreMultiplier);
         }

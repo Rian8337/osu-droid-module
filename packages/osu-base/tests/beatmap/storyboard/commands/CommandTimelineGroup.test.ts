@@ -1,3 +1,4 @@
+import { describe, expect, test } from "vitest";
 import { CommandTimelineGroup, Easing } from "../../../../src";
 
 test("Test duration", () => {

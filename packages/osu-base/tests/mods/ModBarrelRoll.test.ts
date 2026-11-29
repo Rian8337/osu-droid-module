@@ -1,3 +1,4 @@
+import { expect, test } from "vitest";
 import { ModBarrelRoll, RotationDirection } from "../../src";
 
 test("Test serialization", () => {

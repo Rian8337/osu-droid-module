@@ -1,3 +1,4 @@
+import { expect, test } from "vitest";
 import { Polynomial } from "../../src";
 
 test("Test polynomial evaluator", () => {
