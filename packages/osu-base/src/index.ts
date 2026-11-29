@@ -195,6 +195,7 @@ export * from "./online/OsuAPIRequestBuilder";
 export * from "./online/RequestResponse";
 export * from "./scoring/DroidLegacyScoreMultiplierCalculator";
 export * from "./scoring/DroidScoreMultiplierCalculator";
+export * from "./scoring/DroidScoreRankCalculator";
 export * from "./scoring/OsuLegacyScoreMultiplierCalculator";
 export * from "./scoring/OsuScoreMultiplierCalculatorV1";
 export * from "./scoring/OsuScoreMultiplierCalculatorV2";

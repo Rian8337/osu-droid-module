@@ -6,6 +6,7 @@ import {
     DroidHitWindow,
     DroidLegacyModConverter,
     DroidPlayableBeatmap,
+    DroidScoreRankCalculator,
     HitResult,
     HitWindow,
     MathUtils,
@@ -35,7 +36,6 @@ import {
     Playfield,
     PreciseDroidHitWindow,
     RequestResponse,
-    ScoreRank,
     SerializedMod,
     Slider,
     SliderRepeat,
@@ -687,7 +687,10 @@ export class ReplayAnalyzer {
                 }
             }
 
-            resultObject.rank = this.calculateRank(resultObject);
+            resultObject.rank = DroidScoreRankCalculator.calculate(
+                resultObject.accuracy,
+                resultObject.convertedMods,
+            );
         }
 
         if (resultObject.replayVersion <= 6) {
@@ -955,45 +958,10 @@ export class ReplayAnalyzer {
             }
         }
 
-        resultObject.rank = this.calculateRank(resultObject);
-    }
-
-    private calculateRank(resultObject: ReplayInformation): ScoreRank {
-        const totalHits =
-            resultObject.accuracy.n300 +
-            resultObject.accuracy.n100 +
-            resultObject.accuracy.n50 +
-            resultObject.accuracy.nmiss;
-
-        const isHidden =
-            resultObject.convertedMods.has(ModHidden) ||
-            resultObject.convertedMods.has(ModFlashlight);
-
-        const hit300Ratio = resultObject.accuracy.n300 / totalHits;
-
-        switch (true) {
-            case resultObject.accuracy.value === 1:
-                return isHidden ? "XH" : "X";
-
-            case hit300Ratio > 0.9 &&
-                resultObject.accuracy.n50 / totalHits < 0.01 &&
-                !resultObject.accuracy.nmiss:
-                return isHidden ? "SH" : "S";
-
-            case (hit300Ratio > 0.8 && !resultObject.accuracy.nmiss) ||
-                hit300Ratio > 0.9:
-                return "A";
-
-            case (hit300Ratio > 0.7 && !resultObject.accuracy.nmiss) ||
-                hit300Ratio > 0.8:
-                return "B";
-
-            case hit300Ratio > 0.6:
-                return "C";
-
-            default:
-                return "D";
-        }
+        resultObject.rank = DroidScoreRankCalculator.calculate(
+            resultObject.accuracy,
+            resultObject.convertedMods,
+        );
     }
 
     private constructPlayableBeatmap(): DroidPlayableBeatmap {
