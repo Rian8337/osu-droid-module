@@ -19,11 +19,11 @@
  * checks: only wrap code whose sole effect is producing its value. A bundler removes the call when the result is
  * unused, so side effects inside `factory`, such as registering something globally, would silently not happen.
  *
- * Bundlers reliably apply the mark to calls in the same module as this declaration, and osu-base's build adds
- * `@__PURE__` to each of those calls, which every bundler understands. Calls from other modules are less reliable:
- * Rolldown skips them when the calling module is part of an import cycle, and other bundlers may not look across
- * modules at all. In another package, put a `@__PURE__` block comment directly before the `pure(...)` call, so that
- * the call carries the mark itself.
+ * Bundlers reliably apply the mark to calls in the same module as this declaration, and osu-base's build adds a
+ * `@__PURE__` comment, which every bundler understands, to each of those calls. Calls from other modules are less
+ * reliable: Rolldown skips them when the calling module is part of an import cycle, and esbuild and webpack do not
+ * look across modules at all. The other packages in this repository get the comment from their build as well. Code
+ * outside it should put a `@__PURE__` block comment directly before each `pure(...)` call.
  *
  * @param factory A function that computes the value without side effects. It is called once, immediately.
  * @returns The value returned by `factory`.

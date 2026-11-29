@@ -1,4 +1,5 @@
 import { defineConfig } from "tsdown";
+import { annotatePureCalls } from "./tools/annotatePureCalls.mts";
 
 /**
  * Shared build config. Each package runs it with `tsdown -c ../../tsdown.config.mts` from its own directory.
@@ -16,6 +17,8 @@ export default defineConfig({
     fixedExtension: true,
     dts: true,
     sourcemap: true,
+    // Lets every bundler drop unused calls to osu-base's `pure` from the other packages.
+    plugins: [annotatePureCalls()],
     // Check the published `package.json` fields and types in CI, where a failure must not go unnoticed.
     publint: "ci-only",
     attw: "ci-only",
