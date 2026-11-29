@@ -124,6 +124,23 @@ export class ModMap extends Map<typeof Mod, Mod> {
     }
 
     /**
+     * Returns a key that identifies the `Mod`s in this `ModMap`, for use as a key in a cache or a `Map`.
+     *
+     * `ModMap`s that are {@link equals equal} have the same key, regardless of the order that their `Mod`s were
+     * added in. Settings at their default value are left out, as in {@link serializeMods}.
+     *
+     * @returns The key.
+     */
+    toKey(): string {
+        return JSON.stringify(
+            this.serializeMods().sort((a, b) =>
+                // Compare by code unit rather than with `localeCompare`, so that the key does not depend on the locale.
+                a.acronym < b.acronym ? -1 : a.acronym > b.acronym ? 1 : 0,
+            ),
+        );
+    }
+
+    /**
      * Determines whether this `ModMap` is equal to another `ModMap`.
      *
      * This equality check succeeds if and only if the two `ModMap`s have the same size and
