@@ -215,5 +215,6 @@ export * from "./utils/Playfield";
 export * from "./utils/Precision";
 export * from "./utils/pure";
 export * from "./utils/RGBColor";
+export * from "./utils/ScoreRankUtil";
 export * from "./utils/SliderPath";
 export * from "./utils/Utils";
