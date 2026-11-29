@@ -1,6 +1,6 @@
 import {
-    DroidHitWindow,
     ErrorFunction,
+    HitWindowFactory,
     Interpolation,
     MathUtils,
     ModFlashlight,
@@ -8,7 +8,6 @@ import {
     ModPrecise,
     ModRelax,
     ModScoreV2,
-    PreciseDroidHitWindow,
 } from "@rian8337/osu-base";
 import { PerformanceCalculator } from "./base/PerformanceCalculator";
 import { DroidDifficultyCalculator } from "./DroidDifficultyCalculator";
@@ -705,9 +704,10 @@ export class DroidPerformanceCalculator extends PerformanceCalculator<
     private getHitWindow() {
         const { overallDifficulty } = this.difficultyAttributes;
 
-        return this.mods.has(ModPrecise)
-            ? new PreciseDroidHitWindow(overallDifficulty)
-            : new DroidHitWindow(overallDifficulty);
+        return HitWindowFactory.createDroid(
+            overallDifficulty,
+            this.mods.has(ModPrecise),
+        );
     }
 
     private calculateEstimatedSliderBreaks(

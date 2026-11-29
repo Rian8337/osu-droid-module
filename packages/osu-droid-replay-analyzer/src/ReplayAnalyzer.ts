@@ -3,12 +3,12 @@ import {
     Beatmap,
     Circle,
     DroidAPIRequestBuilder,
-    DroidHitWindow,
     DroidLegacyModConverter,
     DroidPlayableBeatmap,
     DroidScoreRankCalculator,
     HitResult,
     HitWindow,
+    HitWindowFactory,
     MathUtils,
     Mod,
     ModAuto,
@@ -34,7 +34,6 @@ import {
     ModTraceable,
     ModUtil,
     Playfield,
-    PreciseDroidHitWindow,
     RequestResponse,
     SerializedMod,
     Slider,
@@ -1037,9 +1036,10 @@ export class ReplayAnalyzer {
 
         const { difficulty, mods } = this.getPlayableBeatmap();
 
-        return mods.has(ModPrecise)
-            ? new PreciseDroidHitWindow(difficulty.od)
-            : new DroidHitWindow(difficulty.od);
+        return HitWindowFactory.createDroid(
+            difficulty.od,
+            mods.has(ModPrecise),
+        );
     }
 
     /**

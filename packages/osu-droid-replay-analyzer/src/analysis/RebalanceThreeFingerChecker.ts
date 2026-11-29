@@ -1,17 +1,16 @@
 import {
     BreakPoint,
     Circle,
-    DroidHitWindow,
     DroidPlayableBeatmap,
     HitResult,
     HitWindow,
+    HitWindowFactory,
     Interpolation,
     MathUtils,
     ModHardRock,
     ModPrecise,
     PlaceableHitObject,
     Playfield,
-    PreciseDroidHitWindow,
     Slider,
     Spinner,
     Utils,
@@ -94,9 +93,10 @@ export class RebalanceThreeFingerChecker {
         this.difficultyAttributes = difficultyAttributes;
 
         this.isHardRock = difficultyAttributes.mods.has(ModHardRock);
-        this.hitWindow = difficultyAttributes.mods.has(ModPrecise)
-            ? new PreciseDroidHitWindow(beatmap.difficulty.od)
-            : new DroidHitWindow(beatmap.difficulty.od);
+        this.hitWindow = HitWindowFactory.createDroid(
+            beatmap.difficulty.od,
+            difficultyAttributes.mods.has(ModPrecise),
+        );
     }
 
     /**

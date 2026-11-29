@@ -1,18 +1,16 @@
 import { ModPrecise } from "../mods/ModPrecise";
-import { DroidHitWindow } from "./DroidHitWindow";
 import { HitWindow } from "./HitWindow";
+import { HitWindowFactory } from "./HitWindowFactory";
 import { PlayableBeatmap } from "./PlayableBeatmap";
-import { PreciseDroidHitWindow } from "./PreciseDroidHitWindow";
 
 /**
- * Representsa a `PlayableBeatmap` for osu!droid.
+ * Represents a `PlayableBeatmap` for osu!droid.
  */
 export class DroidPlayableBeatmap extends PlayableBeatmap {
     protected override createHitWindow(): HitWindow {
-        if (this.mods.has(ModPrecise)) {
-            return new PreciseDroidHitWindow(this.difficulty.od);
-        } else {
-            return new DroidHitWindow(this.difficulty.od);
-        }
+        return HitWindowFactory.createDroid(
+            this.difficulty.od,
+            this.mods.has(ModPrecise),
+        );
     }
 }

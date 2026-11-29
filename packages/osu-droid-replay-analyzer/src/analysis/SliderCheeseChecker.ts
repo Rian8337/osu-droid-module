@@ -1,13 +1,12 @@
 import {
-    DroidHitWindow,
     DroidPlayableBeatmap,
     HitResult,
+    HitWindowFactory,
     Interpolation,
     MathUtils,
     ModHardRock,
     ModPrecise,
     Playfield,
-    PreciseDroidHitWindow,
     Slider,
     Utils,
     Vector2,
@@ -58,9 +57,10 @@ export class SliderCheeseChecker {
         this.data = data;
         this.difficultyAttributes = difficultyAttributes;
 
-        this.hitWindow50 = difficultyAttributes.mods.has(ModPrecise)
-            ? new PreciseDroidHitWindow(beatmap.difficulty.od).mehWindow
-            : new DroidHitWindow(beatmap.difficulty.od).mehWindow;
+        this.hitWindow50 = HitWindowFactory.createDroid(
+            beatmap.difficulty.od,
+            difficultyAttributes.mods.has(ModPrecise),
+        ).mehWindow;
 
         this.isHardRock = difficultyAttributes.mods.has(ModHardRock);
     }

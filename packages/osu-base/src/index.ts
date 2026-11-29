@@ -25,6 +25,7 @@ export * from "./beatmap/hitobjects/sliderObjects/SliderTick";
 export * from "./beatmap/hitobjects/Spinner";
 export * from "./beatmap/hitobjects/TimedHitSampleInfo";
 export * from "./beatmap/HitWindow";
+export * from "./beatmap/HitWindowFactory";
 export * from "./beatmap/IBeatmap";
 export * from "./beatmap/OsuHitWindow";
 export * from "./beatmap/OsuPlayableBeatmap";
