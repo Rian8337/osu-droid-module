@@ -25,7 +25,7 @@ function validate(mods: unknown): ModValidationIssue[] {
 function withoutMessage(
     issues: readonly Partial<ModValidationIssue>[],
 ): Omit<Partial<ModValidationIssue>, "message">[] {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line no-unused-vars
     return issues.map(({ message: _, ...rest }) => rest);
 }
 

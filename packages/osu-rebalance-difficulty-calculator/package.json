@@ -25,7 +25,6 @@
     },
     "scripts": {
         "build": "rollup -c ../../rollup.config.mjs",
-        "lint": "eslint 'src/**/*.ts'",
         "typecheck": "tsc -p tsconfig.json",
         "prepublishOnly": "pnpm build",
         "test": "vitest run --config ../../vitest.config.mts"

@@ -25,7 +25,7 @@ export class ModSetting<T = unknown> {
     /**
      * The formatter to display the value of this `ModSetting`.
      */
-    // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
+    // oxlint-disable-next-line typescript/restrict-template-expressions
     protected readonly displayFormatter: (value: T) => string = (v) => `${v}`;
 
     private _defaultValue: T;
@@ -104,17 +104,19 @@ export class ModSetting<T = unknown> {
 
     /**
      * Validates this `ModSetting`'s entry in a serialized settings object.
-     * 
+     *
      * Note that a missing key is valid (the default value will be used).
      *
      * @param settings The serialized settings object to validate.
      * @yields A message for each issue found.
      */
-    // eslint-disable-next-line require-yield
+    // oxlint-disable-next-line require-yield
     *validate(
         settings: Readonly<Record<string, unknown>>,
     ): Generator<ModSettingValidationIssue, void, undefined> {
-        // Nothing to validate by default.
+        // Nothing to validate by default. `void` marks the parameter as used,
+        // since subclasses need it.
+        // oxlint-disable-next-line typescript/no-meaningless-void-operator
         void settings;
     }
 

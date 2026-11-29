@@ -134,7 +134,7 @@ export abstract class HarmonicSkill
      *
      * @param difficulties The difficulties of {@link DifficultyHitObject}s to transform.
      */
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line no-unused-vars
     protected applyDifficultyTransformation(difficulties: number[]) {
         // Do nothing by default.
     }

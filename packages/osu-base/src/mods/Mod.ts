@@ -71,7 +71,7 @@ export abstract class Mod {
      * @param other The {@link Mod} to check compatibility with.
      * @return `true` if this {@link Mod} is compatible with {@link other}, `false` otherwise.
      */
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line no-unused-vars
     isCompatibleWith(other: Mod): boolean {
         return true;
     }

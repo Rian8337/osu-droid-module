@@ -1,5 +1,4 @@
 import { EffectFlags } from "../../../constants/EffectFlags";
-import { SampleBank } from "../../../constants/SampleBank";
 import { Beatmap } from "../../Beatmap";
 import { DifficultyControlPoint } from "../../timings/DifficultyControlPoint";
 import { EffectControlPoint } from "../../timings/EffectControlPoint";
@@ -44,7 +43,7 @@ export class BeatmapControlPointsDecoder extends SectionDecoder<Beatmap> {
 
         let sampleSet = this.target.general.sampleBank;
         if (s.length >= 4) {
-            sampleSet = this.tryParseInt(this.setPosition(s[3])) as SampleBank;
+            sampleSet = this.tryParseInt(this.setPosition(s[3]));
         }
 
         let customSampleBank = 0;

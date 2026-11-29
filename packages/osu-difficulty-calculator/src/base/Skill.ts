@@ -53,9 +53,9 @@ export abstract class Skill {
      * @param difficulty The difficulty to save.
      */
     protected saveToHitObject(
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        // oxlint-disable-next-line no-unused-vars
         current: DifficultyHitObject,
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        // oxlint-disable-next-line no-unused-vars
         difficulty: number,
     ) {
         // Do nothing by default.

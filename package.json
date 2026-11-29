@@ -3,9 +3,9 @@
   "private": true,
   "scripts": {
     "build": "lerna run build",
-    "lint": "lerna run lint",
+    "lint": "oxlint",
     "typecheck": "lerna run typecheck",
-    "format-code": "npx prettier -w --loglevel=silent \"packages/**\"",
+    "format-code": "oxfmt",
     "generate-docs": "cross-env NODE_OPTIONS=--max-old-space-size=4096 typedoc \"packages/*\"",
     "generate-docs-windows": "rmdir docs /s /q & pnpm generate-docs",
     "generate-docs-linux": "rm -rf docs & pnpm generate-docs",
@@ -16,17 +16,14 @@
   },
   "packageManager": "pnpm@12.9.0",
   "devDependencies": {
-    "@eslint/js": "^9.39.2",
     "@rollup/plugin-typescript": "^12.3.0",
     "@types/node": "^25.2.1",
-    "@typescript-eslint/eslint-plugin": "^8.54.0",
-    "@typescript-eslint/parser": "^8.54.0",
     "cross-env": "^10.1.0",
     "dotenv": "^17.2.4",
-    "eslint": "^9.39.2",
-    "globals": "^17.3.0",
     "lerna": "^10.0.1",
-    "prettier": "^3.8.1",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
+    "oxlint-tsgolint": "^7.0.2009",
     "rollup": "^4.57.1",
     "rollup-plugin-dts": "^6.3.0",
     "rollup-plugin-node-externals": "^8.1.2",
@@ -34,7 +31,6 @@
     "typedoc": "^0.28.16",
     "typedoc-plugin-missing-exports": "^4.1.2",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.54.0",
     "vitest": "^5.1.2"
   }
 }

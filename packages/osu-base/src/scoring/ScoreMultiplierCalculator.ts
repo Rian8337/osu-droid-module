@@ -1,7 +1,7 @@
 import { BeatmapDifficulty } from "../beatmap/sections/BeatmapDifficulty";
 import { Mod } from "../mods/Mod";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// oxlint-disable-next-line typescript/no-explicit-any
 type ModClass<T extends Mod = Mod> = abstract new (...args: any[]) => T;
 
 /**

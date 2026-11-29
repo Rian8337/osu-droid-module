@@ -21,7 +21,7 @@ jobs:
         shell: bash
         run: pnpm install
 
-      - name: ESLint
+      - name: Lint
         run: pnpm lint
 
       - name: Tests

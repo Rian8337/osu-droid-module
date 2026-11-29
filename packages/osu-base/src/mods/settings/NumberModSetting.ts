@@ -62,7 +62,7 @@ export class NumberModSetting extends RangeConstrainedModSetting<number> {
      * This only exposes the `precision` of subclasses that have one (such as `DecimalModSetting`) to
      * validation, as `NumberModSetting` itself has no notion of precision.
      */
-    // eslint-disable-next-line @typescript-eslint/class-literal-property-style
+    // oxlint-disable-next-line typescript/class-literal-property-style
     protected get validationPrecision(): number | null {
         return null;
     }

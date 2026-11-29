@@ -13,9 +13,9 @@ export class Vector2 {
     y: number;
 
     constructor(value: number);
-    // eslint-disable-next-line @typescript-eslint/unified-signatures
+    // oxlint-disable-next-line typescript/unified-signatures
     constructor(x: number, y: number);
-    // eslint-disable-next-line @typescript-eslint/unified-signatures
+    // oxlint-disable-next-line typescript/unified-signatures
     constructor(other: Vector2);
     constructor(valueOrXOrOther: number | Vector2, y?: number) {
         if (valueOrXOrOther instanceof Vector2) {

@@ -1,4 +1,3 @@
-import { EditorGridSize } from "../../../constants/EditorGridSize";
 import { Beatmap } from "../../Beatmap";
 import { SectionDecoder } from "../SectionDecoder";
 
@@ -25,9 +24,7 @@ export class BeatmapEditorDecoder extends SectionDecoder<Beatmap> {
                 break;
 
             case "GridSize":
-                this.target.editor.gridSize = this.tryParseInt(
-                    p[1],
-                ) as EditorGridSize;
+                this.target.editor.gridSize = this.tryParseInt(p[1]);
                 break;
 
             case "TimelineZoom":

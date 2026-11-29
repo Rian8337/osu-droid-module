@@ -55,7 +55,7 @@ export class BeatmapHitObjectsDecoder extends SectionDecoder<Beatmap> {
                     ParserConstants.MAX_COORDINATE_VALUE,
                 ),
                 0,
-                512
+                512,
             ),
             MathUtils.clamp(
                 this.tryParseFloat(
@@ -65,7 +65,7 @@ export class BeatmapHitObjectsDecoder extends SectionDecoder<Beatmap> {
                 ),
                 0,
                 // For some reason, the Y position is capped at 512 instead of 384, what the heck stable?
-                512
+                512,
             ),
         );
 
@@ -211,7 +211,7 @@ export class BeatmapHitObjectsDecoder extends SectionDecoder<Beatmap> {
                 const adds = s[8].split("|");
 
                 for (let i = 0; i < Math.min(adds.length, nodes); ++i) {
-                    nodeSoundTypes[i] = parseInt(adds[i]) as HitSoundType;
+                    nodeSoundTypes[i] = parseInt(adds[i]);
                 }
             }
 
@@ -360,7 +360,7 @@ export class BeatmapHitObjectsDecoder extends SectionDecoder<Beatmap> {
 
         const s = str.split(":");
 
-        bankInfo.normal = parseInt(s[0]) as SampleBank;
+        bankInfo.normal = parseInt(s[0]);
 
         const addBank = parseInt(s[1]) as SampleBank;
         bankInfo.add = addBank === SampleBank.None ? bankInfo.normal : addBank;

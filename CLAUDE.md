@@ -21,22 +21,21 @@ Dependency direction is strictly one-way: `osu-base` → difficulty calculators 
 
 ## Common commands
 
-Run from the repo root unless noted. Lerna fans these out to each package.
+Run from the repo root unless noted. Lerna fans `build`, `typecheck` and `test` out to each package.
 
 ```bash
 pnpm install                 # install deps; postinstall builds all packages
 pnpm build                   # lerna run build (rollup, per package)
-pnpm lint                    # lerna run lint (eslint over src/**/*.ts)
+pnpm lint                    # oxlint over every package's src (one run from the root)
 pnpm typecheck               # lerna run typecheck (tsc over src + tests, no emit)
 pnpm test                    # lerna run test --concurrency 1 (vitest, one package at a time)
-pnpm format-code              # prettier -w over packages/**
+pnpm format-code             # oxfmt over the repository
 ```
 
 Per-package (run inside `packages/<name>/`, or via `lerna run --scope @rian8337/<name> <script>`):
 
 ```bash
 pnpm build                   # rollup -c ../../rollup.config.mjs -> dist/index.js + typings/index.d.ts
-pnpm lint                    # eslint 'src/**/*.ts'
 pnpm typecheck               # tsc -p tsconfig.json
 pnpm test                    # vitest run --config ../../vitest.config.mts
 ```
@@ -48,7 +47,7 @@ npx vitest run --config ../../vitest.config.mts tests/OsuDifficultyCalculator.te
 npx vitest run --config ../../vitest.config.mts -t "name of test or describe block"
 ```
 
-Every package runs the shared root `vitest.config.mts`, which caps each run at 50% of CPU cores. The root `test` script runs packages one at a time (Lerna otherwise runs all of them at once), so 50% is also the limit for the whole repository. Vitest picks up `tests/**/*.test.ts` by default. Test files import their APIs explicitly (`import { describe, expect, test, vi } from "vitest"`); there are no globals. Tests must run from their package directory, because they read fixtures relative to `process.cwd()`.
+Every package runs the shared root `vitest.config.mts`, which caps each run at 25% of CPU cores. The root `test` script runs packages one at a time (Lerna otherwise runs all of them at once), so 25% is also the limit for the whole repository. Vitest picks up `tests/**/*.test.ts` by default. Test files import their APIs explicitly (`import { describe, expect, test, vi } from "vitest"`); there are no globals. Tests must run from their package directory, because they read fixtures relative to `process.cwd()`.
 
 Each package has a `tsconfig.json` (covering `src` and `tests`, used by `typecheck` and editors) and a `tsconfig.build.json` (covering `src` only, used by the build). Vitest strips types without checking them, so `typecheck` is the only step that catches type errors in tests.
 
@@ -74,9 +73,9 @@ When changing difficulty math, check whether the change belongs in the evaluator
 
 ## Code style
 
-- ESLint config (`eslint.config.mjs`) uses `typescript-eslint` `strictTypeChecked` + `stylisticTypeChecked` presets with type-aware linting (`projectService: true`). Non-null assertions and extraneous classes are explicitly allowed (rules turned off).
+- oxlint config (`.oxlintrc.json`) lists its rules explicitly instead of using categories: it mirrors typescript-eslint's `strictTypeChecked` + `stylisticTypeChecked` presets plus ESLint's `recommended`, with type-aware rules run by `oxlint-tsgolint` (`options.typeAware`). Non-null assertions and extraneous classes are allowed. It lints `src` only; tests and root config files are ignored. Suppress a rule with `// oxlint-disable-next-line <rule>`, using the rule name as it appears in the config (e.g. `typescript/no-explicit-any`, `no-unused-vars`).
 - `tsconfig.json`: `strict: true`, `noImplicitOverride: true`, target ES6/ES2022 lib, CommonJS-interop friendly (`esModuleInterop`).
-- Prettier formats all of `packages/**` (`prettier.config.mjs`).
+- oxfmt (`.oxfmtrc.json`, Prettier-compatible, 4-space indent) formats the repository except JSON and YAML.
 - Each package builds to CommonJS (`dist/index.js`) plus a bundled `.d.ts` (`typings/index.d.ts`) via the shared root `rollup.config.mjs`; only those built files (not `src/`) are published (see each package's `files` field).
 
 ## Testing difficulty calculation results
