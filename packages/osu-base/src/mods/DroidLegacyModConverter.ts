@@ -109,19 +109,19 @@ export abstract class DroidLegacyModConverter {
             switch (true) {
                 // Forced stats
                 case s.startsWith("CS"):
-                    customCS = parseFloat(s.slice(2));
+                    customCS = this.parseDecimal(s.slice(2));
                     break;
 
                 case s.startsWith("AR"):
-                    customAR = parseFloat(s.slice(2));
+                    customAR = this.parseDecimal(s.slice(2));
                     break;
 
                 case s.startsWith("OD"):
-                    customOD = parseFloat(s.slice(2));
+                    customOD = this.parseDecimal(s.slice(2));
                     break;
 
                 case s.startsWith("HP"):
-                    customHP = parseFloat(s.slice(2));
+                    customHP = this.parseDecimal(s.slice(2));
                     break;
 
                 // FL follow delay
@@ -134,7 +134,9 @@ export abstract class DroidLegacyModConverter {
                         map.set(flashlight);
                     }
 
-                    flashlight.followDelay.value = parseFloat(s.slice(3));
+                    flashlight.followDelay.value = this.parseDecimal(
+                        s.slice(3),
+                    );
 
                     break;
                 }
@@ -149,7 +151,7 @@ export abstract class DroidLegacyModConverter {
                         map.set(customSpeed);
                     }
 
-                    customSpeed.trackRateMultiplier.value = parseFloat(
+                    customSpeed.trackRateMultiplier.value = this.parseDecimal(
                         s.slice(1),
                     );
 
@@ -173,5 +175,18 @@ export abstract class DroidLegacyModConverter {
                 }),
             );
         }
+    }
+
+    /**
+     * Parses a decimal number in an extra mod string.
+     *
+     * The game wrote extra mod strings in the device's locale, so a value can use a comma as the
+     * decimal separator (e.g., `x1,25`). `parseFloat` would stop at the comma and read that as 1.
+     *
+     * @param str The string to parse.
+     * @returns The parsed number, or `NaN` if `str` is not a number.
+     */
+    private static parseDecimal(str: string): number {
+        return parseFloat(str.replace(",", "."));
     }
 }

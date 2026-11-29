@@ -4,6 +4,7 @@ import {
     DroidLegacyModConverter,
     ModCustomSpeed,
     ModDifficultyAdjust,
+    ModFlashlight,
     ModHardRock,
     ModHidden,
     ModSmallCircle,
@@ -50,4 +51,23 @@ test("Test legacy mod conversion", () => {
             .get(ModCustomSpeed)
             ?.equals(new ModCustomSpeed(1.25)),
     ).toBe(true);
+});
+
+test("Test legacy mod conversion with comma decimal separators", () => {
+    // The game wrote extra mod strings in the device's locale, so values can use a comma as the
+    // decimal separator.
+    const map = DroidLegacyModConverter.convert(
+        "hi|x1,25|AR9,5|OD8,5|CS4,5|HP6,5|FLD0,24",
+    );
+
+    expect(map.get(ModCustomSpeed)?.trackRateMultiplier.value).toBe(1.25);
+
+    const difficultyAdjust = map.get(ModDifficultyAdjust);
+
+    expect(difficultyAdjust?.ar.value).toBe(9.5);
+    expect(difficultyAdjust?.od.value).toBe(8.5);
+    expect(difficultyAdjust?.cs.value).toBe(4.5);
+    expect(difficultyAdjust?.hp.value).toBe(6.5);
+
+    expect(map.get(ModFlashlight)?.followDelay.value).toBe(0.24);
 });
