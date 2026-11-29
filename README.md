@@ -21,4 +21,5 @@ You need Node.js version 18 or newer to use all modules in this repository.
 | [`osu-rebalance-difficulty-calculator`](./packages/osu-rebalance-difficulty-calculator) | A difficulty and performance calculator that uses the latest osu!lazer difficulty and performance algorithm. |
 | [`osu-strain-graph-generator`](./packages/osu-strain-graph-generator)                   | A strain graph generator.                                                                                    |
 | [`osu-droid-utilities`](./packages/osu-droid-utilities)                                 | Utilities for osu!droid related features.                                                                    |
+| [`osu-droid-replay`](./packages/osu-droid-replay)                                       | A reader for osu!droid replay files.                                                                         |
 | [`osu-droid-replay-analyzer`](./packages/osu-droid-replay-analyzer)                     | A replay analyzer for osu!droid.                                                                             |

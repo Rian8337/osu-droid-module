@@ -1,0 +1,58 @@
+{
+    "name": "@rian8337/osu-droid-replay",
+    "version": "4.0.0-beta.103",
+    "description": "A module for reading osu!droid replays.",
+    "keywords": [
+        "osu",
+        "osu-droid",
+        "replay"
+    ],
+    "author": "Rian8337 <52914632+Rian8337@users.noreply.github.com>",
+    "homepage": "https://github.com/Rian8337/osu-droid-module#readme",
+    "license": "MIT",
+    "engines": {
+        "node": ">=22"
+    },
+    "type": "commonjs",
+    "main": "dist/index.cjs",
+    "module": "dist/index.mjs",
+    "types": "dist/index.d.cts",
+    "exports": {
+        ".": {
+            "import": {
+                "types": "./dist/index.d.mts",
+                "default": "./dist/index.mjs"
+            },
+            "require": {
+                "types": "./dist/index.d.cts",
+                "default": "./dist/index.cjs"
+            }
+        },
+        "./package.json": "./package.json"
+    },
+    "files": [
+        "dist/index.cjs",
+        "dist/index.mjs",
+        "dist/index.d.cts",
+        "dist/index.d.mts"
+    ],
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/Rian8337/osu-droid-module.git"
+    },
+    "scripts": {
+        "build": "tsdown -c ../../tsdown.config.mts",
+        "typecheck": "tsc -p tsconfig.json",
+        "prepublishOnly": "pnpm build",
+        "test": "vitest run --config ../../vitest.config.mts"
+    },
+    "bugs": {
+        "url": "https://github.com/Rian8337/osu-droid-module/issues"
+    },
+    "devDependencies": {
+        "fflate": "^0.8.3"
+    },
+    "publishConfig": {
+        "access": "public"
+    }
+}
