@@ -1,5 +1,9 @@
 {
     "name": "Rian's osu! modules",
+    "out": "api-docs",
+    "entryPoints": [
+        "packages/*"
+    ],
     "entryPointStrategy": "packages",
     "packageOptions": {
         "entryPoints": [

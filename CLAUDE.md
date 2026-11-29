@@ -30,7 +30,10 @@ pnpm lint                    # oxlint over every package's src (one run from the
 pnpm typecheck               # lerna run typecheck (tsc over src + tests, no emit)
 pnpm test                    # lerna run test --concurrency 1 (vitest, one package at a time)
 pnpm format-code             # oxfmt over the repository
+pnpm generate-docs           # typedoc -> api-docs/ (git-ignored; deployed to GitHub Pages on release)
 ```
+
+CI (`.github/workflows/test.yml`) runs `typecheck`, `lint` and `oxfmt --check` on Node.js 26, and the tests on Node.js 22 (the oldest version `engines` allows) and 26. Its install builds every package with `CI` set, so the build's publint and arethetypeswrong checks run there too.
 
 Per-package (run inside `packages/<name>/`, or via `lerna run --scope @rian8337/<name> <script>`):
 
