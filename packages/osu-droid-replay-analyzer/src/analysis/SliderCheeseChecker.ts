@@ -3,6 +3,7 @@ import {
     DroidPlayableBeatmap,
     HitResult,
     Interpolation,
+    MathUtils,
     ModHardRock,
     ModPrecise,
     Playfield,
@@ -14,6 +15,7 @@ import {
 import { IExtendedDroidDifficultyAttributes } from "@rian8337/osu-difficulty-calculator";
 import { MovementType } from "../constants/MovementType";
 import { CursorOccurrence } from "../data/CursorOccurrence";
+import { CursorOccurrenceGroup } from "../data/CursorOccurrenceGroup";
 import { ReplayData } from "../data/ReplayData";
 
 /**
@@ -273,6 +275,15 @@ export class SliderCheeseChecker {
             let occurrenceLoopIndex = 1;
             const { allOccurrences } = group;
 
+            // Since replay version 6, nested objects that were passed when the head is hit late are judged at
+            // the time of the hit rather than at their own time.
+            const headHitTime = object.startTime + objectData.accuracy;
+            const judgesPassedNestedObjectsOnHeadHit =
+                this.data.replayVersion >= 6;
+
+            let headHitBallPosition: Vector2 | null = null;
+            let headHitCursorPosition: Vector2 | null = null;
+
             for (let i = 1; i < object.nestedHitObjects.length; ++i) {
                 if (isCheesed) {
                     break;
@@ -285,6 +296,37 @@ export class SliderCheeseChecker {
 
                 const nestedObject = object.nestedHitObjects[i];
                 const nestedPosition = nestedObject.stackedPosition;
+
+                if (
+                    judgesPassedNestedObjectsOnHeadHit &&
+                    nestedObject.startTime <= headHitTime
+                ) {
+                    // These nested objects are hit only when the cursor is within the follow area of the ball
+                    // at the time of the hit, and every one of them is within the follow area of the ball.
+                    headHitBallPosition ??= object.stackedPosition.add(
+                        object.curvePositionAt(
+                            MathUtils.clamp(
+                                (headHitTime - object.startTime) /
+                                    object.duration,
+                                0,
+                                1,
+                            ),
+                        ),
+                    );
+
+                    headHitCursorPosition ??= this.getCursorPositionAt(
+                        group,
+                        headHitTime,
+                    );
+
+                    isCheesed =
+                        headHitCursorPosition.getDistance(headHitBallPosition) >
+                            acceptableRadius ||
+                        nestedPosition.getDistance(headHitBallPosition) >
+                            acceptableRadius;
+
+                    continue;
+                }
 
                 while (
                     occurrenceLoopIndex < allOccurrences.length &&
@@ -357,6 +399,54 @@ export class SliderCheeseChecker {
                         this.difficultyAttributes.sliderFactor,
                 2,
             ),
+        );
+    }
+
+    /**
+     * Obtains the position of a cursor occurrence group at a given time.
+     *
+     * @param group The cursor occurrence group.
+     * @param time The time.
+     * @returns The position of the cursor at the given time, clamped to the group's active time.
+     */
+    private getCursorPositionAt(
+        group: CursorOccurrenceGroup,
+        time: number,
+    ): Vector2 {
+        const { allOccurrences } = group;
+
+        if (time <= allOccurrences[0].time) {
+            return this.getCursorPosition(allOccurrences[0]);
+        }
+
+        for (let i = 1; i < allOccurrences.length; ++i) {
+            const cursor = allOccurrences[i];
+
+            if (cursor.time < time) {
+                continue;
+            }
+
+            const prevCursor = allOccurrences[i - 1];
+            const prevPosition = this.getCursorPosition(prevCursor);
+
+            if (cursor.id === MovementType.Up) {
+                return prevPosition;
+            }
+
+            return Interpolation.lerp(
+                prevPosition,
+                this.getCursorPosition(cursor),
+                (time - prevCursor.time) / (cursor.time - prevCursor.time),
+            );
+        }
+
+        // The group has ended before the given time. Up occurrences do not carry a position.
+        const lastCursor = allOccurrences.at(-1)!;
+
+        return this.getCursorPosition(
+            lastCursor.id === MovementType.Up && allOccurrences.length > 1
+                ? allOccurrences[allOccurrences.length - 2]
+                : lastCursor,
         );
     }
 
