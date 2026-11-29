@@ -22,11 +22,44 @@ import { ModScoreV2 } from "./ModScoreV2";
 import { ModSmallCircle } from "./ModSmallCircle";
 import { ModSuddenDeath } from "./ModSuddenDeath";
 import { ModTraceable } from "./ModTraceable";
+import { pure } from "../utils/pure";
 
 /**
  * A set of utilities to handle legacy mods storage conversion to the new storage format in osu!droid.
  */
 export abstract class DroidLegacyModConverter {
+    /**
+     * All `Mod`s that replays before version 7 can store, by the name of their `GameMod` constant.
+     *
+     * Those replays store their mods as a Java `EnumSet` of the game's `GameMod` enum.
+     */
+    static readonly gameModMap: ReadonlyMap<
+        string,
+        new () => Mod & IModApplicableToDroid
+    > = pure(
+        () =>
+            new Map<string, new () => Mod & IModApplicableToDroid>([
+                ["MOD_AUTO", ModAuto],
+                ["MOD_AUTOPILOT", ModAutopilot],
+                ["MOD_DOUBLETIME", ModDoubleTime],
+                ["MOD_EASY", ModEasy],
+                ["MOD_FLASHLIGHT", ModFlashlight],
+                ["MOD_HALFTIME", ModHalfTime],
+                ["MOD_HARDROCK", ModHardRock],
+                ["MOD_HIDDEN", ModHidden],
+                ["MOD_TRACEABLE", ModTraceable],
+                ["MOD_NIGHTCORE", ModNightCore],
+                ["MOD_NOFAIL", ModNoFail],
+                ["MOD_PERFECT", ModPerfect],
+                ["MOD_PRECISE", ModPrecise],
+                ["MOD_REALLYEASY", ModReallyEasy],
+                ["MOD_RELAX", ModRelax],
+                ["MOD_SCOREV2", ModScoreV2],
+                ["MOD_SMALLCIRCLE", ModSmallCircle],
+                ["MOD_SUDDENDEATH", ModSuddenDeath],
+            ]),
+    );
+
     /**
      * All `Mod`s that can be stored in the legacy mods format by their respective encode character.
      */
@@ -88,6 +121,37 @@ export abstract class DroidLegacyModConverter {
 
         if (data.length > 1) {
             this.parseExtraModString(map, data.slice(1));
+        }
+
+        return map;
+    }
+
+    /**
+     * Converts the mods of a replay before version 7 to `Mod`s.
+     *
+     * Unlike osu!droid, which rejects an unknown `GameMod` constant, this skips it.
+     *
+     * @param gameMods The names of the replay's `GameMod` constants.
+     * @param extraModString The replay's extra mod string, which replays from version 4 store. `null` or omitted when
+     * there is none.
+     * @returns The `Mod`s.
+     */
+    static convertGameMods(
+        gameMods: Iterable<string>,
+        extraModString?: string | null,
+    ): ModMap {
+        const map = new ModMap();
+
+        for (const gameMod of gameMods) {
+            const modType = this.gameModMap.get(gameMod);
+
+            if (modType) {
+                map.set(new modType());
+            }
+        }
+
+        if (extraModString) {
+            this.parseExtraModString(map, extraModString.split("|"));
         }
 
         return map;

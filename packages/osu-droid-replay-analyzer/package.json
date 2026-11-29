@@ -52,6 +52,7 @@
     "dependencies": {
         "@rian8337/osu-base": "workspace:*",
         "@rian8337/osu-difficulty-calculator": "workspace:*",
+        "@rian8337/osu-droid-replay": "workspace:*",
         "@rian8337/osu-rebalance-difficulty-calculator": "workspace:*",
         "java-deserialization": "^0.1.0",
         "unzipper": "^0.10.11"

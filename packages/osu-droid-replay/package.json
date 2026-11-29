@@ -49,7 +49,8 @@
     "bugs": {
         "url": "https://github.com/Rian8337/osu-droid-module/issues"
     },
-    "devDependencies": {
+    "dependencies": {
+        "@rian8337/osu-base": "workspace:*",
         "fflate": "^0.8.3"
     },
     "publishConfig": {

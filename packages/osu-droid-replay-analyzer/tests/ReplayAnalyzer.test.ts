@@ -18,7 +18,7 @@ import {
 } from "@rian8337/osu-base";
 import { IExtendedDroidDifficultyAttributes } from "@rian8337/osu-difficulty-calculator";
 import { MovementType, ReplayAnalyzer, ReplayV3Data } from "../src";
-import { ReplayInformation } from "../src/data/ReplayInformation";
+import { ReplayInformation } from "@rian8337/osu-droid-replay";
 
 const replay = readFileSync(
     join(process.cwd(), "tests", "files", "replay.odr"),

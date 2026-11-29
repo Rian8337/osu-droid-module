@@ -15,10 +15,10 @@ This is a pnpm/lerna monorepo of TypeScript modules for working with osu! beatma
 | `osu-rebalance-difficulty-calculator` | Difficulty/performance calculator using the **latest osu!lazer (rebalance)** algorithm. Mirrors the structure of `osu-difficulty-calculator` but with evolving/experimental skills and evaluators. |
 | `osu-strain-graph-generator`          | Generates strain graphs from beatmaps, depends on both difficulty calculators.                                                                                                                     |
 | `osu-droid-utilities`                 | osu!droid API utilities (`Player`, `Score`, `APIPlayer`, `APIScore`).                                                                                                                              |
-| `osu-droid-replay`                    | Reads osu!droid replay files. Its Java object stream reader (`JavaObjectInputStream`) is tested against streams written by a real JVM (`tests/files/java/WriteStreams.java`).                      |
+| `osu-droid-replay`                    | Decodes osu!droid replay files (`ReplayDecoder`, versions 0 to 9) without a Java deserialization library, so it also runs in browsers.                                                             |
 | `osu-droid-replay-analyzer`           | Parses/analyzes osu!droid replay files (cheese/three-finger/two-hand detection), depends on both difficulty calculators.                                                                           |
 
-Dependency direction is strictly one-way: `osu-base` → difficulty calculators → `osu-droid-replay-analyzer` / `osu-strain-graph-generator`. Cross-package imports use the published package name (`@rian8337/osu-base`, etc.), resolved via pnpm workspace links (`workspace:*`), not relative paths.
+Dependency direction is strictly one-way: `osu-base` → `osu-droid-replay` and the difficulty calculators → `osu-droid-replay-analyzer` / `osu-strain-graph-generator`. The analyzer re-exports the replay data types it used to own (`ReplayData`, `CursorData`, ...), so existing imports from it keep working. Cross-package imports use the published package name (`@rian8337/osu-base`, etc.), resolved via pnpm workspace links (`workspace:*`), not relative paths.
 
 ## Common commands
 

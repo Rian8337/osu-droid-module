@@ -45,6 +45,14 @@ import {
 } from "@rian8337/osu-base";
 import { IExtendedDroidDifficultyAttributes } from "@rian8337/osu-difficulty-calculator";
 import { IExtendedDroidDifficultyAttributes as IRebalanceExtendedDroidDifficultyAttributes } from "@rian8337/osu-rebalance-difficulty-calculator";
+import {
+    CursorData,
+    MovementType,
+    ReplayData,
+    ReplayInformation,
+    ReplayObjectData,
+    ReplayV3Data,
+} from "@rian8337/osu-droid-replay";
 import * as javaDeserialization from "java-deserialization";
 import { Readable } from "stream";
 import { Parse } from "unzipper";
@@ -53,12 +61,6 @@ import { RebalanceThreeFingerChecker } from "./analysis/RebalanceThreeFingerChec
 import { SliderCheeseChecker } from "./analysis/SliderCheeseChecker";
 import { ThreeFingerChecker } from "./analysis/ThreeFingerChecker";
 import { TwoHandChecker } from "./analysis/TwoHandChecker";
-import { MovementType } from "./constants/MovementType";
-import { CursorData } from "./data/CursorData";
-import { ReplayData } from "./data/ReplayData";
-import { ReplayInformation } from "./data/ReplayInformation";
-import { ReplayObjectData } from "./data/ReplayObjectData";
-import { ReplayV3Data } from "./data/ReplayV3Data";
 import {
     SliderHitInformation,
     SliderNestedHitObjectInformation,

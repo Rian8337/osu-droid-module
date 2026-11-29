@@ -20,10 +20,12 @@ import {
 } from "@rian8337/osu-base";
 import { IExtendedDroidDifficultyAttributes } from "@rian8337/osu-difficulty-calculator";
 import { IExtendedDroidDifficultyAttributes as IRebalanceExtendedDroidDifficultyAttributes } from "@rian8337/osu-rebalance-difficulty-calculator";
-import { MovementType } from "../constants/MovementType";
-import { CursorOccurrence } from "../data/CursorOccurrence";
-import { ReplayData } from "../data/ReplayData";
-import { ReplayObjectData } from "../data/ReplayObjectData";
+import {
+    CursorOccurrence,
+    MovementType,
+    ReplayData,
+    ReplayObjectData,
+} from "@rian8337/osu-droid-replay";
 import { IndexedHitObject } from "./objects/IndexedHitObject";
 // import { join } from "path";
 

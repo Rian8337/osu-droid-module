@@ -36,18 +36,16 @@ export interface ReplayInformation {
     /**
      * The amount of geki and 300 katu achieved in the play. See {@link https://osu.ppy.sh/help/wiki/Score this} osu! wiki page for more information.
      *
-     * Only available in replay v3 or later.
-     *
-     * If `map` is defined in analyzer (either in `Beatmap` or `DroidDifficultyCalculator` instance), this will be analyzed using beatmap hitobject information and replay hitobject data for replay v1 and v2.
+     * Replays before version 3 do not record this, so it is derived from their hit results and the combos of the
+     * beatmap given to `ReplayDecoder` (`ReplayDecoderOptions.beatmap`), and is 0 without a beatmap.
      */
     hit300k: number;
 
     /**
      * The amount of 100 katu achieved in the play. See {@link https://osu.ppy.sh/help/wiki/Score this} osu! wiki page for more information.
      *
-     * Only available in replay v3 or later.
-     *
-     * If `map` is defined in analyzer (either in `Beatmap` or `DroidDifficultyCalculator` instance), this will be analyzed using beatmap hitobject information and replay hitobject data for replay v1 and v2.
+     * Replays before version 3 do not record this, so it is derived from their hit results and the combos of the
+     * beatmap given to `ReplayDecoder` (`ReplayDecoderOptions.beatmap`), and is 0 without a beatmap.
      */
     hit100k: number;
 

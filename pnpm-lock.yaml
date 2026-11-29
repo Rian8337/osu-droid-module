@@ -265,7 +265,10 @@ importers:
         version: link:../osu-base
 
   packages/osu-droid-replay:
-    devDependencies:
+    dependencies:
+      '@rian8337/osu-base':
+        specifier: workspace:*
+        version: link:../osu-base
       fflate:
         specifier: ^0.8.3
         version: 0.8.3
@@ -278,6 +281,9 @@ importers:
       '@rian8337/osu-difficulty-calculator':
         specifier: workspace:*
         version: link:../osu-difficulty-calculator
+      '@rian8337/osu-droid-replay':
+        specifier: workspace:*
+        version: link:../osu-droid-replay
       '@rian8337/osu-rebalance-difficulty-calculator':
         specifier: workspace:*
         version: link:../osu-rebalance-difficulty-calculator

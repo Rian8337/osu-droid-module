@@ -554,8 +554,8 @@ describe("JavaObjectInputStream", () => {
         });
     });
 
-    describe("the analyzer fixture", () => {
-        test("reads the analyzer fixture without throwing", () => {
+    describe("a real replay", () => {
+        test("reads its header", () => {
             const archive = new Uint8Array(
                 readFileSync("tests/files/replay-v9.odr"),
             );

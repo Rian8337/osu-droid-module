@@ -12,10 +12,12 @@ import {
     Vector2,
 } from "@rian8337/osu-base";
 import { IExtendedDroidDifficultyAttributes } from "@rian8337/osu-difficulty-calculator";
-import { MovementType } from "../constants/MovementType";
-import { CursorOccurrence } from "../data/CursorOccurrence";
-import { CursorOccurrenceGroup } from "../data/CursorOccurrenceGroup";
-import { ReplayData } from "../data/ReplayData";
+import {
+    CursorOccurrence,
+    CursorOccurrenceGroup,
+    MovementType,
+    ReplayData,
+} from "@rian8337/osu-droid-replay";
 
 /**
  * Utility to check whether relevant sliders in a beatmap are cheesed for live scores.

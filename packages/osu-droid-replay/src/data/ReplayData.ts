@@ -8,8 +8,6 @@ import type { ReplayV3Data } from "./ReplayV3Data";
  * Represents a replay data in an osu!droid replay version 1 and 2.
  *
  * Stores generic information about an osu!droid replay.
- *
- * This is used when analyzing replays using replay analyzer.
  */
 export class ReplayData {
     /**

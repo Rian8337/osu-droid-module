@@ -11,8 +11,6 @@ import { ReplayInformation } from "./ReplayInformation";
  * Represents a replay data for replay version 3 and later.
  *
  * Stores generic information about an osu!droid replay.
- *
- * This is used when analyzing replays using replay analyzer.
  */
 export class ReplayV3Data extends ReplayData {
     /**

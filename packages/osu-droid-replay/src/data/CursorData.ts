@@ -36,8 +36,6 @@ export interface CursorInformation {
  * Represents a cursor instance in an osu!droid replay.
  *
  * Stores cursor movement data in the form of `CursorOccurrenceGroup`s.
- *
- * This is used when analyzing replays using replay analyzer.
  */
 export class CursorData {
     /**
