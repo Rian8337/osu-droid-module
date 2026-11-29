@@ -13,7 +13,7 @@ export default [
             typescript({
                 removeComments: false,
                 sourceMap: true,
-                tsconfig: `${PACKAGE_ROOT}/tsconfig.json`,
+                tsconfig: `${PACKAGE_ROOT}/tsconfig.build.json`,
             }),
             externals({
                 deps: true,
