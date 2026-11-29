@@ -10,7 +10,6 @@
     "author": "Rian8337 <52914632+Rian8337@users.noreply.github.com>",
     "homepage": "https://github.com/Rian8337/osu-droid-module#readme",
     "license": "MIT",
-    "typedocMain": "src/index.ts",
     "engines": {
         "node": ">=22"
     },
