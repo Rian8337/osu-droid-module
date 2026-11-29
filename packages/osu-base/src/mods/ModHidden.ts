@@ -16,9 +16,10 @@ import { BooleanModSetting } from "./settings/BooleanModSetting";
 export class ModHidden
     extends Mod
     implements
-    IModApplicableToDroid,
-    IModApplicableToOsuStable,
-    IModApplicableToBeatmap {
+        IModApplicableToDroid,
+        IModApplicableToOsuStable,
+        IModApplicableToBeatmap
+{
     static readonly fadeInDurationMultiplier = 0.4;
     static readonly fadeOutDurationMultiplier = 0.3;
 

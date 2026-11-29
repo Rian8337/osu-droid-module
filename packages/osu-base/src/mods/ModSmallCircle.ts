@@ -16,9 +16,10 @@ import { ModMap } from "./ModMap";
 export class ModSmallCircle
     extends Mod
     implements
-    IModApplicableToDroid,
-    IModApplicableToDifficulty,
-    IMigratableDroidMod {
+        IModApplicableToDroid,
+        IModApplicableToDifficulty,
+        IMigratableDroidMod
+{
     override readonly acronym = "SC";
     override readonly name = "Small Circle";
 

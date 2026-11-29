@@ -12,7 +12,8 @@ import { Mod } from "./Mod";
  */
 export class ModPrecise
     extends Mod
-    implements IModApplicableToDroid, IModApplicableToHitObject {
+    implements IModApplicableToDroid, IModApplicableToHitObject
+{
     override readonly acronym = "PR";
     override readonly name = "Precise";
 

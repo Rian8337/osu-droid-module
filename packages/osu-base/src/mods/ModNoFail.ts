@@ -9,7 +9,8 @@ import { ModSuddenDeath } from "./ModSuddenDeath";
  */
 export class ModNoFail
     extends Mod
-    implements IModApplicableToDroid, IModApplicableToOsuStable {
+    implements IModApplicableToDroid, IModApplicableToOsuStable
+{
     override readonly acronym = "NF";
     override readonly name = "NoFail";
 

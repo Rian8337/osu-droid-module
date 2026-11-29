@@ -6,8 +6,7 @@ import { HighStrainSection } from "./HighStrainSection";
  * Holds data that can be used to calculate osu!droid performance points as well
  * as doing some analysis using the replay of a score.
  */
-export interface IExtendedDroidDifficultyAttributes
-    extends IDroidDifficultyAttributes {
+export interface IExtendedDroidDifficultyAttributes extends IDroidDifficultyAttributes {
     /**
      * The mode of the difficulty calculation.
      */

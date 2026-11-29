@@ -10,7 +10,8 @@ import { BooleanModSetting } from "./settings/BooleanModSetting";
  */
 export class ModSuddenDeath
     extends Mod
-    implements IModApplicableToDroid, IModApplicableToOsuStable {
+    implements IModApplicableToDroid, IModApplicableToOsuStable
+{
     override readonly acronym = "SD";
     override readonly name = "Sudden Death";
 

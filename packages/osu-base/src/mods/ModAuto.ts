@@ -9,7 +9,8 @@ import { ModRelax } from "./ModRelax";
  */
 export class ModAuto
     extends Mod
-    implements IModApplicableToDroid, IModApplicableToOsuStable {
+    implements IModApplicableToDroid, IModApplicableToOsuStable
+{
     override readonly acronym = "AT";
     override readonly name = "Autoplay";
 

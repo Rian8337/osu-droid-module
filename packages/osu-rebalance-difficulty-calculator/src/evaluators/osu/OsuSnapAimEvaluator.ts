@@ -30,10 +30,7 @@ export abstract class OsuSnapAimEvaluator {
         current: OsuDifficultyHitObject,
         withSliders: boolean,
     ): number {
-        if (
-            current.object instanceof Spinner ||
-            current.index <= 1
-        ) {
+        if (current.object instanceof Spinner || current.index <= 1) {
             return 0;
         }
 
@@ -119,7 +116,8 @@ export abstract class OsuSnapAimEvaluator {
                     ));
 
         let currentRescaledVelocity =
-            currentDistance / Math.pow(current.strainTime, this.wideAngleTimeScale);
+            currentDistance /
+            Math.pow(current.strainTime, this.wideAngleTimeScale);
 
         const prevRescaledVelocity =
             prevDistance / Math.pow(last.strainTime, this.wideAngleTimeScale);
@@ -176,8 +174,14 @@ export abstract class OsuSnapAimEvaluator {
         }
 
         // Cap velocity to at least 1 radius distance to only award snap patterns.
-        currentVelocity = Math.max(currentVelocity, current.normalizedDiameter / current.strainTime);
-        prevVelocity = Math.max(prevVelocity, last.normalizedDiameter / last.strainTime);
+        currentVelocity = Math.max(
+            currentVelocity,
+            current.normalizedDiameter / current.strainTime,
+        );
+        prevVelocity = Math.max(
+            prevVelocity,
+            last.normalizedDiameter / last.strainTime,
+        );
 
         // Scale with ratio of difference compared to half the max distance.
         const distanceRatio = MathUtils.smoothstep(
@@ -338,7 +342,7 @@ export abstract class OsuSnapAimEvaluator {
                 Interpolation.reverseLerp(
                     prev.angle,
                     MathUtils.degreesToRadians(180),
-                    MathUtils.degreesToRadians(0)
+                    MathUtils.degreesToRadians(0),
                 ) *
                 angleDifferenceAdjusted;
 

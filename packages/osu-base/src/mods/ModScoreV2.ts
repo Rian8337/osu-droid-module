@@ -7,7 +7,8 @@ import { Mod } from "./Mod";
  */
 export class ModScoreV2
     extends Mod
-    implements IModApplicableToDroid, IModApplicableToOsuStable {
+    implements IModApplicableToDroid, IModApplicableToOsuStable
+{
     override readonly acronym = "V2";
     override readonly name = "Score V2";
 

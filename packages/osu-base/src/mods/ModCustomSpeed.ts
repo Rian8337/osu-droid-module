@@ -10,7 +10,8 @@ import { DecimalModSetting } from "./settings/DecimalModSetting";
  */
 export class ModCustomSpeed
     extends ModRateAdjust
-    implements IModApplicableToDroid, IModApplicableToOsu {
+    implements IModApplicableToDroid, IModApplicableToOsu
+{
     override readonly acronym = "CS";
     override readonly name = "Custom Speed";
 

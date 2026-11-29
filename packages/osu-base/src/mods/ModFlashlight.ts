@@ -11,7 +11,8 @@ import { DecimalModSetting } from "./settings/DecimalModSetting";
  */
 export class ModFlashlight
     extends Mod
-    implements IModApplicableToDroid, IModApplicableToOsuStable {
+    implements IModApplicableToDroid, IModApplicableToOsuStable
+{
     /**
      * The default amount of seconds until the Flashlight follow area reaches the cursor.
      */

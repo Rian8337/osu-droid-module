@@ -38,9 +38,10 @@ interface TimedSamples {
 export class ModTargetPractice
     extends Mod
     implements
-    IModApplicableToOsu,
-    IModApplicableToBeatmap,
-    IModApplicableToDifficulty {
+        IModApplicableToOsu,
+        IModApplicableToBeatmap,
+        IModApplicableToDifficulty
+{
     override readonly acronym = "TP";
     override readonly name = "Target Practice";
 
@@ -219,7 +220,7 @@ export class ModTargetPractice
         while (
             !this.definitelyBigger(currentTime, mapEndTime) &&
             beatmap.controlPoints.timing.controlPointAt(currentTime) ===
-            timingPoint
+                timingPoint
         ) {
             beats.push(Math.floor(currentTime));
             ++i;
@@ -388,12 +389,12 @@ export class ModTargetPractice
                 maxComboIndex === 0
                     ? obj.radius
                     : this.mapRange(
-                        obj.comboIndex,
-                        0,
-                        maxComboIndex,
-                        obj.radius,
-                        ModTargetPractice.maxBaseDistance,
-                    );
+                          obj.comboIndex,
+                          0,
+                          maxComboIndex,
+                          obj.radius,
+                          ModTargetPractice.maxBaseDistance,
+                      );
 
             if (obj.isNewCombo) {
                 distance *= 1.5;

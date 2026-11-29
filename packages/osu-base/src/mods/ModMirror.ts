@@ -15,9 +15,10 @@ import { EnumModSetting } from "./settings/EnumModSetting";
 export class ModMirror
     extends Mod
     implements
-    IModApplicableToDroid,
-    IModApplicableToOsu,
-    IModApplicableToHitObject {
+        IModApplicableToDroid,
+        IModApplicableToOsu,
+        IModApplicableToHitObject
+{
     override readonly name = "Mirror";
     override readonly acronym = "MR";
 

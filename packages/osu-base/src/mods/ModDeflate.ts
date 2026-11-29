@@ -7,7 +7,8 @@ import { DecimalModSetting } from "./settings/DecimalModSetting";
  */
 export class ModDeflate
     extends ModObjectScaleTween
-    implements IModApplicableToOsu {
+    implements IModApplicableToOsu
+{
     override readonly name = "Deflate";
     override readonly acronym = "DF";
 

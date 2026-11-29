@@ -42,7 +42,10 @@ export class DroidAim extends VariableLengthStrainSkill {
     private readonly sliderStrains: number[] = [];
     private maxSliderStrain = 0;
 
-    constructor(mods: ModMap, readonly withSliders: boolean) {
+    constructor(
+        mods: ModMap,
+        readonly withSliders: boolean,
+    ) {
         super(mods);
     }
 
@@ -142,7 +145,10 @@ export class DroidAim extends VariableLengthStrainSkill {
         current: DroidDifficultyHitObject,
     ): number {
         if (current.object instanceof Spinner) {
-            return DroidSpinnerEvaluator.evaluateDifficultyOf(current) * this.skillMultiplierSpinner;
+            return (
+                DroidSpinnerEvaluator.evaluateDifficultyOf(current) *
+                this.skillMultiplierSpinner
+            );
         }
 
         const snapDifficulty =
@@ -336,8 +342,10 @@ export class DroidAim extends VariableLengthStrainSkill {
     }
 
     private invertRatingSummation(rating: number, exponent: number): number {
-        return Math.pow(0.02275 * Math.pow(10, 0.63), (exponent - 1) / 0.63) *
-            Math.pow(rating, exponent);
+        return (
+            Math.pow(0.02275 * Math.pow(10, 0.63), (exponent - 1) / 0.63) *
+            Math.pow(rating, exponent)
+        );
     }
 
     private strainDecay(ms: number): number {

@@ -128,7 +128,9 @@ export class Beatmap implements IBeatmap {
      */
     maxDroidScore(mods?: ModMap): number {
         const scoreMultiplier = mods
-            ? new DroidScoreMultiplierCalculator(this.difficulty).calculateFor(mods.values())
+            ? new DroidScoreMultiplierCalculator(this.difficulty).calculateFor(
+                  mods.values(),
+              )
             : 1;
 
         if (mods?.has(ModScoreV2)) {
@@ -212,7 +214,9 @@ export class Beatmap implements IBeatmap {
         let difficultyMultiplier = 2;
 
         const scoreMultiplier = mods
-            ? new OsuLegacyScoreMultiplierCalculator().calculateFor(mods.values())
+            ? new OsuLegacyScoreMultiplierCalculator().calculateFor(
+                  mods.values(),
+              )
             : 1;
 
         if (mods?.has(ModScoreV2)) {
@@ -291,7 +295,7 @@ export class Beatmap implements IBeatmap {
 
             score += Math.floor(
                 300 +
-                (300 * combo * difficultyMultiplier * scoreMultiplier) / 25,
+                    (300 * combo * difficultyMultiplier * scoreMultiplier) / 25,
             );
             ++combo;
         }

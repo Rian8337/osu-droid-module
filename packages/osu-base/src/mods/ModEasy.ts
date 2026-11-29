@@ -17,9 +17,10 @@ import { IntegerModSetting } from "./settings/IntegerModSetting";
 export class ModEasy
     extends Mod
     implements
-    IModApplicableToDroid,
-    IModApplicableToOsuStable,
-    IModApplicableToDifficulty {
+        IModApplicableToDroid,
+        IModApplicableToOsuStable,
+        IModApplicableToDifficulty
+{
     override readonly acronym = "EZ";
     override readonly name = "Easy";
 
@@ -57,9 +58,9 @@ export class ModEasy
             // The 0.125 scale that was added before replay version 7 was in screen pixels. We need it in osu! pixels.
             difficulty.cs = CircleSizeCalculator.oldDroidScaleToDroidCS(
                 scale +
-                CircleSizeCalculator.oldDroidScaleScreenPixelsToOsuPixels(
-                    0.125,
-                ),
+                    CircleSizeCalculator.oldDroidScaleScreenPixelsToOsuPixels(
+                        0.125,
+                    ),
             );
         }
 

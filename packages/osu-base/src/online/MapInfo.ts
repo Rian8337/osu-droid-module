@@ -327,9 +327,7 @@ export class MapInfo<THasBeatmap extends boolean = boolean> {
         const result = await apiRequestBuilder.sendRequest();
 
         if (result.statusCode !== 200) {
-            throw new Error(
-                `osu! API error: ${result.describeFailure()}`,
-            );
+            throw new Error(`osu! API error: ${result.describeFailure()}`);
         }
 
         const mapinfo = (

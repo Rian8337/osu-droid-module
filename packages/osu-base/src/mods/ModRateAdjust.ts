@@ -6,7 +6,8 @@ import { Mod } from "./Mod";
  */
 export abstract class ModRateAdjust
     extends Mod
-    implements IModApplicableToTrackRate {
+    implements IModApplicableToTrackRate
+{
     /**
      * The multiplier for the track's playback rate after applying this `Mod`.
      */

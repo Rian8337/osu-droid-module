@@ -12,7 +12,8 @@ import { EnumModSetting } from "./settings/EnumModSetting";
  */
 export class ModApproachDifferent
     extends Mod
-    implements IModApplicableToDroid, IModApplicableToOsu {
+    implements IModApplicableToDroid, IModApplicableToOsu
+{
     override readonly name = "Approach Different";
     override readonly acronym = "AD";
 

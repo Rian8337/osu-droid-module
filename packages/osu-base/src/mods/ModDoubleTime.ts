@@ -10,7 +10,8 @@ import { ModRateAdjust } from "./ModRateAdjust";
  */
 export class ModDoubleTime
     extends ModRateAdjust
-    implements IModApplicableToDroid, IModApplicableToOsuStable {
+    implements IModApplicableToDroid, IModApplicableToOsuStable
+{
     override readonly acronym = "DT";
     override readonly name = "Double Time";
 

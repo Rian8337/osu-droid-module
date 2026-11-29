@@ -27,7 +27,7 @@ export class ScoreMultiplierCalculator {
          * {@link BeatmapDifficulty} for the beatmap **before** any {@link Mod} application.
          */
         protected readonly difficulty: BeatmapDifficulty | null,
-    ) { }
+    ) {}
 
     /**
      * Defines a score multiplier for the given {@link Mod}.

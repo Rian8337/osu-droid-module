@@ -9,7 +9,8 @@ import { ModAutopilot } from "./ModAutopilot";
  */
 export class ModRelax
     extends Mod
-    implements IModApplicableToDroid, IModApplicableToOsuStable {
+    implements IModApplicableToDroid, IModApplicableToOsuStable
+{
     override readonly acronym = "RX";
     override readonly name = "Relax";
 

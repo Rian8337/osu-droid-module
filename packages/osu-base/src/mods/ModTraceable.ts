@@ -8,7 +8,8 @@ import { ModHidden } from "./ModHidden";
  */
 export class ModTraceable
     extends Mod
-    implements IModApplicableToDroid, IModApplicableToOsu {
+    implements IModApplicableToDroid, IModApplicableToOsu
+{
     override readonly acronym = "TC";
     override readonly name = "Traceable";
 
