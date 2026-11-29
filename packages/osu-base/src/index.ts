@@ -202,6 +202,7 @@ export * from "./scoring/OsuLegacyScoreMultiplierCalculator";
 export * from "./scoring/OsuScoreMultiplierCalculatorV1";
 export * from "./scoring/OsuScoreMultiplierCalculatorV2";
 export * from "./scoring/ScoreMultiplierCalculator";
+export * from "./scoring/SliderHitConverter";
 export * from "./structures/ScoreRank";
 export * from "./utils/Accuracy";
 export * from "./utils/CircleSizeCalculator";
