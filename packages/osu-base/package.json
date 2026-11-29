@@ -9,18 +9,35 @@
     "author": "Rian8337 <52914632+Rian8337@users.noreply.github.com>",
     "homepage": "https://github.com/Rian8337/osu-droid-module#readme",
     "license": "MIT",
-    "main": "dist/index.js",
-    "types": "typings/index.d.ts",
     "typedocMain": "src/index.ts",
     "engines": {
-        "node": ">=18"
+        "node": ">=22"
+    },
+    "type": "commonjs",
+    "main": "dist/index.cjs",
+    "module": "dist/index.mjs",
+    "types": "dist/index.d.cts",
+    "exports": {
+        ".": {
+            "import": {
+                "types": "./dist/index.d.mts",
+                "default": "./dist/index.mjs"
+            },
+            "require": {
+                "types": "./dist/index.d.cts",
+                "default": "./dist/index.cjs"
+            }
+        },
+        "./package.json": "./package.json"
     },
     "files": [
-        "dist/index.js",
-        "typings/index.d.ts"
+        "dist/index.cjs",
+        "dist/index.mjs",
+        "dist/index.d.cts",
+        "dist/index.d.mts"
     ],
     "scripts": {
-        "build": "rollup -c ../../rollup.config.mjs",
+        "build": "tsdown -c ../../tsdown.config.mts",
         "typecheck": "tsc -p tsconfig.json",
         "prepublishOnly": "pnpm build",
         "test": "vitest run --config ../../vitest.config.mts"

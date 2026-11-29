@@ -25,7 +25,7 @@ Run from the repo root unless noted. Lerna fans `build`, `typecheck` and `test` 
 
 ```bash
 pnpm install                 # install deps; postinstall builds all packages
-pnpm build                   # lerna run build (rollup, per package)
+pnpm build                   # lerna run build (tsdown, per package in dependency order)
 pnpm lint                    # oxlint over every package's src (one run from the root)
 pnpm typecheck               # lerna run typecheck (tsc over src + tests, no emit)
 pnpm test                    # lerna run test --concurrency 1 (vitest, one package at a time)
@@ -35,7 +35,7 @@ pnpm format-code             # oxfmt over the repository
 Per-package (run inside `packages/<name>/`, or via `lerna run --scope @rian8337/<name> <script>`):
 
 ```bash
-pnpm build                   # rollup -c ../../rollup.config.mjs -> dist/index.js + typings/index.d.ts
+pnpm build                   # tsdown -c ../../tsdown.config.mts -> dist/index.{cjs,mjs,d.cts,d.mts}
 pnpm typecheck               # tsc -p tsconfig.json
 pnpm test                    # vitest run --config ../../vitest.config.mts
 ```
@@ -51,7 +51,7 @@ Every package runs the shared root `vitest.config.mts`, which caps each run at 2
 
 Each package has a `tsconfig.json` (covering `src` and `tests`, used by `typecheck` and editors) and a `tsconfig.build.json` (covering `src` only, used by the build). Vitest strips types without checking them, so `typecheck` is the only step that catches type errors in tests.
 
-Building is required before another package can pick up changes via its `dependencies` entry, since packages import compiled `dist`/`typings` output, not raw `src`, when consumed as a dependency (e.g. `osu-rebalance-difficulty-calculator` imports `osu-base`'s built output).
+Building is required before another package can pick up changes via its `dependencies` entry, since packages import compiled `dist` output, not raw `src`, when consumed as a dependency (e.g. `osu-rebalance-difficulty-calculator` imports `osu-base`'s built output).
 
 ## Architecture: difficulty calculators
 
@@ -76,7 +76,8 @@ When changing difficulty math, check whether the change belongs in the evaluator
 - oxlint config (`.oxlintrc.json`) lists its rules explicitly instead of using categories: it mirrors typescript-eslint's `strictTypeChecked` + `stylisticTypeChecked` presets plus ESLint's `recommended`, with type-aware rules run by `oxlint-tsgolint` (`options.typeAware`). Non-null assertions and extraneous classes are allowed. It lints `src` only; tests and root config files are ignored. Suppress a rule with `// oxlint-disable-next-line <rule>`, using the rule name as it appears in the config (e.g. `typescript/no-explicit-any`, `no-unused-vars`).
 - `tsconfig.json`: `strict: true`, `noImplicitOverride: true`, target ES6/ES2022 lib, CommonJS-interop friendly (`esModuleInterop`).
 - oxfmt (`.oxfmtrc.json`, Prettier-compatible, 4-space indent) formats the repository except JSON and YAML.
-- Each package builds to CommonJS (`dist/index.js`) plus a bundled `.d.ts` (`typings/index.d.ts`) via the shared root `rollup.config.mjs`; only those built files (not `src/`) are published (see each package's `files` field).
+- Each package builds with the shared root `tsdown.config.mts` to CommonJS (`dist/index.cjs`) and ESM (`dist/index.mjs`), each with a bundled declaration file (`.d.cts`/`.d.mts`). The `exports` map sends `import` to ESM and `require` to CommonJS; `main`/`types` remain for `moduleResolution: node` consumers. Only those four files (not `src/`) are published (see each package's `files` field). With `CI` set, the build also runs `publint` and `attw` (are the types wrong) on the result.
+- Every package must ship both formats. A consumer that imports one package as ESM gets ESM for the packages it depends on too, so no process loads two copies of a class; `instanceof` checks across packages rely on that.
 
 ## Testing difficulty calculation results
 
