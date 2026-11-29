@@ -49,18 +49,14 @@ test("Test complementary error function", () => {
     expect(ErrorFunction.erfc(10)).toBeCloseTo(2.088487583762545e-45, 10);
     expect(ErrorFunction.erfc(15)).toBeCloseTo(7.212994172451207e-100, 10);
     expect(ErrorFunction.erfc(20)).toBeCloseTo(5.395865611607901e-176, 10);
-    expect(ErrorFunction.erfc(30)).toBeCloseTo(
-        2.5646562037561116000333972775014471465488897227786155e-393,
-        10,
-    );
-    expect(ErrorFunction.erfc(50)).toBeCloseTo(
-        2.0709207788416560484484478751657887929322509209953988e-1088,
-        10,
-    );
-    expect(ErrorFunction.erfc(80)).toBeCloseTo(
-        2.3100265595063985852034904366341042118385080919280966e-2782,
-        10,
-    );
+    // The true values below are smaller than the smallest positive double
+    // (about 4.9e-324), so they underflow to 0.
+    // erfc(30) = 2.5646562037561116000333972775014471465488897227786155e-393
+    expect(ErrorFunction.erfc(30)).toBeCloseTo(0, 10);
+    // erfc(50) = 2.0709207788416560484484478751657887929322509209953988e-1088
+    expect(ErrorFunction.erfc(50)).toBeCloseTo(0, 10);
+    // erfc(80) = 2.3100265595063985852034904366341042118385080919280966e-2782
+    expect(ErrorFunction.erfc(80)).toBeCloseTo(0, 10);
     expect(ErrorFunction.erfc(Number.POSITIVE_INFINITY)).toBe(0);
     expect(ErrorFunction.erfc(Number.NEGATIVE_INFINITY)).toBe(2);
 });

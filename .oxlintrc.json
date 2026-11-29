@@ -12,7 +12,6 @@
     "ignorePatterns": [
         "**/dist/**",
         "docs/**",
-        "packages/*/tests/**",
         "*.config.{js,mjs,ts,mts}",
         "testing.js"
     ],

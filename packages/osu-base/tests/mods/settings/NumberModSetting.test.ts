@@ -48,7 +48,6 @@ describe("Test step behavior", () => {
 
 describe("Test load / save", () => {
     test("Loads number value from settings", () => {
-        const setting = create(0, 0, 10, 1);
         const s = new NumberModSetting(
             "Test",
             "n",

@@ -1,4 +1,4 @@
-import { expect, it, test, vi } from "vitest";
+import { expect, test, vi } from "vitest";
 import {
     OsuAPIResponse,
     MapInfo,

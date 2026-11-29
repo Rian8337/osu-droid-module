@@ -176,7 +176,7 @@ describe("Test sendRequest", () => {
         );
 
         const promise = builder.sendRequest();
-        promise.catch(() => {}); // prevent unhandled-rejection warning while timers drain
+        promise.catch(() => undefined); // prevent unhandled-rejection warning while timers drain
         await vi.runAllTimersAsync();
 
         await expect(promise).rejects.toThrow(APIRequestError);
@@ -220,9 +220,7 @@ describe("Test sendRequest", () => {
 
         // Only APIRequestBuilder's own delay() calls setTimeout during this flow,
         // so every recorded call corresponds to one retry's backoff delay.
-        const delays = setTimeoutSpy.mock.calls.map(
-            (call) => call[1] as number,
-        );
+        const delays = setTimeoutSpy.mock.calls.map((call) => call[1]!);
 
         expect(delays).toHaveLength(2);
 
@@ -239,10 +237,9 @@ describe("Test sendRequest", () => {
         // Keyed by URL rather than call order, so the assertions don't depend on how
         // the two concurrent calls' retries happen to interleave in time.
         let firstAttempts = 0;
-        let secondAttempts = 0;
 
         vi.mocked(global.fetch).mockImplementation((input) => {
-            const url = input.toString();
+            const url = input instanceof Request ? input.url : input.toString();
 
             if (url.includes("first=1")) {
                 ++firstAttempts;
@@ -253,8 +250,6 @@ describe("Test sendRequest", () => {
                         : mockResponse(200, "OK", {}, "first"),
                 );
             }
-
-            ++secondAttempts;
 
             return Promise.resolve(mockResponse(200, "OK", {}, "second"));
         });

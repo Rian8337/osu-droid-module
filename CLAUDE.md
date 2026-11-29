@@ -76,7 +76,7 @@ When changing difficulty math, check whether the change belongs in the evaluator
 
 ## Code style
 
-- oxlint config (`.oxlintrc.json`) lists its rules explicitly instead of using categories: it mirrors typescript-eslint's `strictTypeChecked` + `stylisticTypeChecked` presets plus ESLint's `recommended`, with type-aware rules run by `oxlint-tsgolint` (`options.typeAware`). Non-null assertions and extraneous classes are allowed. It lints `src` only; tests and root config files are ignored. Suppress a rule with `// oxlint-disable-next-line <rule>`, using the rule name as it appears in the config (e.g. `typescript/no-explicit-any`, `no-unused-vars`).
+- oxlint config (`.oxlintrc.json`) lists its rules explicitly instead of using categories: it mirrors typescript-eslint's `strictTypeChecked` + `stylisticTypeChecked` presets plus ESLint's `recommended`, with type-aware rules run by `oxlint-tsgolint` (`options.typeAware`). Non-null assertions and extraneous classes are allowed. It lints `src` and `tests`; root config files are ignored. Suppress a rule with `// oxlint-disable-next-line <rule>`, using the rule name as it appears in the config (e.g. `typescript/no-explicit-any`, `no-unused-vars`).
 - TypeScript 7 (the native compiler). `tsconfig.json`: `strict: true`, `noImplicitOverride: true`, `isolatedModules: true` (tsdown and Vitest compile each file on its own), target and lib ES2022, `moduleResolution: bundler`.
 - TypeDoc does not support TypeScript 7 yet, so `.pnpmfile.cjs` installs TypeScript 6 (`@typescript/typescript6`) for TypeDoc alone. Remove the hook once TypeDoc supports TypeScript 7.
 - oxfmt (`.oxfmtrc.json`, Prettier-compatible, 4-space indent) formats the repository except JSON and YAML.
