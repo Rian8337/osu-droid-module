@@ -6,6 +6,7 @@ import { ModFreezeFrame } from "./ModFreezeFrame";
 import { ModHidden } from "./ModHidden";
 import { DecimalModSetting } from "./settings/DecimalModSetting";
 import { EnumModSetting } from "./settings/EnumModSetting";
+import { ModType } from "./ModType";
 
 /**
  * Represents the Approach Different mod.
@@ -16,6 +17,9 @@ export class ModApproachDifferent
 {
     override readonly name = "Approach Different";
     override readonly acronym = "AD";
+
+    readonly droidType = ModType.Fun;
+    readonly osuType = ModType.Fun;
 
     readonly droidRanked = false;
     readonly isDroidRelevant = true;

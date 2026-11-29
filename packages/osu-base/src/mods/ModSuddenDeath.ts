@@ -4,6 +4,7 @@ import { Mod } from "./Mod";
 import { ModNoFail } from "./ModNoFail";
 import { ModPerfect } from "./ModPerfect";
 import { BooleanModSetting } from "./settings/BooleanModSetting";
+import { ModType } from "./ModType";
 
 /**
  * Represents the SuddenDeath mod.
@@ -14,6 +15,9 @@ export class ModSuddenDeath
 {
     override readonly acronym = "SD";
     override readonly name = "Sudden Death";
+
+    readonly droidType = ModType.DifficultyIncrease;
+    readonly osuType = ModType.DifficultyIncrease;
 
     readonly droidRanked = true;
     readonly isDroidRelevant = true;

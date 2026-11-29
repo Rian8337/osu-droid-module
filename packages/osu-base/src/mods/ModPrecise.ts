@@ -6,6 +6,7 @@ import { PreciseDroidHitWindow } from "../beatmap/PreciseDroidHitWindow";
 import { IModApplicableToDroid } from "./IModApplicableToDroid";
 import { IModApplicableToHitObject } from "./IModApplicableToHitObject";
 import { Mod } from "./Mod";
+import { ModType } from "./ModType";
 
 /**
  * Represents the Precise mod.
@@ -16,6 +17,8 @@ export class ModPrecise
 {
     override readonly acronym = "PR";
     override readonly name = "Precise";
+
+    readonly droidType = ModType.DifficultyIncrease;
 
     readonly droidRanked = true;
     readonly isDroidRelevant = true;

@@ -8,6 +8,7 @@ import { IModApplicableToOsu } from "./IModApplicableToOsu";
 import { Mod } from "./Mod";
 import { ModHardRock } from "./ModHardRock";
 import { EnumModSetting } from "./settings/EnumModSetting";
+import { ModType } from "./ModType";
 
 /**
  * Represents the Mirror mod.
@@ -21,6 +22,9 @@ export class ModMirror
 {
     override readonly name = "Mirror";
     override readonly acronym = "MR";
+
+    readonly droidType = ModType.Conversion;
+    readonly osuType = ModType.Conversion;
 
     readonly droidRanked = false;
     readonly isDroidRelevant = true;

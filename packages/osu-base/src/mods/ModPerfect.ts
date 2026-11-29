@@ -3,6 +3,7 @@ import { IModApplicableToOsuStable } from "./IModApplicableToOsuStable";
 import { Mod } from "./Mod";
 import { ModNoFail } from "./ModNoFail";
 import { ModSuddenDeath } from "./ModSuddenDeath";
+import { ModType } from "./ModType";
 
 /**
  * Represents the Perfect mod.
@@ -13,6 +14,9 @@ export class ModPerfect
 {
     override readonly acronym = "PF";
     override readonly name = "Perfect";
+
+    readonly droidType = ModType.DifficultyIncrease;
+    readonly osuType = ModType.DifficultyIncrease;
 
     readonly droidRanked = true;
     readonly isDroidRelevant = true;

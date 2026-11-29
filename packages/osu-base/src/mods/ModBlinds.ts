@@ -1,6 +1,7 @@
 import { IModApplicableToOsu } from "./IModApplicableToOsu";
 import { Mod } from "./Mod";
 import { ModFlashlight } from "./ModFlashlight";
+import { ModType } from "./ModType";
 
 /**
  * Represents the Blinds mod.
@@ -8,6 +9,8 @@ import { ModFlashlight } from "./ModFlashlight";
 export class ModBlinds extends Mod implements IModApplicableToOsu {
     override readonly acronym = "BL";
     override readonly name = "Blinds";
+
+    readonly osuType = ModType.DifficultyIncrease;
 
     readonly osuRanked = true;
     readonly isOsuRelevant = true;

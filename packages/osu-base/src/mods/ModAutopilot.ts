@@ -3,6 +3,7 @@ import { IModApplicableToOsuStable } from "./IModApplicableToOsuStable";
 import { Mod } from "./Mod";
 import { ModAuto } from "./ModAuto";
 import { ModRelax } from "./ModRelax";
+import { ModType } from "./ModType";
 
 /**
  * Represents the Autopilot mod.
@@ -13,6 +14,9 @@ export class ModAutopilot
 {
     override readonly acronym = "AP";
     override readonly name = "Autopilot";
+
+    readonly droidType = ModType.Automation;
+    readonly osuType = ModType.Automation;
 
     readonly droidRanked = false;
     readonly isDroidRelevant = true;

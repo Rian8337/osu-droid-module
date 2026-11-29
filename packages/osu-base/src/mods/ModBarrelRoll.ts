@@ -4,6 +4,7 @@ import { ModBubbles } from "./ModBubbles";
 
 import { DecimalModSetting } from "./settings/DecimalModSetting";
 import { EnumModSetting } from "./settings/EnumModSetting";
+import { ModType } from "./ModType";
 
 /**
  * The direction of rotation of {@link ModBarrelRoll}.
@@ -19,6 +20,8 @@ export enum RotationDirection {
 export class ModBarrelRoll extends Mod implements IModApplicableToOsu {
     override readonly acronym = "BR";
     override readonly name = "Barrel Roll";
+
+    readonly osuType = ModType.Fun;
 
     readonly osuRanked = false;
     readonly isOsuRelevant = true;

@@ -2,6 +2,7 @@ import { IModApplicableToDroid } from "./IModApplicableToDroid";
 import { IModApplicableToOsu } from "./IModApplicableToOsu";
 import { ModRateAdjust } from "./ModRateAdjust";
 import { DecimalModSetting } from "./settings/DecimalModSetting";
+import { ModType } from "./ModType";
 
 /**
  * Represents the Custom Speed mod.
@@ -14,6 +15,9 @@ export class ModCustomSpeed
 {
     override readonly acronym = "CS";
     override readonly name = "Custom Speed";
+
+    readonly droidType = ModType.Conversion;
+    readonly osuType = ModType.Conversion;
 
     override get rate(): number {
         return this.trackRateMultiplier.value;

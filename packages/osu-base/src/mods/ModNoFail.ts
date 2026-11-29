@@ -3,6 +3,7 @@ import { IModApplicableToOsuStable } from "./IModApplicableToOsuStable";
 import { Mod } from "./Mod";
 import { ModPerfect } from "./ModPerfect";
 import { ModSuddenDeath } from "./ModSuddenDeath";
+import { ModType } from "./ModType";
 
 /**
  * Represents the NoFail mod.
@@ -13,6 +14,9 @@ export class ModNoFail
 {
     override readonly acronym = "NF";
     override readonly name = "NoFail";
+
+    readonly droidType = ModType.DifficultyReduction;
+    readonly osuType = ModType.DifficultyReduction;
 
     readonly droidRanked = true;
     readonly isDroidRelevant = true;

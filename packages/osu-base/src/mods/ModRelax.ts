@@ -3,6 +3,7 @@ import { IModApplicableToOsuStable } from "./IModApplicableToOsuStable";
 import { Mod } from "./Mod";
 import { ModAuto } from "./ModAuto";
 import { ModAutopilot } from "./ModAutopilot";
+import { ModType } from "./ModType";
 
 /**
  * Represents the Relax mod.
@@ -13,6 +14,9 @@ export class ModRelax
 {
     override readonly acronym = "RX";
     override readonly name = "Relax";
+
+    readonly droidType = ModType.Automation;
+    readonly osuType = ModType.Automation;
 
     readonly droidRanked = false;
     readonly isDroidRelevant = true;

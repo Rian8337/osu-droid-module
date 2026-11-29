@@ -5,6 +5,7 @@ import { ModBlinds } from "./ModBlinds";
 
 import { BooleanModSetting } from "./settings/BooleanModSetting";
 import { DecimalModSetting } from "./settings/DecimalModSetting";
+import { ModType } from "./ModType";
 
 /**
  * Represents the Flashlight mod.
@@ -20,6 +21,9 @@ export class ModFlashlight
 
     override readonly acronym = "FL";
     override readonly name = "Flashlight";
+
+    readonly droidType = ModType.DifficultyIncrease;
+    readonly osuType = ModType.DifficultyIncrease;
 
     get droidRanked(): boolean {
         return this.usesDefaultSettings;

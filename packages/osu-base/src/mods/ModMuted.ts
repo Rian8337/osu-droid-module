@@ -5,6 +5,7 @@ import { Mod } from "./Mod";
 
 import { BooleanModSetting } from "./settings/BooleanModSetting";
 import { IntegerModSetting } from "./settings/IntegerModSetting";
+import { ModType } from "./ModType";
 
 /**
  * Represents the Muted mod.
@@ -15,6 +16,9 @@ export class ModMuted
 {
     override readonly name = "Muted";
     override readonly acronym = "MU";
+
+    readonly droidType = ModType.Fun;
+    readonly osuType = ModType.Fun;
 
     readonly droidRanked = false;
     readonly isDroidRelevant = true;

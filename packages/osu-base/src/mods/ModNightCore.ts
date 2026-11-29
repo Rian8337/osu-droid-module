@@ -4,6 +4,7 @@ import { Mod } from "./Mod";
 import { ModDoubleTime } from "./ModDoubleTime";
 import { ModHalfTime } from "./ModHalfTime";
 import { ModRateAdjust } from "./ModRateAdjust";
+import { ModType } from "./ModType";
 
 /**
  * Represents the NightCore mod.
@@ -14,6 +15,9 @@ export class ModNightCore
 {
     override readonly acronym = "NC";
     override readonly name = "Night Core";
+
+    readonly droidType = ModType.DifficultyIncrease;
+    readonly osuType = ModType.DifficultyIncrease;
 
     readonly droidRanked = true;
 

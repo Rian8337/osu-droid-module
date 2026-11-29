@@ -5,6 +5,7 @@ import { ModFreezeFrame } from "./ModFreezeFrame";
 import { ModMagnetised } from "./ModMagnetised";
 import { ModRepel } from "./ModRepel";
 import { ModWiggle } from "./ModWiggle";
+import { ModType } from "./ModType";
 
 /**
  * Represents the Transform mod.
@@ -12,6 +13,8 @@ import { ModWiggle } from "./ModWiggle";
 export class ModTransform extends Mod implements IModApplicableToOsu {
     override readonly acronym = "TR";
     override readonly name = "Transform";
+
+    readonly osuType = ModType.Fun;
 
     readonly osuRanked = false;
     readonly isOsuRelevant = true;

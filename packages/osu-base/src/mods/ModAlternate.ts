@@ -3,6 +3,7 @@ import { Mod } from "./Mod";
 import { ModAuto } from "./ModAuto";
 import { ModRelax } from "./ModRelax";
 import { ModSingleTap } from "./ModSingleTap";
+import { ModType } from "./ModType";
 
 /**
  * Represents the Alternate mod.
@@ -10,6 +11,8 @@ import { ModSingleTap } from "./ModSingleTap";
 export class ModAlternate extends Mod implements IModApplicableToOsu {
     override readonly acronym = "AL";
     override readonly name = "Alternate";
+
+    readonly osuType = ModType.Conversion;
 
     readonly osuRanked = true;
     readonly isOsuRelevant = true;

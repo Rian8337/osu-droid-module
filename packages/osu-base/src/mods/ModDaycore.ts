@@ -4,6 +4,7 @@ import { ModDoubleTime } from "./ModDoubleTime";
 import { ModHalfTime } from "./ModHalfTime";
 import { ModNightCore } from "./ModNightCore";
 import { ModRateAdjust } from "./ModRateAdjust";
+import { ModType } from "./ModType";
 
 /**
  * Represents the Daycore mod.
@@ -11,6 +12,8 @@ import { ModRateAdjust } from "./ModRateAdjust";
 export class ModDaycore extends ModRateAdjust implements IModApplicableToOsu {
     override readonly acronym = "DC";
     override readonly name = "Daycore";
+
+    readonly osuType = ModType.DifficultyReduction;
 
     readonly osuRanked = true;
     readonly osuScoreMultiplier = 1;

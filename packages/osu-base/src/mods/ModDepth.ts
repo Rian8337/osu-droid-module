@@ -6,6 +6,7 @@ import { ModRepel } from "./ModRepel";
 
 import { BooleanModSetting } from "./settings/BooleanModSetting";
 import { DecimalModSetting } from "./settings/DecimalModSetting";
+import { ModType } from "./ModType";
 
 /**
  * Represents the Depth mod.
@@ -13,6 +14,8 @@ import { DecimalModSetting } from "./settings/DecimalModSetting";
 export class ModDepth extends Mod implements IModApplicableToOsu {
     override readonly acronym = "DP";
     override readonly name = "Depth";
+
+    readonly osuType = ModType.Fun;
 
     readonly osuRanked = false;
     readonly isOsuRelevant = true;

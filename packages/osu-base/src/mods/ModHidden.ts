@@ -9,6 +9,7 @@ import { ModApproachDifferent } from "./ModApproachDifferent";
 import { ModFreezeFrame } from "./ModFreezeFrame";
 import { ModTraceable } from "./ModTraceable";
 import { BooleanModSetting } from "./settings/BooleanModSetting";
+import { ModType } from "./ModType";
 
 /**
  * Represents the Hidden mod.
@@ -25,6 +26,9 @@ export class ModHidden
 
     override readonly acronym = "HD";
     override readonly name = "Hidden";
+
+    readonly droidType = ModType.DifficultyIncrease;
+    readonly osuType = ModType.DifficultyIncrease;
 
     readonly isDroidRelevant = true;
 

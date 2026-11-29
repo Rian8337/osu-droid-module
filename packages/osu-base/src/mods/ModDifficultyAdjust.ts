@@ -14,6 +14,7 @@ import { ModReallyEasy } from "./ModReallyEasy";
 import { ModReplayV6 } from "./ModReplayV6";
 import { ModSmallCircle } from "./ModSmallCircle";
 import { DifficultyAdjustModSetting } from "./settings/DifficultyAdjustModSetting";
+import { ModType } from "./ModType";
 
 /**
  * Represents the Difficulty Adjust mod.
@@ -28,6 +29,9 @@ export class ModDifficultyAdjust
 {
     override readonly acronym = "DA";
     override readonly name = "Difficulty Adjust";
+
+    readonly droidType = ModType.Conversion;
+    readonly osuType = ModType.Conversion;
 
     readonly droidRanked = false;
 

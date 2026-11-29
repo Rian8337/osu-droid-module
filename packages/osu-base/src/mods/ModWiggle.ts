@@ -6,6 +6,7 @@ import { ModRepel } from "./ModRepel";
 import { ModTransform } from "./ModTransform";
 
 import { DecimalModSetting } from "./settings/DecimalModSetting";
+import { ModType } from "./ModType";
 
 /**
  * Represents the Wiggle mod.
@@ -13,6 +14,8 @@ import { DecimalModSetting } from "./settings/DecimalModSetting";
 export class ModWiggle extends Mod implements IModApplicableToOsu {
     override readonly acronym = "WG";
     override readonly name = "Wiggle";
+
+    readonly osuType = ModType.Fun;
 
     readonly osuRanked = false;
     readonly isOsuRelevant = true;

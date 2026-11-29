@@ -5,6 +5,7 @@ import { ModNoScope } from "./ModNoScope";
 import { ModTouchDevice } from "./ModTouchDevice";
 import { DecimalModSetting } from "./settings/DecimalModSetting";
 import { IntegerModSetting } from "./settings/IntegerModSetting";
+import { ModType } from "./ModType";
 
 /**
  * Represents the Bloom mod.
@@ -12,6 +13,8 @@ import { IntegerModSetting } from "./settings/IntegerModSetting";
 export class ModBloom extends Mod implements IModApplicableToOsu {
     override readonly acronym = "BM";
     override readonly name = "Bloom";
+
+    readonly osuType = ModType.Fun;
 
     readonly osuRanked = false;
     readonly isOsuRelevant = true;

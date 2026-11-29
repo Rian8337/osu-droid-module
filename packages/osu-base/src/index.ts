@@ -167,6 +167,7 @@ export * from "./mods/ModTimeRamp";
 export * from "./mods/ModTouchDevice";
 export * from "./mods/ModTraceable";
 export * from "./mods/ModTransform";
+export * from "./mods/ModType";
 export * from "./mods/ModValidationError";
 export * from "./mods/ModValidationIssue";
 export * from "./mods/ModValidationIssueType";

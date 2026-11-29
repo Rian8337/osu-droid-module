@@ -9,6 +9,7 @@ import { ModDifficultyAdjust } from "./ModDifficultyAdjust";
 import { ModEasy } from "./ModEasy";
 import { ModMap } from "./ModMap";
 import { ModReplayV6 } from "./ModReplayV6";
+import { ModType } from "./ModType";
 
 /**
  * Represents the ReallyEasy mod.
@@ -19,6 +20,8 @@ export class ModReallyEasy
 {
     override readonly acronym = "RE";
     override readonly name = "Really Easy";
+
+    readonly droidType = ModType.DifficultyReduction;
 
     readonly droidRanked = false;
     readonly isDroidRelevant = true;

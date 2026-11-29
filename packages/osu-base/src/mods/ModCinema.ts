@@ -8,6 +8,7 @@ import { ModNoFail } from "./ModNoFail";
 import { ModRepel } from "./ModRepel";
 import { ModSingleTap } from "./ModSingleTap";
 import { ModSpunOut } from "./ModSpunOut";
+import { ModType } from "./ModType";
 
 /**
  * Represents the Cinema mod.
@@ -15,6 +16,8 @@ import { ModSpunOut } from "./ModSpunOut";
 export class ModCinema extends Mod implements IModApplicableToOsu {
     override readonly acronym = "CN";
     override readonly name = "Cinema";
+
+    readonly osuType = ModType.Automation;
 
     readonly osuRanked = false;
     readonly isOsuRelevant = true;

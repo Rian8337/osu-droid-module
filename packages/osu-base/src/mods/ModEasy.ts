@@ -10,6 +10,7 @@ import { ModHardRock } from "./ModHardRock";
 import { ModMap } from "./ModMap";
 import { ModReplayV6 } from "./ModReplayV6";
 import { IntegerModSetting } from "./settings/IntegerModSetting";
+import { ModType } from "./ModType";
 
 /**
  * Represents the Easy mod.
@@ -23,6 +24,9 @@ export class ModEasy
 {
     override readonly acronym = "EZ";
     override readonly name = "Easy";
+
+    readonly droidType = ModType.DifficultyReduction;
+    readonly osuType = ModType.DifficultyReduction;
 
     readonly droidRanked = true;
     readonly isDroidRelevant = true;

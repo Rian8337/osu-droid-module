@@ -3,6 +3,7 @@ import { Mod } from "./Mod";
 import { ModBloom } from "./ModBloom";
 
 import { IntegerModSetting } from "./settings/IntegerModSetting";
+import { ModType } from "./ModType";
 
 /**
  * Represents the No Scope mod.
@@ -10,6 +11,8 @@ import { IntegerModSetting } from "./settings/IntegerModSetting";
 export class ModNoScope extends Mod implements IModApplicableToOsu {
     override readonly acronym = "NS";
     override readonly name = "No Scope";
+
+    readonly osuType = ModType.Fun;
 
     readonly osuRanked = true;
     readonly isOsuRelevant = true;

@@ -26,6 +26,7 @@ import { ModSuddenDeath } from "./ModSuddenDeath";
 
 import { BooleanModSetting } from "./settings/BooleanModSetting";
 import { NullableIntegerModSetting } from "./settings/NullableIntegerModSetting";
+import { ModType } from "./ModType";
 
 interface TimedSamples {
     readonly time: number;
@@ -44,6 +45,8 @@ export class ModTargetPractice
 {
     override readonly acronym = "TP";
     override readonly name = "Target Practice";
+
+    readonly osuType = ModType.Conversion;
 
     readonly osuRanked = false;
     readonly isOsuRelevant = true;

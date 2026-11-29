@@ -4,6 +4,7 @@ import { Mod } from "./Mod";
 import { ModDoubleTime } from "./ModDoubleTime";
 import { ModNightCore } from "./ModNightCore";
 import { ModRateAdjust } from "./ModRateAdjust";
+import { ModType } from "./ModType";
 
 /**
  * Represents the HalfTime mod.
@@ -14,6 +15,9 @@ export class ModHalfTime
 {
     override readonly acronym = "HT";
     override readonly name = "Half Time";
+
+    readonly droidType = ModType.DifficultyReduction;
+    readonly osuType = ModType.DifficultyReduction;
 
     readonly droidRanked = true;
 

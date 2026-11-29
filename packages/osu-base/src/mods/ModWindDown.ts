@@ -2,6 +2,7 @@ import { IModApplicableToDroid } from "./IModApplicableToDroid";
 import { IModApplicableToOsu } from "./IModApplicableToOsu";
 import { ModTimeRamp } from "./ModTimeRamp";
 import { DecimalModSetting } from "./settings/DecimalModSetting";
+import { ModType } from "./ModType";
 
 /**
  * Represents the Wind Down mod.
@@ -12,6 +13,9 @@ export class ModWindDown
 {
     override readonly name = "Wind Down";
     override readonly acronym = "WD";
+
+    readonly droidType = ModType.Fun;
+    readonly osuType = ModType.Fun;
 
     readonly droidRanked = false;
     readonly isDroidRelevant = true;

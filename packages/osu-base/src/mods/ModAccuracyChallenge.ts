@@ -3,6 +3,7 @@ import { Mod } from "./Mod";
 import { ModPerfect } from "./ModPerfect";
 import { DecimalModSetting } from "./settings/DecimalModSetting";
 import { EnumModSetting } from "./settings/EnumModSetting";
+import { ModType } from "./ModType";
 
 /**
  * The mode of accuracy that triggers a failure in {@link ModAccuracyChallenge}.
@@ -18,6 +19,8 @@ export enum AccuracyMode {
 export class ModAccuracyChallenge extends Mod implements IModApplicableToOsu {
     override readonly acronym = "AC";
     override readonly name = "Accuracy Challenge";
+
+    readonly osuType = ModType.DifficultyIncrease;
 
     readonly osuRanked = true;
     readonly isOsuRelevant = true;

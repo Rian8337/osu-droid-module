@@ -13,6 +13,7 @@ import { ModEasy } from "./ModEasy";
 import { ModMap } from "./ModMap";
 import { ModMirror } from "./ModMirror";
 import { ModReplayV6 } from "./ModReplayV6";
+import { ModType } from "./ModType";
 
 /**
  * Represents the HardRock mod.
@@ -27,6 +28,9 @@ export class ModHardRock
 {
     override readonly acronym = "HR";
     override readonly name = "Hard Rock";
+
+    readonly droidType = ModType.DifficultyIncrease;
+    readonly osuType = ModType.DifficultyIncrease;
 
     readonly droidRanked = true;
     readonly isDroidRelevant = true;

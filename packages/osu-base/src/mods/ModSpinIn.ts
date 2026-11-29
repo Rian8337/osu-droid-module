@@ -3,6 +3,7 @@ import { Mod } from "./Mod";
 import { ModDepth } from "./ModDepth";
 import { ModHidden } from "./ModHidden";
 import { ModObjectScaleTween } from "./ModObjectScaleTween";
+import { ModType } from "./ModType";
 
 /**
  * Represents the Spin In mod.
@@ -10,6 +11,8 @@ import { ModObjectScaleTween } from "./ModObjectScaleTween";
 export class ModSpinIn extends Mod implements IModApplicableToOsu {
     override readonly acronym = "SI";
     override readonly name = "Spin In";
+
+    readonly osuType = ModType.Fun;
 
     readonly osuRanked = false;
     readonly isOsuRelevant = true;

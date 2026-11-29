@@ -1,6 +1,7 @@
 import { IModApplicableToOsu } from "./IModApplicableToOsu";
 import { ModObjectScaleTween } from "./ModObjectScaleTween";
 import { DecimalModSetting } from "./settings/DecimalModSetting";
+import { ModType } from "./ModType";
 
 /**
  * Represents the Deflate mod.
@@ -11,6 +12,8 @@ export class ModDeflate
 {
     override readonly name = "Deflate";
     override readonly acronym = "DF";
+
+    readonly osuType = ModType.Fun;
 
     readonly osuRanked = false;
     readonly isOsuRelevant = true;

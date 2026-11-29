@@ -3,6 +3,7 @@ import { Mod } from "./Mod";
 import { ModStrictTracking } from "./ModStrictTracking";
 
 import { BooleanModSetting } from "./settings/BooleanModSetting";
+import { ModType } from "./ModType";
 
 /**
  * Represents the Classic mod.
@@ -15,6 +16,8 @@ import { BooleanModSetting } from "./settings/BooleanModSetting";
 export class ModClassic extends Mod implements IModApplicableToOsu {
     override readonly acronym = "CL";
     override readonly name = "Classic";
+
+    readonly osuType = ModType.Conversion;
 
     readonly osuRanked = false;
     readonly isOsuRelevant = true;

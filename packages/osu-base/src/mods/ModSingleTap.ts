@@ -3,6 +3,7 @@ import { Mod } from "./Mod";
 import { ModAlternate } from "./ModAlternate";
 import { ModAuto } from "./ModAuto";
 import { ModRelax } from "./ModRelax";
+import { ModType } from "./ModType";
 
 /**
  * Represents the Single Tap mod.
@@ -10,6 +11,8 @@ import { ModRelax } from "./ModRelax";
 export class ModSingleTap extends Mod implements IModApplicableToOsu {
     override readonly acronym = "SG";
     override readonly name = "Single Tap";
+
+    readonly osuType = ModType.Conversion;
 
     readonly osuRanked = true;
     readonly isOsuRelevant = true;

@@ -12,6 +12,7 @@ import { Mod } from "./Mod";
 import { DecimalModSetting } from "./settings/DecimalModSetting";
 import { NullableIntegerModSetting } from "./settings/NullableIntegerModSetting";
 import { pure } from "../utils/pure";
+import { ModType } from "./ModType";
 
 /**
  * Represents the Random mod.
@@ -29,6 +30,9 @@ export class ModRandom
 
     override readonly name = "Random";
     override readonly acronym = "RD";
+
+    readonly droidType = ModType.Conversion;
+    readonly osuType = ModType.Conversion;
 
     readonly droidRanked = false;
     readonly isDroidRelevant = true;

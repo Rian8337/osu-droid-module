@@ -9,6 +9,7 @@ import { ModTransform } from "./ModTransform";
 import { ModWiggle } from "./ModWiggle";
 
 import { DecimalModSetting } from "./settings/DecimalModSetting";
+import { ModType } from "./ModType";
 
 /**
  * Represents the Repel mod.
@@ -16,6 +17,8 @@ import { DecimalModSetting } from "./settings/DecimalModSetting";
 export class ModRepel extends Mod implements IModApplicableToOsu {
     override readonly acronym = "RP";
     override readonly name = "Repel";
+
+    readonly osuType = ModType.Fun;
 
     readonly osuRanked = false;
     readonly isOsuRelevant = true;

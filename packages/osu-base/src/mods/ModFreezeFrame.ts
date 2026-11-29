@@ -7,6 +7,7 @@ import { IModApplicableToOsu } from "./IModApplicableToOsu";
 import { Mod } from "./Mod";
 import { ModApproachDifferent } from "./ModApproachDifferent";
 import { ModHidden } from "./ModHidden";
+import { ModType } from "./ModType";
 
 /**
  * Represents the Freeze Frame mod.
@@ -20,6 +21,9 @@ export class ModFreezeFrame
 {
     override readonly name = "Freeze Frame";
     override readonly acronym = "FR";
+
+    readonly droidType = ModType.Fun;
+    readonly osuType = ModType.Fun;
 
     readonly droidRanked = false;
     readonly isDroidRelevant = true;

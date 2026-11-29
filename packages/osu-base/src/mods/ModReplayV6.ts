@@ -7,6 +7,7 @@ import { IModApplicableToBeatmap } from "./IModApplicableToBeatmap";
 import { IModApplicableToDroid } from "./IModApplicableToDroid";
 import { IModFacilitatesAdjustment } from "./IModFacilitatesAdjustment";
 import { Mod } from "./Mod";
+import { ModType } from "./ModType";
 
 /**
  * Represents the Replay V6 mod.
@@ -26,6 +27,8 @@ export class ModReplayV6
 {
     override readonly name = "Replay V6";
     override readonly acronym = "RV6";
+
+    readonly droidType = ModType.System;
 
     override readonly userPlayable = false;
 

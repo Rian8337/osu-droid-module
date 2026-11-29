@@ -7,6 +7,7 @@ import { IModApplicableToDroid } from "./IModApplicableToDroid";
 import { Mod } from "./Mod";
 import { ModDifficultyAdjust } from "./ModDifficultyAdjust";
 import { ModMap } from "./ModMap";
+import { ModType } from "./ModType";
 
 /**
  * Represents the SmallCircle mod.
@@ -22,6 +23,8 @@ export class ModSmallCircle
 {
     override readonly acronym = "SC";
     override readonly name = "Small Circle";
+
+    readonly droidType = ModType.DifficultyIncrease;
 
     readonly droidRanked = false;
     readonly isDroidRelevant = true;
