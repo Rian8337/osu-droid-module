@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## About
 
-This is a pnpm/lerna monorepo of TypeScript modules for working with osu! beatmaps, replays, and difficulty/performance calculation, used across the maintainer's other projects (Alice, droidppboard, tournament-set-maker). Modules **only support osu!standard beatmaps**. Node.js >= 18 is required.
+This is a pnpm/lerna monorepo of TypeScript modules for working with osu! beatmaps, replays, and difficulty/performance calculation, used across the maintainer's other projects (Alice, droidppboard, tournament-set-maker). Modules **only support osu!standard beatmaps**. Node.js >= 22 is required.
 
 ## Packages
 
@@ -74,7 +74,8 @@ When changing difficulty math, check whether the change belongs in the evaluator
 ## Code style
 
 - oxlint config (`.oxlintrc.json`) lists its rules explicitly instead of using categories: it mirrors typescript-eslint's `strictTypeChecked` + `stylisticTypeChecked` presets plus ESLint's `recommended`, with type-aware rules run by `oxlint-tsgolint` (`options.typeAware`). Non-null assertions and extraneous classes are allowed. It lints `src` only; tests and root config files are ignored. Suppress a rule with `// oxlint-disable-next-line <rule>`, using the rule name as it appears in the config (e.g. `typescript/no-explicit-any`, `no-unused-vars`).
-- `tsconfig.json`: `strict: true`, `noImplicitOverride: true`, target ES6/ES2022 lib, CommonJS-interop friendly (`esModuleInterop`).
+- TypeScript 7 (the native compiler). `tsconfig.json`: `strict: true`, `noImplicitOverride: true`, `isolatedModules: true` (tsdown and Vitest compile each file on its own), target and lib ES2022, `moduleResolution: bundler`.
+- TypeDoc does not support TypeScript 7 yet, so `.pnpmfile.cjs` installs TypeScript 6 (`@typescript/typescript6`) for TypeDoc alone. Remove the hook once TypeDoc supports TypeScript 7.
 - oxfmt (`.oxfmtrc.json`, Prettier-compatible, 4-space indent) formats the repository except JSON and YAML.
 - Each package builds with the shared root `tsdown.config.mts` to CommonJS (`dist/index.cjs`) and ESM (`dist/index.mjs`), each with a bundled declaration file (`.d.cts`/`.d.mts`). The `exports` map sends `import` to ESM and `require` to CommonJS; `main`/`types` remain for `moduleResolution: node` consumers. Only those four files (not `src/`) are published (see each package's `files` field). With `CI` set, the build also runs `publint` and `attw` (are the types wrong) on the result.
 - Every package must ship both formats. A consumer that imports one package as ESM gets ESM for the packages it depends on too, so no process loads two copies of a class; `instanceof` checks across packages rely on that.
