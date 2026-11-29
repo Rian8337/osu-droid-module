@@ -22,7 +22,10 @@ export class ModRandom
         IModApplicableToOsu,
         IModApplicableToBeatmap
 {
-    private static readonly playfieldDiagonal = Playfield.baseSize.length;
+    // Wrapped in a function marked pure so that bundlers can drop this field when it is
+    // unused: they treat the property reads as side effects otherwise.
+    private static readonly playfieldDiagonal = /* @__PURE__ */ (() =>
+        Playfield.baseSize.length)();
 
     override readonly name = "Random";
     override readonly acronym = "RD";

@@ -28,9 +28,11 @@ export abstract class HitObjectGenerationUtils {
      */
     private static readonly precedingObjectsToShift = 10;
 
-    private static readonly borderDistance = Playfield.baseSize.scale(
-        this.playfieldEdgeRatio,
-    );
+    // Wrapped in a function marked pure so that bundlers can drop this field
+    // when it is unused.
+    // They treat the property reads as side effects otherwise.
+    private static readonly borderDistance = /* @__PURE__ */ (() =>
+        Playfield.baseSize.scale(this.playfieldEdgeRatio))();
 
     //#region Rotation
 

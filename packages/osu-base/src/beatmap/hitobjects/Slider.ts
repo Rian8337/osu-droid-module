@@ -23,17 +23,14 @@ import { FileHitSampleInfo } from "./FileHitSampleInfo";
  * Represents a slider in a beatmap.
  */
 export class Slider extends HitObject {
-    private static readonly baseNormalSlideSample = new BankHitSampleInfo(
-        "sliderslide",
-    );
+    private static readonly baseNormalSlideSample =
+        /* @__PURE__ */ new BankHitSampleInfo("sliderslide");
 
-    private static readonly baseWhistleSlideSample = new BankHitSampleInfo(
-        "sliderwhistle",
-    );
+    private static readonly baseWhistleSlideSample =
+        /* @__PURE__ */ new BankHitSampleInfo("sliderwhistle");
 
-    private static readonly baseTickSample = new BankHitSampleInfo(
-        "slidertick",
-    );
+    private static readonly baseTickSample =
+        /* @__PURE__ */ new BankHitSampleInfo("slidertick");
 
     override get position(): Vector2 {
         return super.position;

@@ -75,71 +75,72 @@ export abstract class ModUtil {
     /**
      * All `Mod`s that exists, mapped by their acronym.
      */
-    static readonly allMods: ReadonlyMap<string, typeof Mod> = (() => {
-        const mods = [
-            // Janky order to keep the order on what players are used to
-            ModAuto,
-            ModCinema,
-            ModRelax,
-            ModAutopilot,
-            ModEasy,
-            ModNoFail,
-            ModHidden,
-            ModApproachDifferent,
-            ModFreezeFrame,
-            ModTraceable,
-            ModDoubleTime,
-            ModNightCore,
-            ModHalfTime,
-            ModDaycore,
-            ModCustomSpeed,
-            ModWindDown,
-            ModWindUp,
-            ModHardRock,
-            ModMirror,
-            ModGrow,
-            ModDeflate,
-            ModMagnetised,
-            ModDifficultyAdjust,
-            ModBlinds,
-            ModFlashlight,
-            ModSuddenDeath,
-            ModPerfect,
-            ModPrecise,
-            ModRandom,
-            ModReallyEasy,
-            ModMuted,
-            ModSynesthesia,
-            ModReplayV6,
-            ModScoreV2,
-            ModSmallCircle,
-            ModSpunOut,
-            ModTouchDevice,
-            ModAccuracyChallenge,
-            ModAlternate,
-            ModSingleTap,
-            ModStrictTracking,
-            ModClassic,
-            ModTargetPractice,
-            ModNoScope,
-            ModBarrelRoll,
-            ModBloom,
-            ModBubbles,
-            ModDepth,
-            ModRepel,
-            ModSpinIn,
-            ModTransform,
-            ModWiggle,
-        ];
+    static readonly allMods: ReadonlyMap<string, typeof Mod> =
+        /* @__PURE__ */ (() => {
+            const mods = [
+                // Janky order to keep the order on what players are used to
+                ModAuto,
+                ModCinema,
+                ModRelax,
+                ModAutopilot,
+                ModEasy,
+                ModNoFail,
+                ModHidden,
+                ModApproachDifferent,
+                ModFreezeFrame,
+                ModTraceable,
+                ModDoubleTime,
+                ModNightCore,
+                ModHalfTime,
+                ModDaycore,
+                ModCustomSpeed,
+                ModWindDown,
+                ModWindUp,
+                ModHardRock,
+                ModMirror,
+                ModGrow,
+                ModDeflate,
+                ModMagnetised,
+                ModDifficultyAdjust,
+                ModBlinds,
+                ModFlashlight,
+                ModSuddenDeath,
+                ModPerfect,
+                ModPrecise,
+                ModRandom,
+                ModReallyEasy,
+                ModMuted,
+                ModSynesthesia,
+                ModReplayV6,
+                ModScoreV2,
+                ModSmallCircle,
+                ModSpunOut,
+                ModTouchDevice,
+                ModAccuracyChallenge,
+                ModAlternate,
+                ModSingleTap,
+                ModStrictTracking,
+                ModClassic,
+                ModTargetPractice,
+                ModNoScope,
+                ModBarrelRoll,
+                ModBloom,
+                ModBubbles,
+                ModDepth,
+                ModRepel,
+                ModSpinIn,
+                ModTransform,
+                ModWiggle,
+            ];
 
-        const map = new Map<string, typeof Mod>();
+            const map = new Map<string, typeof Mod>();
 
-        for (const mod of mods) {
-            map.set(new mod().acronym, mod);
-        }
+            for (const mod of mods) {
+                map.set(new mod().acronym, mod);
+            }
 
-        return map;
-    })();
+            return map;
+        })();
 
     /**
      * Gets a list of mods from a PC modbits.

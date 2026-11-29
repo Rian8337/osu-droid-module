@@ -35,7 +35,7 @@ export class BlendingParameters {
      */
     alphaEquation: BlendingEquation;
 
-    static readonly none = new BlendingParameters(
+    static readonly none = /* @__PURE__ */ new BlendingParameters(
         BlendingType.One,
         BlendingType.Zero,
         BlendingType.One,
@@ -44,7 +44,7 @@ export class BlendingParameters {
         BlendingEquation.Add,
     );
 
-    static readonly inherit = new BlendingParameters(
+    static readonly inherit = /* @__PURE__ */ new BlendingParameters(
         BlendingType.Inherit,
         BlendingType.Inherit,
         BlendingType.Inherit,
@@ -53,7 +53,7 @@ export class BlendingParameters {
         BlendingEquation.Inherit,
     );
 
-    static readonly mixture = new BlendingParameters(
+    static readonly mixture = /* @__PURE__ */ new BlendingParameters(
         BlendingType.SrcAlpha,
         BlendingType.OneMinusSrcAlpha,
         BlendingType.One,
@@ -62,7 +62,7 @@ export class BlendingParameters {
         BlendingEquation.Add,
     );
 
-    static readonly additive = new BlendingParameters(
+    static readonly additive = /* @__PURE__ */ new BlendingParameters(
         BlendingType.SrcAlpha,
         BlendingType.One,
         BlendingType.One,

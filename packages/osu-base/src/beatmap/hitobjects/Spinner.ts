@@ -17,13 +17,11 @@ import { BeatmapDifficulty } from "../sections/BeatmapDifficulty";
  * position of a spinner is always at 256x192.
  */
 export class Spinner extends HitObject {
-    private static readonly baseSpinnerSpinSample = new BankHitSampleInfo(
-        "spinnerspin",
-    );
+    private static readonly baseSpinnerSpinSample =
+        /* @__PURE__ */ new BankHitSampleInfo("spinnerspin");
 
-    private static readonly baseSpinnerBonusSample = new BankHitSampleInfo(
-        "spinnerbonus",
-    );
+    private static readonly baseSpinnerBonusSample =
+        /* @__PURE__ */ new BankHitSampleInfo("spinnerbonus");
 
     private _endTime: number;
 
