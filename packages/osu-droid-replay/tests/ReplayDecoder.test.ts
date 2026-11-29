@@ -240,6 +240,24 @@ describe("Test decoding replays written by the JVM", () => {
         expect(data.hit300k).toBe(1);
         expect(data.hit100k).toBe(0);
     });
+
+    test("v2: a beatmap with fewer objects than the replay", () => {
+        // Past the beatmap's last object, every object ends a combo.
+        const beatmap = new BeatmapDecoder().decode(
+            [
+                "osu file format v14",
+                "",
+                "[HitObjects]",
+                "256,192,1000,5,0",
+            ].join("\n"),
+        ).result;
+
+        const data = decodeVersion(2, { beatmap });
+
+        // The 300 and the 100 each end a combo of their own, and the 50 earns neither.
+        expect(data.hit300k).toBe(1);
+        expect(data.hit100k).toBe(1);
+    });
 });
 
 describe("Test decoding real replays", () => {

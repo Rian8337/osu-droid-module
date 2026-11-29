@@ -159,7 +159,7 @@ export class ReplayDecoder {
     }
 
     /**
-     * Gets the Java object stream of a replay: the first entry of its zip, or the data itself if it already is a
+     * Gets the Java object stream of a replay, that is the first entry of its zip, or the data itself if it already is a
      * stream.
      *
      * Like the game's `ZipInputStream`, this reads the entry's local header, so the zip's central directory is not
@@ -413,8 +413,9 @@ export class ReplayDecoder {
         let grantsGekiOrKatu = true;
 
         for (let i = 0; i < information.hitObjectData.length; ++i) {
+            // Past the beatmap's last object, as with the wrong beatmap, every object ends a combo.
             const isComboEnd = objects
-                ? i + 1 === objects.length || objects[i + 1].isNewCombo
+                ? i + 1 >= objects.length || objects[i + 1].isNewCombo
                 : false;
 
             switch (information.hitObjectData[i].result) {

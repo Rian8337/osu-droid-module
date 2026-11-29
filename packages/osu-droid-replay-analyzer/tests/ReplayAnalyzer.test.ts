@@ -17,8 +17,7 @@ import {
     Vector2,
 } from "@rian8337/osu-base";
 import { IExtendedDroidDifficultyAttributes } from "@rian8337/osu-difficulty-calculator";
-import { MovementType, ReplayAnalyzer, ReplayV3Data } from "../src";
-import { ReplayInformation } from "@rian8337/osu-droid-replay";
+import { ReplayAnalyzer, ReplayV3Data } from "../src";
 
 const replay = readFileSync(
     join(process.cwd(), "tests", "files", "replay.odr"),
@@ -50,77 +49,6 @@ describe("Test replay analysis", () => {
             expect(analyzer.data).toBeNull();
         },
     );
-});
-
-describe("Test hit object data parsing", () => {
-    const buildHitObjectData = (
-        objects: { accuracy: number; tickset: number[]; result: number }[],
-    ) => {
-        const parts: Buffer[] = [];
-
-        const count = Buffer.alloc(4);
-        count.writeInt32BE(objects.length);
-        parts.push(count);
-
-        for (const object of objects) {
-            const header = Buffer.alloc(3);
-            header.writeInt16BE(object.accuracy);
-            // The client writes the low byte of the length, so 128-255 bytes are stored intact.
-            header.writeUInt8(object.tickset.length & 0xff, 2);
-
-            parts.push(
-                header,
-                Buffer.from(object.tickset),
-                Buffer.from([object.result]),
-            );
-        }
-
-        return Buffer.concat(parts);
-    };
-
-    const parse = (buffer: Buffer) => {
-        const analyzer = new ReplayAnalyzer();
-        const information = {
-            replayVersion: 9,
-            hitObjectData: [],
-        } as unknown as ReplayInformation;
-
-        // Hit object data parsing is private; reach it directly to avoid building a whole serialized replay.
-        (
-            analyzer as unknown as {
-                parseHitObjectData(
-                    information: ReplayInformation,
-                    buffer: Buffer,
-                ): void;
-            }
-        ).parseHitObjectData(information, buffer);
-
-        return information.hitObjectData;
-    };
-
-    test("Tickset longer than 127 bytes", () => {
-        // 200 bytes hold the ticks of a slider with up to 1600 nested objects. The last byte comes first.
-        const tickset = new Array<number>(200).fill(0);
-        tickset[0] = 0x80;
-        tickset[199] = 0x01;
-
-        const [slider, circle] = parse(
-            buildHitObjectData([
-                { accuracy: 12, tickset, result: HitResult.Good },
-                { accuracy: -5, tickset: [], result: HitResult.Great },
-            ]),
-        );
-
-        expect(slider.tickset).toHaveLength(1600);
-        expect(slider.tickset[0]).toBe(true);
-        expect(slider.tickset[1599]).toBe(true);
-        expect(slider.tickset.filter(Boolean)).toHaveLength(2);
-        expect(slider.result).toBe(HitResult.Good);
-
-        expect(circle.accuracy).toBe(-5);
-        expect(circle.tickset).toHaveLength(0);
-        expect(circle.result).toBe(HitResult.Great);
-    });
 });
 
 describe("Test hit window with difficulty-adjusting mods", () => {
@@ -328,33 +256,23 @@ describe("Test slider head hit window in old replays", () => {
     });
 });
 
-describe("Test cursor position parsing", () => {
-    /**
-     * Builds the movement data of one cursor that touches down at each of the given points, in the format of replay
-     * versions before 5.
-     */
-    const buildMovementData = (points: [number, number][]) => {
-        const parts: Buffer[] = [];
+describe("Test cursor positions of old replays", () => {
+    // Written by osu-droid-replay's `tests/files/java/replays/WriteReplays.java`. The first cursor touches down at
+    // (200, 150): on the screen in replay version 1, and on the playfield in version 2.
+    const readReplay = (version: number) =>
+        readFileSync(
+            join(
+                process.cwd(),
+                "tests",
+                "files",
+                `replay-v${version.toString()}.odr`,
+            ),
+        );
 
-        const header = Buffer.alloc(8);
-        header.writeInt32BE(1);
-        header.writeInt32BE(points.length * 2, 4);
-        parts.push(header);
-
-        points.forEach(([x, y], i) => {
-            const down = Buffer.alloc(8);
-            down.writeInt32BE(((i * 100) << 2) | MovementType.Down);
-            down.writeInt16BE(x, 4);
-            down.writeInt16BE(y, 6);
-
-            const up = Buffer.alloc(4);
-            up.writeInt32BE(((i * 100 + 50) << 2) | MovementType.Up);
-
-            parts.push(down, up);
-        });
-
-        return Buffer.concat(parts);
-    };
+    // The screen was 1024x600, with the 820x570 playfield centered in it.
+    const playfieldX = ((200 - 102) * 512) / 820;
+    const playfieldY = ((150 - 15) * 384) / 570;
+    const flippedPlayfieldY = ((600 - 150 - 15) * 384) / 570;
 
     const createBeatmap = () => {
         const beatmap = new Beatmap();
@@ -373,58 +291,35 @@ describe("Test cursor position parsing", () => {
         return mods;
     };
 
-    const parse = (
-        analyzer: ReplayAnalyzer,
-        replayVersion: number,
-        points: [number, number][],
-    ) => {
-        const information = {
-            replayVersion,
-            cursorMovement: [],
-        } as unknown as ReplayInformation;
+    const firstTouch = async (analyzer: ReplayAnalyzer, version: number) => {
+        analyzer.originalODR = readReplay(version);
+        await analyzer.analyze();
 
-        // Movement data parsing is private; reach it directly to avoid building a whole serialized replay.
-        (
-            analyzer as unknown as {
-                parseMovementData(
-                    information: ReplayInformation,
-                    buffer: Buffer,
-                ): void;
-            }
-        ).parseMovementData(information, buildMovementData(points));
-
-        return information.cursorMovement[0].occurrenceGroups.map(
-            (group) => group.down.position,
-        );
+        return analyzer.data!.cursorMovement[0].occurrenceGroups[0].down
+            .position;
     };
 
-    test("Replay version 1 positions are converted from screen space", () => {
-        // The screen was 1024x600, with the 820x570 playfield centered in it.
-        const positions = parse(new ReplayAnalyzer(), 1, [
-            [102, 15],
-            [512, 300],
-            [922, 585],
-        ]);
+    test("Replay version 1 positions are converted from screen space", async () => {
+        const position = await firstTouch(new ReplayAnalyzer(), 1);
 
-        expect(positions[0]).toEqual(new Vector2(0, 0));
-        expect(positions[1]).toEqual(new Vector2(256, 192));
-        expect(positions[2]).toEqual(new Vector2(512, 384));
+        expect(position.x).toBeCloseTo(playfieldX);
+        expect(position.y).toBeCloseTo(playfieldY);
     });
 
-    test("Replay version 1 positions have the Hard Rock flip undone when the beatmap has Hard Rock", () => {
+    test("Replay version 1 positions have the Hard Rock flip undone when the beatmap has Hard Rock", async () => {
         const analyzer = new ReplayAnalyzer({
             map: createBeatmap().createDroidPlayableBeatmap(
                 createHardRockMods(),
             ),
         });
 
-        const [position] = parse(analyzer, 1, [[512, 129]]);
+        const position = await firstTouch(analyzer, 1);
 
-        expect(position.x).toBeCloseTo(256);
-        expect(position.y).toBeCloseTo(307.2);
+        expect(position.x).toBeCloseTo(playfieldX);
+        expect(position.y).toBeCloseTo(flippedPlayfieldY);
     });
 
-    test("Replay version 1 positions have the Hard Rock flip undone when the difficulty attributes have Hard Rock", () => {
+    test("Replay version 1 positions have the Hard Rock flip undone when the difficulty attributes have Hard Rock", async () => {
         const analyzer = new ReplayAnalyzer({
             map: createBeatmap(),
             difficultyAttributes: {
@@ -432,28 +327,28 @@ describe("Test cursor position parsing", () => {
             } as unknown as IExtendedDroidDifficultyAttributes,
         });
 
-        const [position] = parse(analyzer, 1, [[512, 129]]);
+        const position = await firstTouch(analyzer, 1);
 
-        expect(position.y).toBeCloseTo(307.2);
+        expect(position.y).toBeCloseTo(flippedPlayfieldY);
     });
 
-    test("Replay version 1 positions keep the flip when Hard Rock is not known", () => {
+    test("Replay version 1 positions keep the flip when Hard Rock is not known", async () => {
         const analyzer = new ReplayAnalyzer({ map: createBeatmap() });
 
-        const [position] = parse(analyzer, 1, [[512, 129]]);
+        const position = await firstTouch(analyzer, 1);
 
-        expect(position.y).toBeCloseTo(76.8);
+        expect(position.y).toBeCloseTo(playfieldY);
     });
 
-    test("Replay version 2 positions are already in playfield space", () => {
+    test("Replay version 2 positions are already in playfield space", async () => {
         const analyzer = new ReplayAnalyzer({
             map: createBeatmap().createDroidPlayableBeatmap(
                 createHardRockMods(),
             ),
         });
 
-        const [position] = parse(analyzer, 2, [[100, 200]]);
+        const position = await firstTouch(analyzer, 2);
 
-        expect(position).toEqual(new Vector2(100, 200));
+        expect(position).toEqual(new Vector2(200, 150));
     });
 });

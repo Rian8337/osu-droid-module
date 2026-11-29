@@ -53,12 +53,7 @@
         "@rian8337/osu-base": "workspace:*",
         "@rian8337/osu-difficulty-calculator": "workspace:*",
         "@rian8337/osu-droid-replay": "workspace:*",
-        "@rian8337/osu-rebalance-difficulty-calculator": "workspace:*",
-        "java-deserialization": "^0.1.0",
-        "unzipper": "^0.10.11"
-    },
-    "devDependencies": {
-        "@types/unzipper": "^0.10.5"
+        "@rian8337/osu-rebalance-difficulty-calculator": "workspace:*"
     },
     "publishConfig": {
         "access": "public"
