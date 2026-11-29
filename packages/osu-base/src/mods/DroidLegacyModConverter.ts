@@ -66,26 +66,29 @@ export abstract class DroidLegacyModConverter {
     static readonly legacyStorableMods: ReadonlyMap<
         string,
         new () => Mod & IModApplicableToDroid
-    > = new Map<string, new () => Mod & IModApplicableToDroid>([
-        ["a", ModAuto],
-        ["b", ModTraceable],
-        ["c", ModNightCore],
-        ["d", ModDoubleTime],
-        ["e", ModEasy],
-        ["f", ModPerfect],
-        ["h", ModHidden],
-        ["i", ModFlashlight],
-        ["l", ModReallyEasy],
-        ["m", ModSmallCircle],
-        ["n", ModNoFail],
-        ["p", ModAutopilot],
-        ["r", ModHardRock],
-        ["s", ModPrecise],
-        ["t", ModHalfTime],
-        ["u", ModSuddenDeath],
-        ["v", ModScoreV2],
-        ["x", ModRelax],
-    ]);
+    > = pure(
+        () =>
+            new Map<string, new () => Mod & IModApplicableToDroid>([
+                ["a", ModAuto],
+                ["b", ModTraceable],
+                ["c", ModNightCore],
+                ["d", ModDoubleTime],
+                ["e", ModEasy],
+                ["f", ModPerfect],
+                ["h", ModHidden],
+                ["i", ModFlashlight],
+                ["l", ModReallyEasy],
+                ["m", ModSmallCircle],
+                ["n", ModNoFail],
+                ["p", ModAutopilot],
+                ["r", ModHardRock],
+                ["s", ModPrecise],
+                ["t", ModHalfTime],
+                ["u", ModSuddenDeath],
+                ["v", ModScoreV2],
+                ["x", ModRelax],
+            ]),
+    );
 
     /**
      * Converts a legacy mod string to an array of `Mod`s.

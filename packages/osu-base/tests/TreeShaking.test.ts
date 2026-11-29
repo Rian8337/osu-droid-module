@@ -79,10 +79,22 @@ describe("Test tree shaking", () => {
         expect(await bundle("ModUtil")).toContain("allMods");
     });
 
+    test("Bundles the legacy mod tables when they are used", async () => {
+        // Makes sure that the checks below can see `DroidLegacyModConverter`'s tables at all.
+        const code = await bundle("DroidLegacyModConverter");
+
+        expect(code).toContain("legacyStorableMods");
+        expect(code).toContain("gameModMap");
+    });
+
     test.each(["MathUtils", "Vector2", "Accuracy", "StoryboardDecoder"])(
         "Leaves the mod list out when only %s is imported",
         async (imports) => {
-            expect(await bundle(imports)).not.toContain("allMods");
+            const code = await bundle(imports);
+
+            expect(code).not.toContain("allMods");
+            expect(code).not.toContain("legacyStorableMods");
+            expect(code).not.toContain("gameModMap");
         },
     );
 });
