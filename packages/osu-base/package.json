@@ -24,7 +24,7 @@
         "lint": "eslint 'src/**/*.ts'",
         "typecheck": "tsc -p tsconfig.json",
         "prepublishOnly": "pnpm build",
-        "test": "jest --silent"
+        "test": "vitest run --config ../../vitest.config.mts"
     },
     "repository": {
         "type": "git",

@@ -29,7 +29,7 @@
         "lint": "eslint 'src/**/*.ts'",
         "typecheck": "tsc -p tsconfig.json",
         "prepublishOnly": "pnpm build",
-        "test": "jest --silent"
+        "test": "vitest run --config ../../vitest.config.mts"
     },
     "bugs": {
         "url": "https://github.com/Rian8337/osu-droid-module/issues"

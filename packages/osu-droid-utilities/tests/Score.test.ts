@@ -1,3 +1,4 @@
+import { expect, test, vi } from "vitest";
 import {
     DroidAPIRequestBuilder,
     ModHidden,
@@ -62,7 +63,7 @@ test("Test fill information", () => {
 });
 
 test("Test getFromHash surfaces status detail on non-200 response", async () => {
-    jest.spyOn(
+    vi.spyOn(
         DroidAPIRequestBuilder.prototype,
         "sendRequest",
     ).mockResolvedValueOnce(

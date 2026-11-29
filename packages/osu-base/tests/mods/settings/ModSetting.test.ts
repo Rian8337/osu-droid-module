@@ -1,3 +1,4 @@
+import { describe, expect, test } from "vitest";
 import { ModSetting } from "../../../src";
 
 // Concrete subclass for testing the abstract-ish base class.
@@ -97,7 +98,10 @@ describe("Test bindValueChanged", () => {
         const setting = new TestModSetting(5);
         const changes: number[] = [];
 
-        setting.bindValueChanged(({ newValue }) => changes.push(newValue), true);
+        setting.bindValueChanged(
+            ({ newValue }) => changes.push(newValue),
+            true,
+        );
 
         expect(changes).toEqual([5]);
     });

@@ -1,3 +1,4 @@
+import { expect, test } from "vitest";
 import { CommandTrigger } from "../../../../src";
 
 test("Test string concatenation", () => {

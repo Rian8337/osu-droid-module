@@ -1,3 +1,4 @@
+import { describe, expect, test } from "vitest";
 import { Circle, HitObject, Modes, ObjectTypes, Vector2 } from "../../../src";
 
 const createCircle = (newCombo?: boolean) => {

@@ -1,3 +1,4 @@
+import { expect, test } from "vitest";
 import { ModMuted } from "../../src";
 
 test("Test inverse muting affecting mute combo count minimum value", () => {

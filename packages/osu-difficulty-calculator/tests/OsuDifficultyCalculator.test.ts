@@ -1,3 +1,4 @@
+import { describe, expect, test } from "vitest";
 import {
     BeatmapDecoder,
     ModClassic,
@@ -31,7 +32,9 @@ const testDiffCalc = (
         flashlight: number;
     }>,
 ) => {
-    const data = readFileSync(join(beatmapPath, `${name}.osu`), { encoding: "utf-8" });
+    const data = readFileSync(join(beatmapPath, `${name}.osu`), {
+        encoding: "utf-8",
+    });
     const beatmap = new BeatmapDecoder().decode(data).result;
 
     test("No mod difficulty", () => {

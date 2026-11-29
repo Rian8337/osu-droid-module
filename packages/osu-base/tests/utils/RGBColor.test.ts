@@ -1,3 +1,4 @@
+import { describe, expect, test } from "vitest";
 import { RGBColor } from "../../src";
 
 describe("Test string concatenation", () => {

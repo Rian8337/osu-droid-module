@@ -1,3 +1,4 @@
+import { expect, test } from "vitest";
 import { Beatmap, Circle, ModHidden, Modes, Vector2 } from "../../src";
 
 test("Test object fade in adjustment", () => {

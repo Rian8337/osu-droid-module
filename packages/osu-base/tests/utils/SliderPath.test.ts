@@ -1,3 +1,4 @@
+import { describe, expect, it, test } from "vitest";
 import { PathType, Vector2, SliderPath } from "../../src";
 
 const parseSlider = (str: string) => {

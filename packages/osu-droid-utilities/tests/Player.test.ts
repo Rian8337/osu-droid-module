@@ -1,3 +1,4 @@
+import { expect, test, vi } from "vitest";
 import { DroidAPIRequestBuilder, RequestResponse } from "@rian8337/osu-base";
 import { APIPlayer } from "../src/APIPlayer";
 import { Player } from "../src/Player";
@@ -72,7 +73,7 @@ test("Test fill information", () => {
 });
 
 test("Test getInformation surfaces status detail on non-200 response", async () => {
-    jest.spyOn(
+    vi.spyOn(
         DroidAPIRequestBuilder.prototype,
         "sendRequest",
     ).mockResolvedValueOnce(

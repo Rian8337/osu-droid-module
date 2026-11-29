@@ -1,3 +1,4 @@
+import { describe, expect, test } from "vitest";
 import { Precision, Vector2 } from "../../src";
 
 test("Test number precision", () => {

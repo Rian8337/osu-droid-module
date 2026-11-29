@@ -1,3 +1,4 @@
+import { describe, expect, test } from "vitest";
 import { CommandLoop, Easing } from "../../../../src";
 
 test("Test constructor throwing for repeat count less than zero", () => {

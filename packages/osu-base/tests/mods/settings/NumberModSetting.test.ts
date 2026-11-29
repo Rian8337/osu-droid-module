@@ -1,11 +1,16 @@
+import { describe, expect, test } from "vitest";
 import { NumberModSetting } from "../../../src";
 
-const create = (
-    defaultValue: number,
-    min: number,
-    max: number,
-    step: number,
-) => new NumberModSetting("Test", null, "Test setting", defaultValue, min, max, step);
+const create = (defaultValue: number, min: number, max: number, step: number) =>
+    new NumberModSetting(
+        "Test",
+        null,
+        "Test setting",
+        defaultValue,
+        min,
+        max,
+        step,
+    );
 
 describe("Test step validation", () => {
     test("Throws when step is negative", () => {
@@ -44,14 +49,30 @@ describe("Test step behavior", () => {
 describe("Test load / save", () => {
     test("Loads number value from settings", () => {
         const setting = create(0, 0, 10, 1);
-        const s = new NumberModSetting("Test", "n", "Test setting", 0, 0, 10, 1);
+        const s = new NumberModSetting(
+            "Test",
+            "n",
+            "Test setting",
+            0,
+            0,
+            10,
+            1,
+        );
 
         s.load({ n: 7 });
         expect(s.value).toBe(7);
     });
 
     test("Saves number value to settings", () => {
-        const s = new NumberModSetting("Test", "n", "Test setting", 3, 0, 10, 1);
+        const s = new NumberModSetting(
+            "Test",
+            "n",
+            "Test setting",
+            3,
+            0,
+            10,
+            1,
+        );
         const out: Record<string, unknown> = {};
 
         s.save(out);

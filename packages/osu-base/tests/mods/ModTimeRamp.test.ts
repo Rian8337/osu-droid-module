@@ -1,3 +1,4 @@
+import { expect, test } from "vitest";
 import { DecimalModSetting, ModTimeRamp } from "../../src";
 
 class DummyModTimeRamp extends ModTimeRamp {

@@ -1,3 +1,4 @@
+import { describe, expect, test } from "vitest";
 import {
     BeatmapDifficulty,
     DroidLegacyScoreMultiplierCalculator,
@@ -147,9 +148,9 @@ describe("Test osu!droid legacy score multiplier calculation", () => {
                 29672490,
             );
 
-            expect(
-                Math.round(baseScore * (1.06 * 1.06 * 1.12)),
-            ).not.toBe(29672490);
+            expect(Math.round(baseScore * (1.06 * 1.06 * 1.12))).not.toBe(
+                29672490,
+            );
         });
     });
 });

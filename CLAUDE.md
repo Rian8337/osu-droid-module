@@ -27,7 +27,8 @@ Run from the repo root unless noted. Lerna fans these out to each package.
 pnpm install                 # install deps; postinstall builds all packages
 pnpm build                   # lerna run build (rollup, per package)
 pnpm lint                    # lerna run lint (eslint over src/**/*.ts)
-pnpm test                    # lerna run test (jest, per package)
+pnpm typecheck               # lerna run typecheck (tsc over src + tests, no emit)
+pnpm test                    # lerna run test --concurrency 1 (vitest, one package at a time)
 pnpm format-code              # prettier -w over packages/**
 ```
 
@@ -36,17 +37,20 @@ Per-package (run inside `packages/<name>/`, or via `lerna run --scope @rian8337/
 ```bash
 pnpm build                   # rollup -c ../../rollup.config.mjs -> dist/index.js + typings/index.d.ts
 pnpm lint                    # eslint 'src/**/*.ts'
-pnpm test                    # jest --silent
+pnpm typecheck               # tsc -p tsconfig.json
+pnpm test                    # vitest run --config ../../vitest.config.mts
 ```
 
-Running a single test file (ts-jest, from inside the package directory):
+Running a single test file (from inside the package directory):
 
 ```bash
-npx jest tests/OsuDifficultyCalculator.test.ts
-npx jest -t "name of test or describe block"
+npx vitest run --config ../../vitest.config.mts tests/OsuDifficultyCalculator.test.ts
+npx vitest run --config ../../vitest.config.mts -t "name of test or describe block"
 ```
 
-Each package's `jest.config.js` extends the root `jest.config.base.js` (roots at `tests/`, isolated-modules ts-jest transform). The root `jest.config.js` aggregates all packages as projects, so `pnpm test` from root runs everything.
+Every package runs the shared root `vitest.config.mts`, which caps each run at 50% of CPU cores. The root `test` script runs packages one at a time (Lerna otherwise runs all of them at once), so 50% is also the limit for the whole repository. Vitest picks up `tests/**/*.test.ts` by default. Test files import their APIs explicitly (`import { describe, expect, test, vi } from "vitest"`); there are no globals. Tests must run from their package directory, because they read fixtures relative to `process.cwd()`.
+
+Each package has a `tsconfig.json` (covering `src` and `tests`, used by `typecheck` and editors) and a `tsconfig.build.json` (covering `src` only, used by the build). Vitest strips types without checking them, so `typecheck` is the only step that catches type errors in tests.
 
 Building is required before another package can pick up changes via its `dependencies` entry, since packages import compiled `dist`/`typings` output, not raw `src`, when consumed as a dependency (e.g. `osu-rebalance-difficulty-calculator` imports `osu-base`'s built output).
 

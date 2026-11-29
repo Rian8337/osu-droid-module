@@ -1,3 +1,4 @@
+import { describe, expect, test } from "vitest";
 import {
     BeatmapDifficulty,
     DroidScoreMultiplierCalculator,
@@ -52,10 +53,7 @@ describe("Test osu!droid score multiplier calculation", () => {
         difficulty.od = 5;
 
         // 1.02 + 0.08 * (5 / 10)^2 = 1.04
-        expect(calculate([new ModPrecise()], difficulty)).toBeCloseTo(
-            1.04,
-            6,
-        );
+        expect(calculate([new ModPrecise()], difficulty)).toBeCloseTo(1.04, 6);
     });
 
     test("Hidden multiplier with default settings", () => {
@@ -106,9 +104,7 @@ describe("Test osu!droid score multiplier calculation", () => {
 
         // combined rate = 0.75 * 0.5 = 0.375
         // rateMultiplier(0.375) = 0.375 * 1.5 - 0.5 = 0.0625, clamped to 0.1
-        expect(
-            calculate([new ModHalfTime(), customSpeed]),
-        ).toBeCloseTo(0.1, 6);
+        expect(calculate([new ModHalfTime(), customSpeed])).toBeCloseTo(0.1, 6);
     });
 
     test("Wind Up multiplier", () => {

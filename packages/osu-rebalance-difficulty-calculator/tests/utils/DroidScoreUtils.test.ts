@@ -1,3 +1,4 @@
+import { describe, expect, test } from "vitest";
 import { BeatmapDecoder, Modes } from "@rian8337/osu-base";
 import { DroidScoreUtils } from "../../src/utils/DroidScoreUtils";
 

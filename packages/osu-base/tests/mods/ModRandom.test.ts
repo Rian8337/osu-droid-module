@@ -1,3 +1,4 @@
+import { expect, test } from "vitest";
 import { ModRandom } from "../../src";
 
 test("Test serialization", () => {
@@ -9,7 +10,10 @@ test("Test serialization", () => {
     expect(random.serialize().settings).toEqual({ angleSharpness: 8 });
 
     random.seed.value = 100;
-    expect(random.serialize().settings).toEqual({ seed: 100, angleSharpness: 8 });
+    expect(random.serialize().settings).toEqual({
+        seed: 100,
+        angleSharpness: 8,
+    });
 
     random.angleSharpness.value = 7;
     expect(random.serialize().settings).toEqual({ seed: 100 });

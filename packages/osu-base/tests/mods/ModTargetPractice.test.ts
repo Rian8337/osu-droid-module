@@ -1,3 +1,4 @@
+import { expect, test } from "vitest";
 import { ModTargetPractice } from "../../src";
 
 test("Test serialization", () => {

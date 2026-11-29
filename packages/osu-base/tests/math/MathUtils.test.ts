@@ -1,3 +1,4 @@
+import { expect, test } from "vitest";
 import { MathUtils } from "../../src";
 
 test("Test min", () => {

@@ -1,3 +1,4 @@
+import { describe, expect, test } from "vitest";
 import { PathApproximator, Vector2 } from "../../src";
 
 const testControlPointsValidity = (controlPoints: Vector2[]): void => {

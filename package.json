@@ -12,13 +12,12 @@
     "postinstall": "lerna run build",
     "publish-release": "lerna publish",
     "publish-prerelease": "lerna publish --dist-tag beta",
-    "test": "lerna run test"
+    "test": "lerna run test --concurrency 1"
   },
   "packageManager": "pnpm@12.9.0",
   "devDependencies": {
     "@eslint/js": "^9.39.2",
     "@rollup/plugin-typescript": "^12.3.0",
-    "@types/jest": "^30.0.0",
     "@types/node": "^25.2.1",
     "@typescript-eslint/eslint-plugin": "^8.54.0",
     "@typescript-eslint/parser": "^8.54.0",
@@ -26,17 +25,16 @@
     "dotenv": "^17.2.4",
     "eslint": "^9.39.2",
     "globals": "^17.3.0",
-    "jest": "^30.2.0",
     "lerna": "^10.0.1",
     "prettier": "^3.8.1",
     "rollup": "^4.57.1",
     "rollup-plugin-dts": "^6.3.0",
     "rollup-plugin-node-externals": "^8.1.2",
-    "ts-jest": "^29.4.6",
     "tslib": "^2.8.1",
     "typedoc": "^0.28.16",
     "typedoc-plugin-missing-exports": "^4.1.2",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.54.0"
+    "typescript-eslint": "^8.54.0",
+    "vitest": "^5.1.2"
   }
 }

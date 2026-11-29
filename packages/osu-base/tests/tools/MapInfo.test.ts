@@ -1,3 +1,4 @@
+import { expect, it, test, vi } from "vitest";
 import {
     OsuAPIResponse,
     MapInfo,
@@ -125,7 +126,7 @@ test("Test API response conversion", () => {
 });
 
 test("Test getInformation surfaces status detail on non-200 response", async () => {
-    jest.spyOn(
+    vi.spyOn(
         OsuAPIRequestBuilder.prototype,
         "sendRequest",
     ).mockResolvedValueOnce(

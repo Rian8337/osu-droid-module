@@ -1,3 +1,4 @@
+import { expect, test } from "vitest";
 import { Vector2 } from "../../src";
 
 test("Test vector multiplication", () => {
