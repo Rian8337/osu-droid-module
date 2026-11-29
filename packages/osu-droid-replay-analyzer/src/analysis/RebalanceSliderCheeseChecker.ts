@@ -435,7 +435,11 @@ export class RebalanceSliderCheeseChecker {
             return Interpolation.lerp(
                 prevPosition,
                 this.getCursorPosition(cursor),
-                (time - prevCursor.time) / (cursor.time - prevCursor.time),
+                Interpolation.reverseLerp(
+                    time,
+                    prevCursor.time,
+                    cursor.time,
+                ),
             );
         }
 
