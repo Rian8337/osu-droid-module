@@ -1,6 +1,6 @@
 {
     "name": "@rian8337/osu-droid-replay",
-    "version": "4.0.0-beta.103",
+    "version": "4.0.0-beta.104",
     "description": "A module for reading osu!droid replays.",
     "keywords": [
         "osu",
