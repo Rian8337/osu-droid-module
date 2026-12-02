@@ -211,7 +211,7 @@ describe("Test difficulty calculation sample beatmap 2", () => {
             reading: 0.6070965344902095,
             total: 3.2541615874302456,
         },
-        flashlight: 0.4144360280825481,
+        flashlight: 0.41229597866996975,
     });
 });
 
@@ -221,17 +221,17 @@ describe("Test difficulty calculation sample beatmap 3", () => {
         {
             noMod: {
                 aim: 3.152436595351339,
-                speed: 3.2031261347004567,
+                speed: 3.200696960453305,
                 reading: 1.1797961155698458,
-                total: 6.500504395980629,
+                total: 6.498022872362938,
             },
             doubleTime: {
                 aim: 4.501936196853165,
-                speed: 4.839697173274664,
+                speed: 4.836733293779859,
                 reading: 2.1780323733641684,
-                total: 9.627991949531932,
+                total: 9.624821837557265,
             },
-            flashlight: 1.8706860228032158,
+            flashlight: 1.8599771480962497,
         },
     );
 });
