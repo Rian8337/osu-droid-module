@@ -125,10 +125,8 @@ export abstract class DroidRhythmEvaluator {
                 ) / deltaDifferenceEpsilon,
             );
 
-            let effectiveRatio =
-                windowPenalty *
-                this.getEffectiveRatio(deltaDifference) *
-                differenceMultiplier;
+            let effectiveDifficulty =
+                this.getEffectiveDifficulty(deltaDifference);
 
             // If the previous object is a slider, it might be easier to tap since you do not have to do a whole tapping motion.
             // While a full deltatime might end up some weird ratio, the "unpress->tap" motion might be simple.
@@ -145,12 +143,17 @@ export abstract class DroidRhythmEvaluator {
                     Math.min(sliderRealEndDelta, currentDelta);
 
                 const sliderEffectiveRatio = Math.min(
-                    this.getEffectiveRatio(sliderLazyEndDeltaDifference),
-                    this.getEffectiveRatio(sliderRealEndDeltaDifference),
+                    this.getEffectiveDifficulty(sliderLazyEndDeltaDifference),
+                    this.getEffectiveDifficulty(sliderRealEndDeltaDifference),
                 );
 
-                effectiveRatio = Math.min(sliderEffectiveRatio, effectiveRatio);
+                effectiveDifficulty = Math.min(
+                    sliderEffectiveRatio,
+                    effectiveDifficulty,
+                );
             }
+
+            effectiveDifficulty *= windowPenalty * differenceMultiplier;
 
             const isSpeedingUp =
                 prevDelta > currentDelta + deltaDifferenceEpsilon;
@@ -168,7 +171,7 @@ export abstract class DroidRhythmEvaluator {
                         currentObject.object instanceof Slider
                     ) {
                         // BPM change is into slider, this is easy accuracy window.
-                        effectiveRatio /= 2;
+                        effectiveDifficulty /= 2;
                     }
 
                     // Repeated island polarity (2 -> 4, 3 -> 5).
@@ -178,7 +181,7 @@ export abstract class DroidRhythmEvaluator {
                             deltaDifferenceEpsilon,
                         )
                     ) {
-                        effectiveRatio /= 2;
+                        effectiveDifficulty /= 2;
                     }
 
                     // Previous increase happened a note ago.
@@ -187,17 +190,17 @@ export abstract class DroidRhythmEvaluator {
                         lastDelta > prevDelta + deltaDifferenceEpsilon &&
                         prevDelta > currentDelta + deltaDifferenceEpsilon
                     ) {
-                        effectiveRatio /= 8;
+                        effectiveDifficulty /= 8;
                     }
 
                     // Repeated island size (ex: triplet -> triplet).
                     // TODO: remove this nerf since its staying here only for balancing purposes because of the flawed ratio calculation
                     if (previousIsland.deltaCount == island.deltaCount) {
-                        effectiveRatio /= 2;
+                        effectiveDifficulty /= 2;
                     }
 
                     if (isSpeedingUp) {
-                        effectiveRatio *= 0.65;
+                        effectiveDifficulty *= 0.65;
                     }
 
                     let found = false;
@@ -231,7 +234,7 @@ export abstract class DroidRhythmEvaluator {
 
                         // Repeated island (ex: triplet -> triplet).
                         // Graph: https://www.desmos.com/calculator/pj7an56zwf
-                        effectiveRatio *= Math.min(
+                        effectiveDifficulty *= Math.min(
                             3 / existingIsland.occurrences,
                             Math.pow(1 / existingIsland.occurrences, power),
                         );
@@ -245,19 +248,19 @@ export abstract class DroidRhythmEvaluator {
                     }
 
                     // Scale down the difficulty if the object is doubletappable.
-                    effectiveRatio *=
+                    effectiveDifficulty *=
                         1 - prevObject.getDoubletapness(currentObject) * 0.75;
 
                     if (island.deltaCount > 1) {
                         rhythmComplexitySum +=
-                            Math.sqrt(effectiveRatio * startRatio) *
+                            Math.sqrt(effectiveDifficulty * startRatio) *
                             currentHistoricalDecay;
                     } else {
                         // Constant difficulty for single-note islands.
                         rhythmComplexitySum += 0.7 * currentHistoricalDecay;
                     }
 
-                    startRatio = effectiveRatio;
+                    startRatio = effectiveDifficulty;
                     previousIsland = island;
 
                     if (prevDelta + deltaDifferenceEpsilon < currentDelta) {
@@ -275,17 +278,17 @@ export abstract class DroidRhythmEvaluator {
 
                 // BPM change is into slider, this is easy acc window.
                 if (currentObject.object instanceof Slider) {
-                    effectiveRatio *= 0.6;
+                    effectiveDifficulty *= 0.6;
                 }
 
                 // BPM change was from a slider, this is easier typically than circle -> circle
                 // Unintentional side effect is that bursts with kicksliders at the ends might have lower difficulty
                 // than bursts without sliders
                 if (prevObject.object instanceof Slider) {
-                    effectiveRatio *= 0.6;
+                    effectiveDifficulty *= 0.6;
                 }
 
-                startRatio = effectiveRatio;
+                startRatio = effectiveDifficulty;
 
                 island = new Island(currentDelta);
             }
@@ -307,7 +310,7 @@ export abstract class DroidRhythmEvaluator {
         );
     }
 
-    private static getEffectiveRatio(deltaDifference: number): number {
+    private static getEffectiveDifficulty(deltaDifference: number): number {
         // Take only the fractional part of the value since we are only interested in punishing multiples.
         const deltaDifferenceFraction =
             deltaDifference - Math.trunc(deltaDifference);
