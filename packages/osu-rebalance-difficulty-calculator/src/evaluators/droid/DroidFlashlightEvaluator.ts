@@ -4,6 +4,7 @@ import {
     ModMap,
     ModTraceable,
     Slider,
+    Spinner,
 } from "@rian8337/osu-base";
 import { DroidDifficultyHitObject } from "../../preprocessing/DroidDifficultyHitObject";
 
@@ -36,7 +37,7 @@ export abstract class DroidFlashlightEvaluator {
         mods: ModMap,
     ): number {
         // Exclude overlapping objects that can be tapped at once.
-        if (current.isOverlapping(true)) {
+        if (current.isOverlapping(true) || current.object instanceof Spinner) {
             return 0;
         }
 

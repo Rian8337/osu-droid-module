@@ -1,4 +1,4 @@
-import { ModHidden, ModMap, Slider } from "@rian8337/osu-base";
+import { ModHidden, ModMap, Slider, Spinner } from "@rian8337/osu-base";
 import { OsuDifficultyHitObject } from "../../preprocessing/OsuDifficultyHitObject";
 
 /**
@@ -27,6 +27,10 @@ export abstract class OsuFlashlightEvaluator {
         current: OsuDifficultyHitObject,
         mods: ModMap,
     ): number {
+        if (current.object instanceof Spinner) {
+            return 0;
+        }
+
         const scalingFactor = 52 / current.object.radius;
         let smallDistNerf = 1;
         let cumulativeStrainTime = 0;
