@@ -25,7 +25,7 @@ export class DroidAim extends VariableLengthStrainSkill {
     private readonly skillMultiplierAgility = 32.5;
     private readonly skillMultiplierFlow = 251;
     private readonly skillMultiplierSpinner = 1.8;
-    private readonly skillMultiplierTotal = 1.12;
+    private readonly skillMultiplierTotal = 1.18;
     private readonly combinedSnapNormExponent = 1.5;
 
     /**
@@ -254,18 +254,6 @@ export class DroidAim extends VariableLengthStrainSkill {
                     ∫ decayWeight^x dx
                     a
                 where a = startTime and b = endTime
-
-                Technically, the function below has been slightly modified from the equation above.
-                The real function would be
-                    double weight = Math.pow(this.decayWeight, startTime) - Math.pow(this.decayWeight, endTime))
-                    ...
-                    return difficulty / Math.log(1 / this.decayWeight)
-                E.g. for a decayWeight of 0.9, we're multiplying by 10 instead of 9.49122...
-
-                This change makes it so that a beatmap composed solely of maxSectionLength chunks will have the exact same value
-                when summed in this class and StrainSkill.
-                Doing this ensures the relationship between strain values and difficulty values remains the same between the two
-                classes.
             */
             const startTime = time;
             const endTime = time + strain.sectionLength / this.maxSectionLength;
@@ -278,7 +266,7 @@ export class DroidAim extends VariableLengthStrainSkill {
             time = endTime;
         }
 
-        return difficulty / (1 - this.decayWeight);
+        return difficulty / Math.log(1 / this.decayWeight);
     }
 
     private getReducedStrainPeaks(): StrainPeak[] {
