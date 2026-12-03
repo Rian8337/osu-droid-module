@@ -105,9 +105,13 @@ export class CursorData {
             switch (occurrence.id) {
                 case MovementType.Down:
                     downOccurrence = occurrence;
+                    moveOccurrences = [];
                     break;
                 case MovementType.Move:
-                    moveOccurrences.push(occurrence);
+                    if (downOccurrence) {
+                        moveOccurrences.push(occurrence);
+                    }
+
                     break;
                 case MovementType.Up:
                     if (downOccurrence) {
@@ -121,13 +125,10 @@ export class CursorData {
 
                         downOccurrence = null;
                     }
-
-                    moveOccurrences = [];
             }
         }
 
-        // Add the final cursor occurrence group as the loop may not catch it for special cases.
-        if (downOccurrence && moveOccurrences.length > 0) {
+        if (downOccurrence) {
             this.occurrenceGroups.push(
                 new CursorOccurrenceGroup(downOccurrence, moveOccurrences),
             );
