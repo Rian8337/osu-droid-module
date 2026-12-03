@@ -1,9 +1,28 @@
 import { ScoreRank } from "../structures/ScoreRank";
+import { pure } from "./pure";
 
 /**
  * Utilities for {@link ScoreRank}s.
  */
 export abstract class ScoreRankUtil {
+    /**
+     * All {@link ScoreRank}s, from the best (XH) to the worst (D).
+     */
+    static readonly ranks: ReadonlySet<ScoreRank> = pure(
+        () => new Set<ScoreRank>(["XH", "X", "SH", "S", "A", "B", "C", "D"]),
+    );
+
+    /**
+     * Checks whether a value is a {@link ScoreRank}.
+     *
+     * @param value The value to check.
+     * @returns Whether the value is a rank. This is `false` for anything that is not a string, and for strings that
+     * are not a rank, including different casings and names such as `"SS"`.
+     */
+    static isRank(value: unknown): value is ScoreRank {
+        return typeof value === "string" && this.ranks.has(value as ScoreRank);
+    }
+
     /**
      * Gets the value of a rank, where a better rank has a higher value: from 1 for D to 8 for XH.
      *

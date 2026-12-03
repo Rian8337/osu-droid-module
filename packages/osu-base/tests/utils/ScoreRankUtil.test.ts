@@ -4,6 +4,47 @@ import { ScoreRank, ScoreRankUtil } from "../../src";
 // Best to worst.
 const ranks: ScoreRank[] = ["XH", "X", "SH", "S", "A", "B", "C", "D"];
 
+describe("Test score rank set", () => {
+    test("Contains every rank from best to worst", () => {
+        expect([...ScoreRankUtil.ranks]).toEqual(ranks);
+    });
+
+    test("Is in the same order as the rank values", () => {
+        const values = [...ScoreRankUtil.ranks].map((rank) =>
+            ScoreRankUtil.getValue(rank),
+        );
+
+        expect(values).toEqual([...values].sort((a, b) => b - a));
+    });
+});
+
+describe("Test score rank guard", () => {
+    test.each(ranks)("Accepts %s", (rank) => {
+        expect(ScoreRankUtil.isRank(rank)).toBe(true);
+    });
+
+    test.each(["SS", "xh", "s ", "", "E"])("Rejects the string %j", (value) => {
+        expect(ScoreRankUtil.isRank(value)).toBe(false);
+    });
+
+    test.each([undefined, null, 1, {}, ["S"], Symbol("S")])(
+        "Rejects the non-string %s",
+        (value) => {
+            expect(ScoreRankUtil.isRank(value)).toBe(false);
+        },
+    );
+
+    test("Narrows an unknown value", () => {
+        const value: unknown = "XH";
+
+        if (ScoreRankUtil.isRank(value)) {
+            expect(ScoreRankUtil.getValue(value)).toBe(8);
+        } else {
+            expect.unreachable();
+        }
+    });
+});
+
 describe("Test score rank values", () => {
     test("Go from 1 for D to 8 for XH", () => {
         expect(ranks.map((rank) => ScoreRankUtil.getValue(rank))).toEqual([
