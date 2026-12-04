@@ -159,7 +159,7 @@ describe("Test slider head evaluation with the current rules", () => {
         expect(head.hitTime).toBe(longSlider.startTime - meh);
     });
 
-    test("Miss one past the meh window and clamp the hit time to it", () => {
+    test("Miss one past the meh window and judge it at the recorded accuracy", () => {
         const meh = mehOf(longSlider);
         const head = current.evaluateSliderHeadHit(
             longSlider,
@@ -169,7 +169,54 @@ describe("Test slider head evaluation with the current rules", () => {
         expect(head.wasHit).toBe(false);
         expect(head.wasHitInWindow).toBe(false);
         expect(head.wasJudged).toBe(true);
-        expect(head.hitTime).toBe(longSlider.startTime + meh);
+        expect(head.hitTime).toBe(longSlider.startTime + meh + 1);
+    });
+
+    test("Judge a miss recorded 13 ms past the meh window at that accuracy", () => {
+        // The game records a head that was not hit in time at its meh window plus 13 ms.
+        const accuracy = Math.trunc(mehOf(longSlider) + 13);
+        const head = current.evaluateSliderHeadHit(
+            longSlider,
+            dataWith(accuracy),
+        );
+
+        expect(head.wasHit).toBe(false);
+        expect(head.hitTime).toBe(longSlider.startTime + accuracy);
+    });
+
+    test("Judge a miss at the slider's end when it was recorded after it", () => {
+        const head = current.evaluateSliderHeadHit(
+            longSlider,
+            dataWith(longSlider.duration + 500),
+        );
+
+        expect(head.wasHit).toBe(false);
+        expect(head.wasJudged).toBe(true);
+        expect(head.hitTime).toBe(longSlider.endTime);
+    });
+
+    test("Judge a miss on a slider shorter than its meh window at the slider's end", () => {
+        // The game judges the head when the slider is over, not when the window ends.
+        const accuracy = Math.trunc(mehOf(shortSlider) + 13);
+        const head = current.evaluateSliderHeadHit(
+            shortSlider,
+            dataWith(accuracy),
+        );
+
+        expect(head.wasHit).toBe(false);
+        expect(head.wasJudged).toBe(true);
+        expect(head.hitTime).toBe(shortSlider.endTime);
+    });
+
+    test("Judge an early miss at its recorded accuracy", () => {
+        const accuracy = -mehOf(longSlider) - 5;
+        const head = current.evaluateSliderHeadHit(
+            longSlider,
+            dataWith(accuracy),
+        );
+
+        expect(head.wasHit).toBe(false);
+        expect(head.hitTime).toBe(longSlider.startTime + accuracy);
     });
 
     test("Do not cap the late window to a slider shorter than its meh window", () => {
@@ -182,7 +229,8 @@ describe("Test slider head evaluation with the current rules", () => {
 
         expect(head.wasHit).toBe(true);
         expect(head.wasJudged).toBe(true);
-        expect(head.hitTime).toBe(shortSlider.startTime + accuracy);
+        // A head is never judged after its slider is over.
+        expect(head.hitTime).toBe(shortSlider.endTime);
         expect(accuracy).toBeLessThanOrEqual(meh);
     });
 
@@ -232,6 +280,17 @@ describe("Test slider head evaluation with a capped late window", () => {
         expect(head.wasHitInWindow).toBe(false);
         expect(head.wasJudged).toBe(true);
         expect(head.hitTime).toBe(shortSlider.startTime + shortSlider.duration);
+    });
+
+    test("Judge a miss on a long slider at its recorded accuracy", () => {
+        const accuracy = Math.trunc(mehOf(longSlider) + 13);
+        const head = cappedHead.evaluateSliderHeadHit(
+            longSlider,
+            dataWith(accuracy),
+        );
+
+        expect(head.wasHit).toBe(false);
+        expect(head.hitTime).toBe(longSlider.startTime + accuracy);
     });
 
     test("Still hit at exactly the slider's duration", () => {

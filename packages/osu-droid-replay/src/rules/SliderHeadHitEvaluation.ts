@@ -23,8 +23,9 @@ export interface SliderHeadHitEvaluation {
     readonly wasJudged: boolean;
 
     /**
-     * The time at which the head was judged, in milliseconds. A head judged as a miss is clamped to
-     * the end of its late hit window. Falls back to the slider's start time when the head was not
+     * The time at which the head was judged, in milliseconds. A head that was not hit in time is
+     * judged at its recorded accuracy, or at the slider's end if that is earlier, as osu!droid
+     * judges it when the slider is over. Falls back to the slider's start time when the head was not
      * judged or has no hit window.
      */
     readonly hitTime: number;

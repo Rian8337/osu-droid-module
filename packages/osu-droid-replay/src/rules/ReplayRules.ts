@@ -103,9 +103,10 @@ export class ReplayRules {
                 wasHit: wasHitInWindow,
                 wasHitInWindow,
                 wasJudged: true,
+                // A head that was not hit in time is judged when the game's replay reaches its
+                // recorded accuracy, or when the slider is over if that comes first.
                 hitTime:
-                    slider.startTime +
-                    Math.min(data.accuracy, lateHitThreshold),
+                    slider.startTime + Math.min(data.accuracy, slider.duration),
             };
         }
 
