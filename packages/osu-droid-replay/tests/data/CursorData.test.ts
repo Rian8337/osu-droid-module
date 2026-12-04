@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { Vector2 } from "@rian8337/osu-base";
 import { CursorData, type CursorInformation, MovementType } from "../../src";
 
 const { Down, Move, Up } = MovementType;
@@ -259,4 +260,205 @@ describe("Test cursor occurrence group cursor lookup", () => {
         expect(stacked.cursorAt(10)).toBe(stacked.moves[0]);
         expect(stacked.cursorAt(20)).toBe(stacked.moves[2]);
     });
+});
+
+/**
+ * Creates a cursor's movements from `[down, up]` press windows, with no moves in between.
+ */
+const pressesOf = (...windows: readonly (readonly [number, number])[]) =>
+    createMovements(
+        ...windows.flatMap(([down, up]) => [
+            [down, Down, 0, 0] as const,
+            [up, Up] as const,
+        ]),
+    );
+
+describe("Test cursor queries", () => {
+    test("lastGroupIndexAt and activeGroupAt return nothing without groups", () => {
+        const cursor = new CursorData(createMovements());
+
+        expect(cursor.lastGroupIndexAt(1000)).toBe(-1);
+        expect(cursor.activeGroupAt(1000)).toBeNull();
+    });
+
+    test("lastGroupIndexAt and activeGroupAt return nothing before the first down", () => {
+        const cursor = new CursorData(pressesOf([1000, 1200]));
+
+        expect(cursor.lastGroupIndexAt(500)).toBe(-1);
+        expect(cursor.activeGroupAt(500)).toBeNull();
+    });
+
+    test("activeGroupAt finds the group whose down/up window contains the time", () => {
+        const cursor = new CursorData(
+            pressesOf([1000, 1200], [2000, 2200], [3000, 3200]),
+        );
+
+        expect(cursor.lastGroupIndexAt(2100)).toBe(1);
+        expect(cursor.activeGroupAt(2100)).toBe(cursor.occurrenceGroups[1]);
+    });
+
+    test("lastGroupIndexAt keeps the last started group in a gap, where activeGroupAt has none", () => {
+        const cursor = new CursorData(pressesOf([1000, 1200], [2000, 2200]));
+
+        expect(cursor.lastGroupIndexAt(1500)).toBe(0);
+        expect(cursor.activeGroupAt(1500)).toBeNull();
+    });
+
+    test("lastGroupIndexAt finds the last group past every end", () => {
+        const cursor = new CursorData(
+            pressesOf([1000, 1200], [2000, 2200], [3000, 3200]),
+        );
+
+        expect(cursor.lastGroupIndexAt(10_000)).toBe(2);
+        expect(cursor.activeGroupAt(10_000)).toBeNull();
+    });
+
+    test("activeGroupAt treats a group with no up as active up to its last move only", () => {
+        const cursor = new CursorData(
+            createMovements([1000, Down, 0, 0], [1500, Move, 0, 0]),
+        );
+        const [group] = cursor.occurrenceGroups;
+
+        expect(cursor.activeGroupAt(1200)).toBe(group);
+        expect(cursor.activeGroupAt(5000)).toBeNull();
+    });
+
+    test("isDownAt is false before any press, and false from the up on", () => {
+        const cursor = new CursorData(pressesOf([1000, 1200]));
+
+        expect(cursor.isDownAt(500)).toBe(false);
+        expect(cursor.isDownAt(1100)).toBe(true);
+        expect(cursor.isDownAt(1200)).toBe(false);
+        expect(cursor.isDownAt(1500)).toBe(false);
+    });
+
+    test("isDownAt holds a group with no up indefinitely", () => {
+        const cursor = new CursorData(createMovements([1000, Down, 0, 0]));
+
+        expect(cursor.isDownAt(1000)).toBe(true);
+        expect(cursor.isDownAt(50_000)).toBe(true);
+    });
+
+    test("latestDownTimeAt keeps a released group's down time until a newer press", () => {
+        const cursor = new CursorData(pressesOf([1000, 1200], [2000, 2200]));
+
+        expect(cursor.latestDownTimeAt(500)).toBeNull();
+        expect(cursor.latestDownTimeAt(1100)).toBe(1000);
+        expect(cursor.latestDownTimeAt(1500)).toBe(1000);
+        expect(cursor.latestDownTimeAt(2100)).toBe(2000);
+    });
+
+    test("nonUpPositionAt is null before any press", () => {
+        const cursor = new CursorData(pressesOf([1000, 1200]));
+
+        expect(cursor.nonUpPositionAt(500)).toBeNull();
+    });
+
+    test("nonUpPositionAt interpolates while pressed and freezes after release", () => {
+        const cursor = new CursorData(
+            createMovements(
+                [1000, Down, 0, 0],
+                [1100, Move, 10, 20],
+                [1200, Up],
+            ),
+        );
+
+        expect(cursor.nonUpPositionAt(1050)).toEqual(new Vector2(5, 10));
+        expect(cursor.nonUpPositionAt(1200)).toEqual(new Vector2(10, 20));
+        expect(cursor.nonUpPositionAt(1500)).toEqual(new Vector2(10, 20));
+    });
+
+    test("nonUpPositionAt falls back to the down position at the up's time", () => {
+        const cursor = new CursorData(
+            createMovements([1000, Down, 3, 4], [1200, Up]),
+        );
+
+        expect(cursor.nonUpPositionAt(1200)).toEqual(new Vector2(3, 4));
+    });
+});
+
+describe("Test position interpolation", () => {
+    // Down at (10, 20), moves to (30, 50) and (70, 10), up at 1500 with no position.
+    const group = new CursorData(
+        createMovements(
+            [1000, Down, 10, 20],
+            [1100, Move, 30, 50],
+            [1250, Move, 70, 10],
+            [1400, Move, 5, 5],
+            [1500, Up],
+        ),
+    ).occurrenceGroups[0];
+
+    test.each([
+        [900, null],
+        [1000, [10, 20]],
+        [1050, [20, 35]],
+        [1100, [30, 50]],
+        [1200, [30 + (40 * 2) / 3, 50 - (40 * 2) / 3]],
+        [1300, [70 - 65 / 3, 10 - 5 / 3]],
+        [1400, [5, 5]],
+        [1499, [5, 5]],
+        [1500, null],
+        [1600, null],
+    ] as const)("positionAt(%i) is %j", (time, expected) => {
+        const position = group.positionAt(time);
+
+        if (expected === null) {
+            expect(position).toBeNull();
+
+            return;
+        }
+
+        expect(position?.x).toBeCloseTo(expected[0], 9);
+        expect(position?.y).toBeCloseTo(expected[1], 9);
+    });
+
+    test("positionAt uses the last of several moves sharing a time", () => {
+        const stacked = new CursorData(
+            createMovements(
+                [1000, Down, 0, 0],
+                [1100, Move, 30, 50],
+                [1100, Move, 31, 51],
+                [1250, Move, 70, 10],
+            ),
+        ).occurrenceGroups[0];
+
+        expect(stacked.positionAt(1100)).toEqual(new Vector2(31, 51));
+    });
+
+    test.each([false, true])(
+        "writePositionAt gives positionAt's numbers and absences (with up: %s)",
+        (withUp) => {
+            const movements = withUp
+                ? ([
+                      [1000, Down, 10, 20],
+                      [1100, Move, 30, 50],
+                      [1250, Move, 70, 10],
+                      [1500, Up],
+                  ] as const)
+                : ([
+                      [1000, Down, 10, 20],
+                      [1100, Move, 30, 50],
+                      [1250, Move, 70, 10],
+                  ] as const);
+            const subject = new CursorData(createMovements(...movements))
+                .occurrenceGroups[0];
+
+            for (let time = 900; time <= 1600; time += 7.5) {
+                const out = { x: Number.NaN, y: Number.NaN };
+                const expected = subject.positionAt(time);
+
+                if (expected === null) {
+                    expect(subject.writePositionAt(time, out)).toBe(false);
+                    expect(out.x).toBeNaN();
+
+                    continue;
+                }
+
+                expect(subject.writePositionAt(time, out)).toBe(true);
+                expect(out.x).toBe(expected.x);
+                expect(out.y).toBe(expected.y);
+            }
+        },
+    );
 });

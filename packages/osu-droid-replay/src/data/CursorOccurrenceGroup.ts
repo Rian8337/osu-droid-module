@@ -1,3 +1,4 @@
+import { Interpolation, type Vector2 } from "@rian8337/osu-base";
 import { MovementType } from "../constants/MovementType";
 import { CursorOccurrence } from "./CursorOccurrence";
 
@@ -134,6 +135,67 @@ export class CursorOccurrenceGroup {
     }
 
     /**
+     * Returns the interpolated cursor position at `time`, linearly blending between the surrounding
+     * occurrences.
+     *
+     * @param time The time.
+     * @returns The position, `null` when the cursor is not active or is released at `time`.
+     */
+    positionAt(time: number): Vector2 | null {
+        if (!this.isActiveAt(time) || this._up?.time === time) {
+            return null;
+        }
+
+        const floorIndex = this.floorIndex(time);
+        const floor = floorIndex >= 0 ? this._moves[floorIndex] : this._down;
+        const next =
+            floorIndex + 1 < this._moves.length
+                ? this._moves[floorIndex + 1]
+                : this._up;
+
+        if (next && next.id !== MovementType.Up && next.time > floor.time) {
+            const t = Interpolation.reverseLerp(time, floor.time, next.time);
+
+            return Interpolation.lerp(floor.position, next.position, t);
+        }
+
+        return floor.position;
+    }
+
+    /**
+     * Writes {@link positionAt}'s result into `out` without allocating. Same semantics and
+     * bit-identical numbers.
+     *
+     * @param time The time.
+     * @param out The object to write the position's coordinates to.
+     * @returns Whether there is a position at `time`. When there is not, `out` is left untouched.
+     */
+    writePositionAt(time: number, out: { x: number; y: number }): boolean {
+        if (!this.isActiveAt(time) || this._up?.time === time) {
+            return false;
+        }
+
+        const floorIndex = this.floorIndex(time);
+        const floor = floorIndex >= 0 ? this._moves[floorIndex] : this._down;
+        const next =
+            floorIndex + 1 < this._moves.length
+                ? this._moves[floorIndex + 1]
+                : this._up;
+
+        if (next && next.id !== MovementType.Up && next.time > floor.time) {
+            const t = Interpolation.reverseLerp(time, floor.time, next.time);
+
+            out.x = Interpolation.lerp(floor.position.x, next.position.x, t);
+            out.y = Interpolation.lerp(floor.position.y, next.position.y, t);
+        } else {
+            out.x = floor.position.x;
+            out.y = floor.position.y;
+        }
+
+        return true;
+    }
+
+    /**
      * Finds the cursor occurrence that is active at a given time, that is, the last occurrence at
      * or before it. When several occurrences share that time, the latest one is returned.
      *
@@ -149,8 +211,16 @@ export class CursorOccurrenceGroup {
             return this._up;
         }
 
-        // Find the first move after the given time; the one before it is the last move at or
-        // before it, or none if the cursor has not moved yet.
+        const floorIndex = this.floorIndex(time);
+
+        return floorIndex >= 0 ? this._moves[floorIndex] : this._down;
+    }
+
+    /**
+     * Binary-searches the moves for the index of the last one at or before `time`, or -1 when
+     * none precedes it.
+     */
+    private floorIndex(time: number): number {
         let l = 0;
         let r = this._moves.length - 1;
 
@@ -164,7 +234,7 @@ export class CursorOccurrenceGroup {
             }
         }
 
-        return l > 0 ? this._moves[l - 1] : this._down;
+        return l - 1;
     }
 
     /**
