@@ -186,3 +186,77 @@ describe("Test all occurrences", () => {
         },
     );
 });
+
+describe("Test cursor occurrence group cursor lookup", () => {
+    const [group] = new CursorData(
+        createMovements(
+            [10, Down, 1, 2],
+            [20, Move, 3, 4],
+            [30, Move, 5, 6],
+            [40, Up],
+        ),
+    ).occurrenceGroups;
+
+    test.each([
+        [10, 10],
+        [15, 10],
+        [19, 10],
+        [20, 20],
+        [25, 20],
+        [30, 30],
+        [35, 30],
+        [39, 30],
+        [40, 40],
+    ])(
+        "Return the last occurrence at or before %i, which is at %i",
+        (time, expected) => {
+            expect(group.cursorAt(time)?.time).toBe(expected);
+        },
+    );
+
+    test("Return the occurrence itself, not an equal one", () => {
+        expect(group.cursorAt(10)).toBe(group.down);
+        expect(group.cursorAt(15)).toBe(group.down);
+        expect(group.cursorAt(25)).toBe(group.moves[0]);
+        expect(group.cursorAt(35)).toBe(group.moves[1]);
+        expect(group.cursorAt(40)).toBe(group.up);
+    });
+
+    test("Return null outside the group's lifetime", () => {
+        expect(group.cursorAt(9)).toBeNull();
+        expect(group.cursorAt(41)).toBeNull();
+    });
+
+    test("Return the last move of a group that has not been released", () => {
+        const [held] = new CursorData(
+            createMovements([10, Down, 1, 2], [20, Move, 3, 4]),
+        ).occurrenceGroups;
+
+        expect(held.cursorAt(15)).toBe(held.down);
+        expect(held.cursorAt(20)).toBe(held.moves[0]);
+        expect(held.cursorAt(21)).toBeNull();
+    });
+
+    test("Return the down of a group whose only other occurrence is an up", () => {
+        const [tap] = new CursorData(
+            createMovements([10, Down, 1, 2], [20, Up]),
+        ).occurrenceGroups;
+
+        expect(tap.cursorAt(15)).toBe(tap.down);
+        expect(tap.cursorAt(20)).toBe(tap.up);
+    });
+
+    test("Return the later occurrence when several share a time", () => {
+        const [stacked] = new CursorData(
+            createMovements(
+                [10, Down, 1, 2],
+                [10, Move, 3, 4],
+                [20, Move, 5, 6],
+                [20, Move, 7, 8],
+            ),
+        ).occurrenceGroups;
+
+        expect(stacked.cursorAt(10)).toBe(stacked.moves[0]);
+        expect(stacked.cursorAt(20)).toBe(stacked.moves[2]);
+    });
+});

@@ -134,41 +134,37 @@ export class CursorOccurrenceGroup {
     }
 
     /**
-     * Finds the cursor occurrence that is active at a given time.
+     * Finds the cursor occurrence that is active at a given time, that is, the last occurrence at
+     * or before it. When several occurrences share that time, the latest one is returned.
      *
      * @param time The time.
-     * @returns The cursor occurrence at the given time, `null` if not found.
+     * @returns The cursor occurrence at the given time, `null` if this group is not active then.
      */
     cursorAt(time: number): CursorOccurrence | null {
         if (!this.isActiveAt(time)) {
             return null;
         }
 
-        if (this._down.time === time) {
-            return this._down;
-        }
-
         if (this._up?.time === time) {
             return this._up;
         }
 
+        // Find the first move after the given time; the one before it is the last move at or
+        // before it, or none if the cursor has not moved yet.
         let l = 0;
-        let r = this._moves.length - 2;
+        let r = this._moves.length - 1;
 
         while (l <= r) {
             const pivot = l + ((r - l) >> 1);
 
-            if (this._moves[pivot].time < time) {
+            if (this._moves[pivot].time <= time) {
                 l = pivot + 1;
-            } else if (this._moves[pivot].time > time) {
-                r = pivot - 1;
             } else {
-                return this._moves[pivot];
+                r = pivot - 1;
             }
         }
 
-        // l will be the first cursor occurrence with time > this._moves[l].time, but we want the one before it
-        return this._moves[l - 1];
+        return l > 0 ? this._moves[l - 1] : this._down;
     }
 
     /**
