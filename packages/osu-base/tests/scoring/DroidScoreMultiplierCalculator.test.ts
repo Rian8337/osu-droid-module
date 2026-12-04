@@ -17,6 +17,7 @@ import {
     ModPrecise,
     ModRandom,
     ModReallyEasy,
+    ModSynesthesia,
     ModTraceable,
     ModWindDown,
     ModWindUp,
@@ -68,7 +69,7 @@ describe("Test osu!droid score multiplier calculation", () => {
     });
 
     test("Traceable multiplier", () => {
-        expect(calculate([new ModTraceable()])).toBeCloseTo(1.02, 6);
+        expect(calculate([new ModTraceable()])).toBeCloseTo(1.03, 6);
     });
 
     test("Flashlight multiplier with default settings", () => {
@@ -87,6 +88,10 @@ describe("Test osu!droid score multiplier calculation", () => {
 
     test("Approach Different multiplier", () => {
         expect(calculate([new ModApproachDifferent()])).toBeCloseTo(0.7, 6);
+    });
+
+    test("Synesthesia multiplier", () => {
+        expect(calculate([new ModSynesthesia()])).toBeCloseTo(0.99, 6);
     });
 
     test("DoubleTime multiplier", () => {

@@ -17,6 +17,7 @@ import { ModRandom } from "../mods/ModRandom";
 import { ModRateAdjust } from "../mods/ModRateAdjust";
 import { ModReallyEasy } from "../mods/ModReallyEasy";
 import { ModRelax } from "../mods/ModRelax";
+import { ModSynesthesia } from "../mods/ModSynesthesia";
 import { ModTimeRamp } from "../mods/ModTimeRamp";
 import { ModTraceable } from "../mods/ModTraceable";
 import { ModWindDown } from "../mods/ModWindDown";
@@ -46,7 +47,7 @@ export class DroidScoreMultiplierCalculator extends ScoreMultiplierCalculator {
         this.single(ModHardRock, 1.04);
         this.single(ModPrecise, () => this.preciseMultiplier());
         this.single(ModHidden, (hd) => this.hiddenMultiplier(hd));
-        this.single(ModTraceable, 1.02);
+        this.single(ModTraceable, 1.03);
 
         this.combination(
             ModFlashlight,
@@ -79,6 +80,7 @@ export class DroidScoreMultiplierCalculator extends ScoreMultiplierCalculator {
 
         this.single(ModRandom, 0.7);
         this.single(ModApproachDifferent, 0.7);
+        this.single(ModSynesthesia, 0.99);
         this.single(ModWindUp, (wu) => this.timeRampMultiplier(wu));
         this.single(ModWindDown, (wd) => this.timeRampMultiplier(wd));
 
