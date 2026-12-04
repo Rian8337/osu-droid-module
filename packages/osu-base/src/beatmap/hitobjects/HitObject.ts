@@ -279,6 +279,26 @@ export abstract class HitObject {
     }
 
     /**
+     * Obtains one of this hitobject's auxiliary sample sequences by the name of its samples.
+     * This matches by name rather than by position in {@link auxiliarySamples}.
+     *
+     * @param name The name of the sequence's samples (e.g. `"spinnerspin"`).
+     * @returns The first sequence whose first sample is a bank sample with that name, or `null` if
+     * there is none.
+     */
+    getAuxiliarySequence(name: string): SequenceHitSampleInfo | null {
+        for (const sequence of this.auxiliarySamples) {
+            const sample = sequence.samples.at(0)?.sample;
+
+            if (sample instanceof BankHitSampleInfo && sample.name === name) {
+                return sequence;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Applies default values to this hitobject.
      *
      * @param controlPoints The beatmap control points.

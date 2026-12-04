@@ -57,4 +57,36 @@ export class SequenceHitSampleInfo {
         // l will be the first sample with time > sample.time, but we want the one before it
         return this.samples[l - 1];
     }
+
+    /**
+     * Obtains the `TimedHitSampleInfo` that is playing at a given time. The first sample plays
+     * from the start, and each following sample takes over at its time. When several samples
+     * share a time, the last of them plays.
+     *
+     * This differs from {@link sampleAt}, which has no sample before the time of the first one.
+     *
+     * @param time The time, in milliseconds.
+     * @returns The `TimedHitSampleInfo` that is playing at the given time, or `null` if this
+     * `SequenceHitSampleInfo` is empty.
+     */
+    playingSampleAt(time: number): TimedHitSampleInfo | null {
+        if (this.isEmpty) {
+            return null;
+        }
+
+        let l = 0;
+        let r = this.samples.length;
+
+        while (l < r) {
+            const pivot = l + ((r - l) >> 1);
+
+            if (this.samples[pivot].time <= time) {
+                l = pivot + 1;
+            } else {
+                r = pivot;
+            }
+        }
+
+        return this.samples[Math.max(l - 1, 0)];
+    }
 }
