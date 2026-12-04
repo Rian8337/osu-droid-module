@@ -56,6 +56,7 @@ import { ModTargetPractice } from "../mods/ModTargetPractice";
 import { ModTouchDevice } from "../mods/ModTouchDevice";
 import { ModTraceable } from "../mods/ModTraceable";
 import { ModTransform } from "../mods/ModTransform";
+import { ModSanitizationResult } from "../mods/ModSanitizationResult";
 import { ModValidationError } from "../mods/ModValidationError";
 import { ModValidationIssue } from "../mods/ModValidationIssue";
 import { ModValidationIssueType } from "../mods/ModValidationIssueType";
@@ -298,6 +299,39 @@ export abstract class ModUtil {
                 yield { ...issue, index: i };
             }
         }
+    }
+
+    /**
+     * Drops the entries of a serialized mod list that {@link validateMods} rejects, keeping every
+     * valid one in its original order.
+     *
+     * Unlike {@link deserializeMods}, this is not strict and will not throw on the first invalid list.
+     * This can be used for mods that come from an untrusted source, such as a client of an older version,
+     * when an invalid entry should not prevent the rest from being used.
+     *
+     * @param mods The serialized mods to sanitize.
+     * @returns The valid entries of `mods` and the issues that caused the others to be dropped. If
+     * `mods` is not a list at all, the result has no mods.
+     */
+    static sanitizeMods(mods: unknown): ModSanitizationResult {
+        const issues = [...this.validateMods(mods)];
+
+        // An issue about the list as a whole leaves nothing worth keeping.
+        if (issues.some((issue) => issue.index < 0)) {
+            return { mods: [], issues };
+        }
+
+        const rejected = new Set(issues.map((issue) => issue.index));
+        const kept = (mods as SerializedMod[]).filter(
+            (_, index) => !rejected.has(index),
+        );
+
+        // Removing entries cannot introduce an issue (a duplicate is reported on its later entry),
+        // but a list that still fails is not worth more than an empty one.
+        return {
+            mods: this.validateMods(kept).next().done ? kept : [],
+            issues,
+        };
     }
 
     /**
