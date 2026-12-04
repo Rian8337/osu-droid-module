@@ -75,6 +75,33 @@ describe("Test writable cursor occurrence group", () => {
 });
 
 describe("Test base cursor occurrence group", () => {
+    test("Refuses a move that is not a move", () => {
+        expect(
+            () =>
+                new CursorOccurrenceGroup(at(10, Down), [
+                    at(20, Move),
+                    at(30, Down),
+                ]),
+        ).toThrow(TypeError);
+        expect(
+            () =>
+                new CursorOccurrenceGroup(
+                    at(10, Down),
+                    [at(20, Up)],
+                    at(30, Up),
+                ),
+        ).toThrow(TypeError);
+    });
+
+    test("Accepts moves that are all moves", () => {
+        const group = new CursorOccurrenceGroup(at(10, Down), [
+            at(20, Move),
+            at(30, Move),
+        ]);
+
+        expect(group.moves).toHaveLength(2);
+    });
+
     test("Refuses a down that is not a down, or an up that is not an up", () => {
         expect(() => new CursorOccurrenceGroup(at(10, Move), [])).toThrow(
             TypeError,

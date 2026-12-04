@@ -94,6 +94,14 @@ export class CursorOccurrenceGroup {
             );
         }
 
+        for (const move of moves) {
+            if (move.id !== MovementType.Move) {
+                throw new TypeError(
+                    "Attempting to set a move cursor occurrence to one with different movement type.",
+                );
+            }
+        }
+
         if (up && up.id !== MovementType.Up) {
             throw new TypeError(
                 "Attempting to set the up cursor occurrence to one with different movement type.",
