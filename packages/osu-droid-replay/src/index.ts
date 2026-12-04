@@ -1,4 +1,5 @@
 export * from "./constants/MovementType";
+export * from "./constants/ReplayVersions";
 export * from "./data/CursorData";
 export * from "./data/CursorOccurrence";
 export * from "./data/CursorOccurrenceGroup";
@@ -9,3 +10,5 @@ export * from "./data/ReplayV3Data";
 export * from "./data/WritableCursorData";
 export * from "./data/WritableCursorOccurrenceGroup";
 export * from "./ReplayDecoder";
+export * from "./rules/ReplayRules";
+export * from "./rules/SliderHeadHitEvaluation";

@@ -13,6 +13,7 @@ import {
 } from "@rian8337/osu-base";
 import { inflateSync } from "fflate";
 import { MovementType } from "./constants/MovementType";
+import { ReplayVersions } from "./constants/ReplayVersions";
 import { CursorData } from "./data/CursorData";
 import { ReplayData } from "./data/ReplayData";
 import { ReplayInformation } from "./data/ReplayInformation";
@@ -48,11 +49,6 @@ export interface ReplayDecoderOptions {
      */
     readonly mods?: ModMap;
 }
-
-/**
- * The newest replay version that this decoder can read.
- */
-const latestVersion = 9;
 
 const replayVersionClass = "ru.nsu.ccfit.zuev.osu.scoring.Replay$ReplayVersion";
 const enumSetProxyClass = "java.util.EnumSet$SerializationProxy";
@@ -94,7 +90,7 @@ export class ReplayDecoder {
             version = this.readInt(first, "version");
 
             // A newer version's format may differ from here on.
-            if (version > latestVersion) {
+            if (version > ReplayVersions.latest) {
                 throw new Error(
                     `Unsupported replay version ${version.toString()}`,
                 );
