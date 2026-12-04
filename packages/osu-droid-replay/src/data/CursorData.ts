@@ -42,7 +42,15 @@ export class CursorData {
     /**
      * The occurrence groups of this cursor instance.
      */
-    readonly occurrenceGroups: CursorOccurrenceGroup[] = [];
+    get occurrenceGroups(): readonly CursorOccurrenceGroup[] {
+        return this._occurrenceGroups;
+    }
+
+    /**
+     * The occurrence groups of this cursor instance. This is always the same array, so subclasses
+     * can change it in place without invalidating anything that holds on to {@link occurrenceGroups}.
+     */
+    protected readonly _occurrenceGroups: CursorOccurrenceGroup[] = [];
 
     /**
      * The time at which the first occurrence of this cursor instance occurs.
@@ -91,7 +99,41 @@ export class CursorData {
         return this.occurrenceGroups.flatMap((v) => v.allOccurrences);
     }
 
-    constructor(values: CursorInformation) {
+    /**
+     * @param values The movements of the cursor instance. If omitted, the cursor starts with no
+     * occurrence groups.
+     */
+    constructor(values?: CursorInformation) {
+        if (values) {
+            this.loadMovements(values);
+        }
+    }
+
+    /**
+     * Creates an occurrence group.
+     *
+     * This is called from the constructor, before a subclass's own fields are initialized, so an
+     * override must not depend on them.
+     *
+     * @param down The down occurrence of the group.
+     * @param moves The move occurrences of the group.
+     * @param up The up occurrence of the group, if the press has been released.
+     * @returns The group.
+     */
+    protected createGroup(
+        down: CursorOccurrence,
+        moves: CursorOccurrence[],
+        up?: CursorOccurrence,
+    ): CursorOccurrenceGroup {
+        return new CursorOccurrenceGroup(down, moves, up);
+    }
+
+    /**
+     * Groups the given movements into {@link occurrenceGroups}, after the groups already there.
+     *
+     * @param values The movements to load.
+     */
+    protected loadMovements(values: CursorInformation) {
         let downOccurrence: CursorOccurrence | null = null;
         let moveOccurrences: CursorOccurrence[] = [];
 
@@ -116,8 +158,8 @@ export class CursorData {
                     break;
                 case MovementType.Up:
                     if (downOccurrence) {
-                        this.occurrenceGroups.push(
-                            new CursorOccurrenceGroup(
+                        this._occurrenceGroups.push(
+                            this.createGroup(
                                 downOccurrence,
                                 moveOccurrences,
                                 occurrence,
@@ -130,8 +172,8 @@ export class CursorData {
         }
 
         if (downOccurrence) {
-            this.occurrenceGroups.push(
-                new CursorOccurrenceGroup(downOccurrence, moveOccurrences),
+            this._occurrenceGroups.push(
+                this.createGroup(downOccurrence, moveOccurrences),
             );
         }
     }

@@ -6,4 +6,6 @@ export * from "./data/ReplayData";
 export * from "./data/ReplayInformation";
 export * from "./data/ReplayObjectData";
 export * from "./data/ReplayV3Data";
+export * from "./data/WritableCursorData";
+export * from "./data/WritableCursorOccurrenceGroup";
 export * from "./ReplayDecoder";

@@ -15,19 +15,6 @@ export class CursorOccurrenceGroup {
     }
 
     /**
-     * The cursor occurrence of movement type `movementType.DOWN`.
-     */
-    set down(value: CursorOccurrence) {
-        if (value.id !== MovementType.Down) {
-            throw new TypeError(
-                "Attempting to set the down cursor occurrence to one with different movement type.",
-            );
-        }
-
-        this._down = value;
-    }
-
-    /**
      * The cursor occurrences of movement type `movementType.MOVE`.
      */
     get moves(): readonly CursorOccurrence[] {
@@ -41,21 +28,6 @@ export class CursorOccurrenceGroup {
      */
     get up(): CursorOccurrence | undefined {
         return this._up;
-    }
-
-    /**
-     * The cursor occurrence of movement type `movementType.UP`.
-     *
-     * May not exist, such as when the player holds their cursor until the end of a beatmap.
-     */
-    set up(value: CursorOccurrence | undefined) {
-        if (value && value.id !== MovementType.Up) {
-            throw new TypeError(
-                "Attempting to set the up cursor occurrence to one with different movement type.",
-            );
-        }
-
-        this._up = value;
     }
 
     /**
@@ -102,26 +74,35 @@ export class CursorOccurrenceGroup {
     /**
      * The cursor occurrences of movement type `movementType.MOVE`.
      */
-    private _moves: CursorOccurrence[];
+    protected _moves: CursorOccurrence[];
 
     /**
      * The cursor occurrence of movement type `movementType.UP`.
      *
      * May not exist, such as when the player holds their cursor until the end of a beatmap.
      */
-    private _up?: CursorOccurrence;
+    protected _up?: CursorOccurrence;
 
     constructor(
         down: CursorOccurrence,
         moves: CursorOccurrence[],
         up?: CursorOccurrence,
     ) {
+        if (down.id !== MovementType.Down) {
+            throw new TypeError(
+                "Attempting to set the down cursor occurrence to one with different movement type.",
+            );
+        }
+
+        if (up && up.id !== MovementType.Up) {
+            throw new TypeError(
+                "Attempting to set the up cursor occurrence to one with different movement type.",
+            );
+        }
+
         this._down = down;
         this._moves = moves;
-
-        // Re-set down cursor occurrence for checking.
-        this.down = down;
-        this.up = up;
+        this._up = up;
     }
 
     /**
