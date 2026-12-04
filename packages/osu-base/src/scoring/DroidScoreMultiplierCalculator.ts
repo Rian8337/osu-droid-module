@@ -123,7 +123,9 @@ export class DroidScoreMultiplierCalculator extends ScoreMultiplierCalculator {
 
         if (difficulty) {
             if (mod.cs.value !== null) {
-                const diff = mod.cs.value - difficulty.cs;
+                const diff = Math.fround(
+                    Math.fround(mod.cs.value) - Math.fround(difficulty.cs),
+                );
 
                 multiplier *=
                     diff >= 0
@@ -132,7 +134,9 @@ export class DroidScoreMultiplierCalculator extends ScoreMultiplierCalculator {
             }
 
             if (mod.od.value !== null) {
-                const diff = mod.od.value - difficulty.od;
+                const diff = Math.fround(
+                    Math.fround(mod.od.value) - Math.fround(difficulty.od),
+                );
 
                 multiplier *=
                     diff >= 0
@@ -152,7 +156,9 @@ export class DroidScoreMultiplierCalculator extends ScoreMultiplierCalculator {
             return 1.06;
         }
 
-        return 1.02 + 0.08 * Math.pow(appliedDifficulty.od / 10, 2);
+        return (
+            1.02 + 0.08 * Math.pow(Math.fround(appliedDifficulty.od) / 10, 2)
+        );
     }
 
     private hiddenMultiplier(mod: ModHidden): number {
@@ -168,7 +174,7 @@ export class DroidScoreMultiplierCalculator extends ScoreMultiplierCalculator {
     private flashlightMultiplier(mod: ModFlashlight): number {
         // Multiplier of 1.2x, reduced by 0.02 per 0.1 increase in flashlight size.
         let value = MathUtils.clamp(
-            1.2 - 0.2 * (mod.sizeMultiplier.value - 1),
+            1.2 - 0.2 * Math.fround(Math.fround(mod.sizeMultiplier.value) - 1),
             1.02,
             1.2,
         );
@@ -181,19 +187,25 @@ export class DroidScoreMultiplierCalculator extends ScoreMultiplierCalculator {
     }
 
     private rateAdjustMultiplier(mods: ModRateAdjust[]): number {
-        const multiplier = mods.reduce((acc, mod) => acc * mod.rate, 1);
+        const multiplier = mods.reduce(
+            (acc, mod) => Math.fround(acc * Math.fround(mod.rate)),
+            1,
+        );
 
         return this.rateMultiplier(multiplier);
     }
 
     private rateMultiplier(rate: number): number {
-        return rate >= 1
+        // The game keeps rates as floats.
+        const floatRate = Math.fround(rate);
+
+        return floatRate >= 1
             ? // Linear from 1.0 to 1.46.
               // Default DT (1.5x) = 1.23
-              1 + (rate - 1) * 0.46
+              1 + Math.fround(floatRate - 1) * 0.46
             : // 0.25x at 0.5x speed, +0.075x per 0.05x speed increment.
               // Default HT (0.75x) = 0.625.
-              Math.max(0.1, rate * 1.5 - 0.5);
+              Math.max(0.1, floatRate * 1.5 - 0.5);
     }
 
     private timeRampMultiplier(mod: ModTimeRamp): number {

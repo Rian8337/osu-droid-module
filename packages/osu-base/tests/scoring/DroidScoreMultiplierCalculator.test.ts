@@ -144,3 +144,72 @@ describe("Test osu!droid score multiplier calculation", () => {
         ).toBeCloseTo(1, 6);
     });
 });
+
+// The game computes these multipliers with `Float` mod settings, so each expected value below was
+// computed with 32-bit float rounding applied where the game's Kotlin code has a `Float`. They differ
+// from the plain double result in about the eighth digit, which is what these tests pin down.
+describe("Test osu!droid score multiplier float arithmetic", () => {
+    test("A single custom speed is rounded to a float", () => {
+        // max(0.1, f(0.9) * 1.5 - 0.5), where f(0.9) = 0.8999999761581421
+        expect(calculate([new ModCustomSpeed(0.9)])).toBeCloseTo(
+            0.8499999642372131,
+            12,
+        );
+    });
+
+    test("Combined rates are multiplied and rounded as floats", () => {
+        // rate = f(f(1.5) * f(1.1)) = 1.6500000953674316
+        // 1 + f(rate - 1) * 0.46
+        expect(
+            calculate([new ModDoubleTime(), new ModCustomSpeed(1.1)]),
+        ).toBeCloseTo(1.2990000438690186, 12);
+    });
+
+    test("Difficulty Adjust differences are rounded to floats", () => {
+        const difficulty = new BeatmapDifficulty();
+        difficulty.cs = 4.3;
+        difficulty.od = 5.1;
+
+        // cs diff = f(f(5.7) - f(4.3)) = 1.3999996185302734
+        // od diff = f(f(6.4) - f(5.1)) = 1.3000001907348633
+        expect(
+            calculate(
+                [new ModDifficultyAdjust({ cs: 5.7, od: 6.4 })],
+                difficulty,
+            ),
+        ).toBeCloseTo(1.0195434146089928, 12);
+    });
+
+    test("Difficulty Adjust negative differences are rounded to floats", () => {
+        const difficulty = new BeatmapDifficulty();
+        difficulty.cs = 4.3;
+
+        // cs diff = f(f(3.3) - f(4.3)) = -1.000000238418579
+        expect(
+            calculate([new ModDifficultyAdjust({ cs: 3.3 })], difficulty),
+        ).toBeCloseTo(0.7550812815670406, 12);
+    });
+
+    test("Flashlight size is rounded to a float", () => {
+        const flashlight = new ModFlashlight();
+        flashlight.sizeMultiplier.value = 1.3;
+
+        // 1.2 - 0.2 * f(f(1.3) - 1)
+        expect(calculate([flashlight])).toBeCloseTo(1.140000009536743, 12);
+
+        flashlight.comboBasedSize.value = false;
+
+        expect(calculate([flashlight])).toBeCloseTo(1.0280000019073485, 12);
+    });
+
+    test("Precise uses the applied overall difficulty rounded to a float", () => {
+        const difficulty = new BeatmapDifficulty();
+        difficulty.od = 7.3;
+
+        // 1.02 + 0.08 * (f(7.3) / 10)^2
+        expect(calculate([new ModPrecise()], difficulty)).toBeCloseTo(
+            1.0626320022277833,
+            12,
+        );
+    });
+});
