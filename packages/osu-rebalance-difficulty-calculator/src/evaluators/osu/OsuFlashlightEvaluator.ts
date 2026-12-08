@@ -1,14 +1,22 @@
-import { ModHidden, ModMap, Slider, Spinner } from "@rian8337/osu-base";
+import {
+    MathUtils,
+    ModHidden,
+    ModMap,
+    Slider,
+    Spinner,
+} from "@rian8337/osu-base";
 import { OsuDifficultyHitObject } from "../../preprocessing/OsuDifficultyHitObject";
 
 /**
  * An evaluator for calculating osu!standard Flashlight skill.
  */
 export abstract class OsuFlashlightEvaluator {
+    // The distance objects can be _easily_ seen.
+    private static readonly flashlightRadius = 75;
     private static readonly maxOpacityBonus = 0.4;
     private static readonly hiddenBonus = 0.2;
-    private static readonly minVelocity = 0.5;
-    private static readonly sliderMultiplier = 1.3;
+    private static readonly repeatNerf = 0.1;
+    private static readonly sliderMultiplier = 2.5;
     private static readonly minAngleMultiplier = 0.2;
 
     /**
@@ -54,7 +62,10 @@ export abstract class OsuFlashlightEvaluator {
 
             // We want to nerf objects that can be easily seen within the Flashlight circle radius.
             if (i === 0) {
-                smallDistNerf = Math.min(1, jumpDistance / 75);
+                smallDistNerf = Math.min(
+                    1,
+                    jumpDistance / this.flashlightRadius,
+                );
             }
 
             // We also want to nerf stacks so that only the first object of the stack is accounted for.
@@ -102,25 +113,40 @@ export abstract class OsuFlashlightEvaluator {
         let sliderBonus = 0;
 
         if (current.object instanceof Slider) {
-            // Invert the scaling factor to determine the true travel distance independent of circle size.
-            const pixelTravelDistance =
-                current.lazyTravelDistance / scalingFactor;
+            const { repeatCount } = current.object;
 
-            // Reward sliders based on velocity.
-            sliderBonus = Math.pow(
-                Math.max(
-                    0,
-                    pixelTravelDistance / current.travelTime - this.minVelocity,
-                ),
-                0.5,
+            const pixelTravelDistance =
+                current.lazyTravelDistance / scalingFactor / (repeatCount + 1);
+
+            // Longer and faster sliders require more memorization.
+            sliderBonus =
+                Math.pow(current.lazyTravelDistance, 0.8) *
+                MathUtils.offsetLogistic(
+                    current.object.velocity * current.clockRate,
+                    1.2,
+                    10,
+                );
+
+            // Nerf sliders whose movement is easily seen from the Flashlight radius and slider follow circle.
+            sliderBonus *= Math.min(
+                1,
+                pixelTravelDistance / (this.flashlightRadius + 75),
             );
 
-            // Longer sliders require more memorization.
-            sliderBonus *= pixelTravelDistance;
+            // Nerf sliders whose lazy distance is much shorter than the path distance.
+            const pathDistance = current.object.path.distance;
+
+            if (pathDistance > 0) {
+                sliderBonus *= Math.min(
+                    1,
+                    (2 * pixelTravelDistance) / pathDistance,
+                );
+            }
 
             // Nerf sliders with repeats, as less memorization is required.
-            if (current.object.repeatCount > 0)
-                sliderBonus /= current.object.repeatCount + 1;
+            if (repeatCount > 0) {
+                sliderBonus /= 1 + this.repeatNerf * repeatCount;
+            }
         }
 
         result += sliderBonus * this.sliderMultiplier;

@@ -192,7 +192,7 @@ describe("Test difficulty calculation sample beatmap 1", () => {
                 reading: 1.4877732552464953,
                 total: 6.490204801523086,
             },
-            flashlight: 1.6008693071588762,
+            flashlight: 1.6028362797918936,
         },
     );
 });
@@ -211,7 +211,7 @@ describe("Test difficulty calculation sample beatmap 2", () => {
             reading: 0.6070965344902095,
             total: 3.2541105411439,
         },
-        flashlight: 0.41229597866996975,
+        flashlight: 0.4125000189372839,
     });
 });
 
@@ -231,7 +231,7 @@ describe("Test difficulty calculation sample beatmap 3", () => {
                 reading: 2.1780323733641684,
                 total: 9.62473951947237,
             },
-            flashlight: 1.8599771480962497,
+            flashlight: 1.8611969458605342,
         },
     );
 });
@@ -250,7 +250,7 @@ describe("Test difficulty calculation sample beatmap 4", () => {
             reading: 3.0441790604217873,
             total: 10.35273389206873,
         },
-        flashlight: 2.959676079747859,
+        flashlight: 3.2716455349131737,
     });
 });
 
@@ -270,7 +270,7 @@ describe("Test difficulty calculation sample beatmap 5", () => {
                 reading: 24.836269854802815,
                 total: 75.00761507105993,
             },
-            flashlight: 39.3735653005381,
+            flashlight: 39.35293163628976,
         },
     );
 });
@@ -307,6 +307,6 @@ describe("Test difficulty calculation sample beatmap 7", () => {
             reading: 3.9604607839048205,
             total: 12.209959276910427,
         },
-        flashlight: 4.127333920549358,
+        flashlight: 3.3817698669869767,
     });
 });
