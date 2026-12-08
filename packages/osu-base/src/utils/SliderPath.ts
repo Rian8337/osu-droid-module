@@ -37,6 +37,15 @@ export class SliderPath {
      */
     readonly cumulativeLength: number[] = [];
 
+    /**
+     * The distance of the path after lengthening/shortening to account for {@link expectedDistance}.
+     */
+    get distance(): number {
+        this.ensureInitialized();
+
+        return this.cumulativeLength.at(-1) ?? 0;
+    }
+
     constructor(values: {
         /**
          * The path type of the slider.

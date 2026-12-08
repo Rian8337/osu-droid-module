@@ -206,3 +206,63 @@ describe("Test path positionAt", () => {
         expect(path.positionAt(1).x).toBeCloseTo(0.001);
     });
 });
+
+describe("Test path distance", () => {
+    const createLinearPath = (expectedDistance: number) =>
+        new SliderPath({
+            pathType: PathType.Linear,
+            controlPoints: [new Vector2(0, 0), new Vector2(100, 0)],
+            expectedDistance,
+        });
+
+    test("Without control points", () => {
+        const path = new SliderPath({
+            pathType: PathType.Linear,
+            controlPoints: [],
+            expectedDistance: 0,
+        });
+
+        expect(path.distance).toBe(0);
+    });
+
+    test("Matches expected distance", () => {
+        expect(createLinearPath(100).distance).toBeCloseTo(100);
+    });
+
+    test("Lengthened to expected distance", () => {
+        expect(createLinearPath(150).distance).toBeCloseTo(150);
+    });
+
+    test("Shortened to expected distance", () => {
+        expect(createLinearPath(50).distance).toBeCloseTo(50);
+    });
+
+    test("Zero expected distance", () => {
+        expect(createLinearPath(0).distance).toBe(0);
+    });
+
+    test("Negative expected distance", () => {
+        expect(createLinearPath(-1).distance).toBe(0);
+    });
+
+    test("Equals the last cumulative length", () => {
+        const slider = parseSlider(
+            "387,350,73381,6,0,B|262:394|299:299|153:344,1,215.999993408203,10|0,2:0|3:0,2:0:0:0:",
+        );
+
+        const path = new SliderPath(slider);
+
+        expect(path.distance).toBe(path.cumulativeLength.at(-1));
+        expect(path.distance).toBeCloseTo(slider.expectedDistance);
+    });
+
+    test("Reinitializes the path when it is not initialized", () => {
+        const path = createLinearPath(150);
+
+        path.isInitialized = false;
+        path.cumulativeLength.length = 0;
+
+        expect(path.distance).toBeCloseTo(150);
+        expect(path.isInitialized).toBe(true);
+    });
+});
