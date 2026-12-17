@@ -2,6 +2,7 @@ import { MathUtils, ModMap, ModRelax, Slider } from "@rian8337/osu-base";
 import { HarmonicSkill } from "../../base/HarmonicSkill";
 import { DroidTapEvaluator } from "../../evaluators/droid/DroidTapEvaluator";
 import { DroidDifficultyHitObject } from "../../preprocessing/DroidDifficultyHitObject";
+import { DroidStaminaEvaluator } from "../../evaluators/droid/DroidStaminaEvaluator";
 
 /**
  * Represents the skill required to press keys or tap with regards to keeping up with the speed at which objects need to be hit.
@@ -9,10 +10,12 @@ import { DroidDifficultyHitObject } from "../../preprocessing/DroidDifficultyHit
 export class DroidTap extends HarmonicSkill {
     protected override readonly harmonicScale = 20;
 
-    private readonly skillMultiplier = 66.2;
-    private readonly strainDecayBase = 0.3;
+    private readonly burstMultiplier = 0.985;
+    private readonly staminaMultiplier = 0.043;
+    private readonly totalMultiplier = 1;
 
-    private currentTapDifficulty = 0;
+    private currentBurstDifficulty = 0;
+    private currentStaminaDifficulty = 0;
     private currentRhythmMultiplier = 0;
 
     private readonly sliderDifficulties: number[] = [];
@@ -85,21 +88,30 @@ export class DroidTap extends HarmonicSkill {
             return 0;
         }
 
-        const decay = this.strainDecay(current.strainTime);
+        const burstDifficulty = DroidTapEvaluator.evaluateDifficultyOf(
+            current,
+            this.considerCheesability,
+        );
 
-        this.currentTapDifficulty *= decay;
-        this.currentTapDifficulty +=
-            DroidTapEvaluator.evaluateDifficultyOf(
-                current,
-                this.considerCheesability,
-            ) *
-            (1 - decay) *
-            this.skillMultiplier;
+        const staminaDifficulty = DroidStaminaEvaluator.evaluateDifficultyOf(
+            current,
+            this.considerCheesability,
+        );
 
-        this.currentRhythmMultiplier = current.rhythmMultiplier;
+        this.currentBurstDifficulty *= this.strainDecayBurst(
+            current.strainTime,
+        );
 
-        const difficulty =
-            this.currentTapDifficulty * this.currentRhythmMultiplier;
+        this.currentBurstDifficulty += burstDifficulty * this.burstMultiplier;
+
+        this.currentStaminaDifficulty *= this.strainDecayStamina(
+            current.strainTime,
+        );
+
+        this.currentStaminaDifficulty +=
+            staminaDifficulty * this.staminaMultiplier;
+
+        const difficulty = this.currentTapDifficulty;
 
         this.maxDifficulty = Math.max(this.maxDifficulty, difficulty);
 
@@ -111,8 +123,7 @@ export class DroidTap extends HarmonicSkill {
     }
 
     protected override saveToHitObject(current: DroidDifficultyHitObject) {
-        const difficulty =
-            this.currentTapDifficulty * this.currentRhythmMultiplier;
+        const difficulty = this.currentTapDifficulty;
 
         if (this.considerCheesability) {
             current.tapDifficulty = difficulty;
@@ -121,7 +132,19 @@ export class DroidTap extends HarmonicSkill {
         }
     }
 
-    private strainDecay(ms: number): number {
-        return Math.pow(this.strainDecayBase, ms / 1000);
+    private get currentTapDifficulty(): number {
+        return (
+            (this.currentBurstDifficulty * this.currentRhythmMultiplier +
+                this.currentStaminaDifficulty) *
+            this.totalMultiplier
+        );
+    }
+
+    private strainDecayBurst(ms: number): number {
+        return Math.pow(0.3, ms / 1000);
+    }
+
+    private strainDecayStamina(ms: number): number {
+        return Math.pow(0.1, Math.pow(ms / 1000, 2.5) * 2.75);
     }
 }

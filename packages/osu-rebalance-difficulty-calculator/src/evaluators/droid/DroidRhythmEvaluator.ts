@@ -14,8 +14,8 @@ import { Island } from "../base/Island";
 export abstract class DroidRhythmEvaluator {
     private static readonly historyTimeMax = 5000; // 5 seconds of calculateRhythmBonus max.
     private static readonly historyObjectsMax = 32;
-    private static readonly rhythmOverallMultiplier = 0.95;
-    private static readonly rhythmRatioMultiplier = 26;
+    private static readonly rhythmOverallMultiplier = 1.5;
+    private static readonly rhythmRatioMultiplier = 20;
 
     /**
      * Calculates a rhythm multiplier for the difficulty of the tap associated

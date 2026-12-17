@@ -3,6 +3,7 @@ import { HarmonicSkill } from "../../base/HarmonicSkill";
 import { OsuRhythmEvaluator } from "../../evaluators/osu/OsuRhythmEvaluator";
 import { OsuSpeedEvaluator } from "../../evaluators/osu/OsuSpeedEvaluator";
 import { OsuDifficultyHitObject } from "../../preprocessing/OsuDifficultyHitObject";
+import { OsuStaminaEvaluator } from "../../evaluators/osu/OsuStaminaEvaluator";
 
 /**
  * Represents the skill required to press keys or tap with regards to keeping up with the speed at which objects need to be hit.
@@ -10,11 +11,13 @@ import { OsuDifficultyHitObject } from "../../preprocessing/OsuDifficultyHitObje
 export class OsuSpeed extends HarmonicSkill {
     protected override readonly harmonicScale = 20;
 
-    private currentDifficulty = 0;
-    private currentRhythm = 0;
+    private readonly burstMultiplier = 0.985;
+    private readonly staminaMultiplier = 0.043;
+    private readonly totalMultiplier = 1;
 
-    private readonly skillMultiplier = 66.2;
-    private readonly strainDecayBase = 0.3;
+    private currentBurstDifficulty = 0;
+    private currentStaminaDifficulty = 0;
+    private currentRhythm = 0;
 
     private readonly sliderDifficulties: number[] = [];
     private maxDifficulty = 0;
@@ -77,17 +80,30 @@ export class OsuSpeed extends HarmonicSkill {
             return 0;
         }
 
-        const decay = this.strainDecay(current.strainTime);
+        const burstDifficulty = this.calculateAdjustedDifficulty(
+            OsuSpeedEvaluator.evaluateDifficultyOf(current),
+        );
 
-        this.currentDifficulty *= decay;
-        this.currentDifficulty +=
-            this.calculateAdjustedDifficulty(current) *
-            (1 - decay) *
-            this.skillMultiplier;
+        const staminaDifficulty = this.calculateAdjustedDifficulty(
+            OsuStaminaEvaluator.evaluateDifficultyOf(current),
+        );
+
+        this.currentBurstDifficulty *= this.strainDecayBurst(
+            current.strainTime,
+        );
+
+        this.currentBurstDifficulty += burstDifficulty * this.burstMultiplier;
+
+        this.currentStaminaDifficulty *= this.strainDecayStamina(
+            current.strainTime,
+        );
+
+        this.currentStaminaDifficulty +=
+            staminaDifficulty * this.staminaMultiplier;
 
         this.currentRhythm = OsuRhythmEvaluator.evaluateDifficultyOf(current);
 
-        const difficulty = this.currentDifficulty * this.currentRhythm;
+        const difficulty = this.currentDifficulty;
 
         this.maxDifficulty = Math.max(this.maxDifficulty, difficulty);
 
@@ -99,15 +115,11 @@ export class OsuSpeed extends HarmonicSkill {
     }
 
     protected override saveToHitObject(current: OsuDifficultyHitObject) {
-        current.speedStrain = this.currentDifficulty * this.currentRhythm;
+        current.speedStrain = this.currentDifficulty;
         current.rhythmMultiplier = this.currentRhythm;
     }
 
-    private calculateAdjustedDifficulty(
-        current: OsuDifficultyHitObject,
-    ): number {
-        let difficulty = OsuSpeedEvaluator.evaluateDifficultyOf(current);
-
+    private calculateAdjustedDifficulty(difficulty: number): number {
         if (this.mods.has(ModAutopilot)) {
             difficulty *= 0.5;
         }
@@ -115,7 +127,19 @@ export class OsuSpeed extends HarmonicSkill {
         return difficulty;
     }
 
-    private strainDecay(ms: number): number {
-        return Math.pow(this.strainDecayBase, ms / 1000);
+    private get currentDifficulty(): number {
+        return (
+            (this.currentBurstDifficulty * this.currentRhythm +
+                this.currentStaminaDifficulty) *
+            this.totalMultiplier
+        );
+    }
+
+    private strainDecayBurst(ms: number): number {
+        return Math.pow(0.3, ms / 1000);
+    }
+
+    private strainDecayStamina(ms: number): number {
+        return Math.pow(0.1, Math.pow(ms / 1000, 2.5) * 2.75);
     }
 }

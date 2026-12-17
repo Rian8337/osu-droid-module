@@ -7,6 +7,8 @@ import { DroidDifficultyHitObject } from "../../preprocessing/DroidDifficultyHit
 export abstract class DroidTapEvaluator {
     // ~200 1/4 BPM streams
     private static readonly minSpeedBonus = 200;
+    private static readonly tapBalancingFactor = 44;
+    private static readonly nextDeltaInfluenceOnDoubletaps = 0.4;
 
     /**
      * Evaluates the difficulty of tapping the current object, based on:
@@ -41,13 +43,13 @@ export abstract class DroidTapEvaluator {
             // to partially combine their delta times to treat it as a single press.
             const doubletapness = current.getDoubletapness(next);
 
-            deltaTime += next.strainTime * doubletapness * 0.2;
+            deltaTime +=
+                next.strainTime *
+                doubletapness *
+                this.nextDeltaInfluenceOnDoubletaps;
         }
 
-        return (
-            MathUtils.millisecondsToBPM(deltaTime) *
-            this.calculateSpeedBonus(deltaTime)
-        );
+        return this.calculateSpeedBonus(deltaTime);
     }
 
     private static calculateSpeedBonus(deltaTime: number): number {
@@ -56,18 +58,16 @@ export abstract class DroidTapEvaluator {
 
         // Add additional scaling bonus for streams/bursts higher than 200bpm
         if (MathUtils.millisecondsToBPM(deltaTime) > this.minSpeedBonus) {
-            speedBonus =
-                0.75 *
-                Math.pow(
-                    ErrorFunction.erf(
-                        (MathUtils.bpmToMilliseconds(this.minSpeedBonus) -
-                            deltaTime) /
-                            40,
-                    ),
-                    2,
-                );
+            speedBonus = Math.pow(
+                ErrorFunction.erf(
+                    (MathUtils.bpmToMilliseconds(this.minSpeedBonus) -
+                        deltaTime) /
+                        this.tapBalancingFactor,
+                ),
+                2.1,
+            );
         }
 
-        return (1 + speedBonus) / deltaTime;
+        return ((1 + speedBonus) * 1000) / deltaTime;
     }
 }

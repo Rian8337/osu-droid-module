@@ -7,7 +7,8 @@ import { OsuDifficultyHitObject } from "../../preprocessing/OsuDifficultyHitObje
 export abstract class OsuSpeedEvaluator {
     // ~200 1/4 BPM streams
     private static readonly minSpeedBonus = 200;
-    private static readonly deltaInfluenceOnDoubletaps = 0.2;
+    private static readonly speedBalancingFactor = 44;
+    private static readonly deltaInfluenceOnDoubletaps = 0.4;
 
     /**
      * Evaluates the difficulty of tapping the current object, based on:
@@ -39,10 +40,7 @@ export abstract class OsuSpeedEvaluator {
                 this.deltaInfluenceOnDoubletaps;
         }
 
-        return (
-            MathUtils.millisecondsToBPM(deltaTime) *
-            this.calculateSpeedBonus(deltaTime)
-        );
+        return this.calculateSpeedBonus(deltaTime);
     }
 
     private static calculateSpeedBonus(deltaTime: number): number {
@@ -51,16 +49,13 @@ export abstract class OsuSpeedEvaluator {
 
         // Add additional scaling bonus for streams/bursts higher than 200bpm
         if (MathUtils.millisecondsToBPM(deltaTime) > this.minSpeedBonus) {
-            speedBonus =
-                0.75 *
-                Math.pow(
-                    (MathUtils.bpmToMilliseconds(this.minSpeedBonus) -
-                        deltaTime) /
-                        40,
-                    2,
-                );
+            speedBonus = Math.pow(
+                (MathUtils.bpmToMilliseconds(this.minSpeedBonus) - deltaTime) /
+                    this.speedBalancingFactor,
+                2.1,
+            );
         }
 
-        return (1 + speedBonus) / deltaTime;
+        return ((1 + speedBonus) * 1000) / deltaTime;
     }
 }
