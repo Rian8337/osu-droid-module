@@ -1,4 +1,5 @@
 import { MathUtils, Slider, Spinner } from "@rian8337/osu-base";
+import { DifficultyHitObject } from "../../preprocessing/DifficultyHitObject";
 import { OsuDifficultyHitObject } from "../../preprocessing/OsuDifficultyHitObject";
 import { OsuSnapAimEvaluator } from "./OsuSnapAimEvaluator";
 
@@ -62,7 +63,10 @@ export abstract class OsuFlowAimEvaluator {
         );
 
         if (current.object instanceof Slider && withSliders) {
-            flowDifficulty += this.calculateSliderBonus(current);
+            flowDifficulty += this.calculateSliderBonus(
+                current,
+                current.object,
+            );
         }
 
         // The final velocity is being raised to a power because flow difficulty scales harder with both high
@@ -232,8 +236,20 @@ export abstract class OsuFlowAimEvaluator {
 
     private static calculateSliderBonus(
         current: OsuDifficultyHitObject,
+        slider: Slider,
     ): number {
-        return current.travelDistance / current.travelTime;
+        // Bonus for repeat sliders until a better per nested object strain system can be achieved.
+        const adjustedTravelDistance =
+            current.lazyTravelDistance *
+            Math.max(1, Math.pow(slider.repeatCount, 0.3));
+
+        // Time taken to travel through the slider path, with a minimum of 25ms.
+        const travelTime = Math.max(
+            current.lazyTravelTime / current.clockRate,
+            DifficultyHitObject.minDeltaTime,
+        );
+
+        return adjustedTravelDistance / travelTime;
     }
 
     private static calculateCurrentVelocity(

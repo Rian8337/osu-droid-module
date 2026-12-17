@@ -1,4 +1,5 @@
 import { Interpolation, MathUtils, Slider, Spinner } from "@rian8337/osu-base";
+import { DifficultyHitObject } from "../../preprocessing/DifficultyHitObject";
 import { OsuDifficultyHitObject } from "../../preprocessing/OsuDifficultyHitObject";
 
 /**
@@ -77,7 +78,7 @@ export abstract class OsuSnapAimEvaluator {
         );
 
         if (current.object instanceof Slider && withSliders) {
-            strain += this.calculateSliderBonus(current);
+            strain += this.calculateSliderBonus(current, current.object);
         }
 
         // Apply high circle size bonus.
@@ -212,9 +213,21 @@ export abstract class OsuSnapAimEvaluator {
 
     private static calculateSliderBonus(
         current: OsuDifficultyHitObject,
+        slider: Slider,
     ): number {
+        // Bonus for repeat sliders until a better per nested object strain system can be achieved.
+        const adjustedTravelDistance =
+            current.lazyTravelDistance *
+            Math.max(1, Math.pow(slider.repeatCount, 0.3));
+
+        // Time taken to travel through the slider path, with a minimum of 25ms.
+        const travelTime = Math.max(
+            current.lazyTravelTime / current.clockRate,
+            DifficultyHitObject.minDeltaTime,
+        );
+
         // Reward sliders based on velocity.
-        const sliderBonus = current.travelDistance / current.travelTime;
+        const sliderBonus = adjustedTravelDistance / travelTime;
 
         const rescaledSliderBonus =
             sliderBonus < 1 ? sliderBonus : Math.pow(sliderBonus, 0.75);

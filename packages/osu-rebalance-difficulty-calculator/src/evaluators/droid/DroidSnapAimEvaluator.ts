@@ -85,7 +85,7 @@ export abstract class DroidSnapAimEvaluator {
         );
 
         if (current.object instanceof Slider && withSliders) {
-            strain += this.calculateSliderBonus(current);
+            strain += this.calculateSliderBonus(current, current.object);
         }
 
         // Apply high circle size bonus
@@ -222,9 +222,21 @@ export abstract class DroidSnapAimEvaluator {
 
     private static calculateSliderBonus(
         current: DroidDifficultyHitObject,
+        slider: Slider,
     ): number {
+        // Bonus for repeat sliders until a better per nested object strain system can be achieved.
+        const adjustedTravelDistance =
+            current.lazyTravelDistance *
+            Math.max(1, Math.pow(slider.repeatCount, 0.3));
+
+        // Time taken to travel through the slider path, with a minimum of 25ms.
+        const travelTime = Math.max(
+            current.lazyTravelTime / current.clockRate,
+            DroidDifficultyHitObject.minDeltaTime,
+        );
+
         // Reward sliders based on velocity.
-        let sliderBonus = current.travelDistance / current.travelTime;
+        let sliderBonus = adjustedTravelDistance / travelTime;
 
         sliderBonus =
             sliderBonus < 1 ? sliderBonus : Math.pow(sliderBonus, 0.75);

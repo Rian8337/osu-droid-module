@@ -272,7 +272,8 @@ export abstract class DroidReadingEvaluator {
             // Sliders are easier to read as the slider body remains visible.
             // Decrease difficulty as the slider becomes longer.
             const distanceFactor = MathUtils.smootherstep(
-                current.travelDistance,
+                current.lazyTravelDistance *
+                    Math.max(1, Math.pow(current.object.repeatCount, 0.3)),
                 distanceInfluenceThreshold,
                 15,
             );

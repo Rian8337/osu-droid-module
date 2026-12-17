@@ -13,6 +13,7 @@ import {
     ModTraceable,
     PlaceableHitObject,
     PlayableBeatmap,
+    Slider,
     Spinner,
 } from "@rian8337/osu-base";
 import { DroidPerformanceCalculator } from "./DroidPerformanceCalculator";
@@ -256,7 +257,19 @@ export class DroidDifficultyCalculator extends DifficultyCalculator<
 
         for (let i = 0; i < objects.length; ++i) {
             const object = objects[i];
-            const velocity = object.travelDistance / object.travelTime;
+            // Only sliders have a travel velocity; other objects are excluded.
+            const velocity =
+                object.object instanceof Slider
+                    ? (object.lazyTravelDistance *
+                          Math.max(
+                              1,
+                              Math.pow(object.object.repeatCount, 0.3),
+                          )) /
+                      Math.max(
+                          object.lazyTravelTime / object.clockRate,
+                          DroidDifficultyHitObject.minDeltaTime,
+                      )
+                    : 0;
 
             if (velocity > 0) {
                 topDifficultSliders.push({

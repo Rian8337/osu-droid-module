@@ -89,16 +89,6 @@ export abstract class DifficultyHitObject {
     minimumJumpTime = 0;
 
     /**
-     * The normalized distance between the start and end position of this hitobject.
-     */
-    travelDistance = 0;
-
-    /**
-     * The time taken to travel through `travelDistance`, with a minimum value of 25ms for sliders.
-     */
-    travelTime = 0;
-
-    /**
      * The position of the cursor at the point of completion of this hitobject if it was hit
      * with as few movements as possible.
      */
@@ -438,18 +428,6 @@ export abstract class DifficultyHitObject {
     }
 
     private setDistances(clockRate: number) {
-        if (this.object instanceof Slider) {
-            // Bonus for repeat sliders until a better per nested object strain system can be achieved.
-            this.travelDistance =
-                this.lazyTravelDistance *
-                Math.max(1, Math.pow(this.object.repeatCount, 0.3));
-
-            this.travelTime = Math.max(
-                this.lazyTravelTime / clockRate,
-                DifficultyHitObject.minDeltaTime,
-            );
-        }
-
         this.minimumJumpTime = this.strainTime;
 
         if (!this.lastObject) {
@@ -529,7 +507,7 @@ export abstract class DifficultyHitObject {
         ) {
             if (
                 this.lastDifficultyObject?.object instanceof Slider &&
-                this.lastDifficultyObject.travelDistance > 0
+                this.lastDifficultyObject.lazyTravelDistance > 0
             ) {
                 lastCursorPosition =
                     this.lastDifficultyObject.object.stackedPosition;
@@ -585,7 +563,7 @@ export abstract class DifficultyHitObject {
 
         if (
             lastDifficultyObject.object instanceof Slider &&
-            lastDifficultyObject.travelDistance > 0
+            lastDifficultyObject.lazyTravelDistance > 0
         ) {
             const secondLastNestedObject =
                 lastDifficultyObject.object.nestedHitObjects.at(-2)!;
