@@ -1,4 +1,5 @@
 import {
+    Interpolation,
     MathUtils,
     ModHidden,
     ModMap,
@@ -46,10 +47,11 @@ export abstract class OsuFlashlightEvaluator {
         let last = current;
         let angleRepeatCount = 0;
 
-        // Hidden's fade-out only affects opacity when the "only fade approach circles" setting is off.
-        const opacityMods = mods.get(ModHidden)?.onlyFadeApproachCircles.value
-            ? undefined
-            : mods;
+        // Hidden's fade-out only affects opacity when Hidden is used with its default settings.
+        const hiddenWithoutSettings =
+            mods.get(ModHidden)?.usesDefaultSettings ?? false;
+
+        const opacityMods = hiddenWithoutSettings ? mods : undefined;
 
         for (let i = 0; i < Math.min(current.index, 10); ++i) {
             const currentObject = current.previous(i)!;
@@ -89,10 +91,17 @@ export abstract class OsuFlashlightEvaluator {
                 cumulativeStrainTime;
 
             if (currentObject.angle !== null && current.angle !== null) {
+                const angleDifference = Math.abs(
+                    currentObject.angle - current.angle,
+                );
+
                 // Objects further back in time should count less for the nerf.
-                if (Math.abs(currentObject.angle - current.angle) < 0.02) {
-                    angleRepeatCount += Math.max(0, 1 - 0.1 * i);
-                }
+                angleRepeatCount +=
+                    Interpolation.reverseLerp(
+                        angleDifference,
+                        MathUtils.degreesToRadians(2),
+                        0,
+                    ) * Math.max(0, 1 - 0.1 * i);
             }
 
             last = currentObject;
