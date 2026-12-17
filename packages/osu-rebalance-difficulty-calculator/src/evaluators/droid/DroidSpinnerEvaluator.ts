@@ -8,10 +8,7 @@ export abstract class DroidSpinnerEvaluator {
      * @param current The current {@link DroidDifficultyHitObject} to evaluate.
      */
     static evaluateDifficultyOf(current: DroidDifficultyHitObject): number {
-        if (
-            !(current.object instanceof Spinner) ||
-            current.object.spinsRequired <= 0
-        ) {
+        if (!(current.object instanceof Spinner)) {
             return 0;
         }
 

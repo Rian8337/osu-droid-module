@@ -452,14 +452,7 @@ export abstract class DifficultyHitObject {
 
         this.minimumJumpTime = this.strainTime;
 
-        // Skip angle/distance calculation for instant spinners.
-        if (
-            !this.lastObject ||
-            (this.object instanceof Spinner &&
-                this.object.spinsRequired <= 0) ||
-            (this.lastObject instanceof Spinner &&
-                this.lastObject.spinsRequired <= 0)
-        ) {
+        if (!this.lastObject) {
             return;
         }
 

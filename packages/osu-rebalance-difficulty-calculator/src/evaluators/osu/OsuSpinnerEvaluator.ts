@@ -6,10 +6,7 @@ export abstract class OsuSpinnerEvaluator {
      * Evaluates difficulty of spinning.
      */
     static evaluateDifficultyOf(current: OsuDifficultyHitObject): number {
-        if (
-            !(current.object instanceof Spinner) ||
-            current.object.spinsRequired <= 0
-        ) {
+        if (!(current.object instanceof Spinner)) {
             return 0;
         }
 

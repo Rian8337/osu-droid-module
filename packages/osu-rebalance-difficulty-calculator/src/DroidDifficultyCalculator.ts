@@ -11,7 +11,9 @@ import {
     ModReplayV6,
     ModScoreV2,
     ModTraceable,
+    PlaceableHitObject,
     PlayableBeatmap,
+    Spinner,
 } from "@rian8337/osu-base";
 import { DroidPerformanceCalculator } from "./DroidPerformanceCalculator";
 import { DifficultyCalculator } from "./base/DifficultyCalculator";
@@ -136,17 +138,31 @@ export class DroidDifficultyCalculator extends DifficultyCalculator<
         const difficultyObjects: DroidDifficultyHitObject[] = [];
         const { objects } = beatmap.hitObjects;
 
-        for (let i = 0; i < objects.length; ++i) {
-            const difficultyObject = new DroidDifficultyHitObject(
-                objects[i],
-                objects[i - 1] ?? null,
-                difficultyObjects,
-                clockRate,
-                i - 1,
-            );
+        let previous =
+            objects.length > 0 && !this.isInstantSpinner(objects[0])
+                ? objects[0]
+                : null;
 
-            difficultyObject.computeProperties(clockRate);
-            difficultyObjects.push(difficultyObject);
+        for (const current of objects) {
+            // Skip instant spinners since they don't affect the difficulty in any way.
+            if (this.isInstantSpinner(current)) {
+                continue;
+            }
+
+            if (previous) {
+                const difficultyObject = new DroidDifficultyHitObject(
+                    current,
+                    previous,
+                    difficultyObjects,
+                    clockRate,
+                    difficultyObjects.length - 1,
+                );
+
+                difficultyObject.computeProperties(clockRate);
+                difficultyObjects.push(difficultyObject);
+            }
+
+            previous = current;
         }
 
         return difficultyObjects;
@@ -440,6 +456,10 @@ export class DroidDifficultyCalculator extends DifficultyCalculator<
 
     private calculateDifficultyRating(difficultyValue: number): number {
         return Math.sqrt(difficultyValue) * 0.0675;
+    }
+
+    private isInstantSpinner(object: PlaceableHitObject): boolean {
+        return object instanceof Spinner && object.spinsRequired <= 0;
     }
 
     static sumCognitionDifficulty(reading: number, flashlight: number): number {

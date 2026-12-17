@@ -1,4 +1,4 @@
-import { MathUtils, Spinner } from "@rian8337/osu-base";
+import { MathUtils } from "@rian8337/osu-base";
 import { OsuDifficultyHitObject } from "../../preprocessing/OsuDifficultyHitObject";
 
 /**
@@ -19,13 +19,6 @@ export abstract class OsuSpeedEvaluator {
      * @param current The current object.
      */
     static evaluateDifficultyOf(current: OsuDifficultyHitObject): number {
-        if (
-            current.object instanceof Spinner &&
-            current.object.spinsRequired <= 0
-        ) {
-            return 0;
-        }
-
         const next = current.next(0);
         let deltaTime = current.strainTime;
 

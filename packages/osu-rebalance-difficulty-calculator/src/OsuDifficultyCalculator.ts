@@ -9,7 +9,9 @@ import {
     ModRelax,
     ModTouchDevice,
     OsuPlayableBeatmap,
+    PlaceableHitObject,
     PlayableBeatmap,
+    Spinner,
 } from "@rian8337/osu-base";
 import { OsuPerformanceCalculator } from "./OsuPerformanceCalculator";
 import { DifficultyCalculator } from "./base/DifficultyCalculator";
@@ -196,17 +198,33 @@ export class OsuDifficultyCalculator extends DifficultyCalculator<
         const difficultyObjects: OsuDifficultyHitObject[] = [];
         const { objects } = beatmap.hitObjects;
 
-        for (let i = 1; i < objects.length; ++i) {
-            const difficultyObject = new OsuDifficultyHitObject(
-                objects[i],
-                objects[i - 1],
-                difficultyObjects,
-                clockRate,
-                i - 1,
-            );
+        let previous =
+            objects.length > 0 && !this.isInstantSpinner(objects[0])
+                ? objects[0]
+                : null;
 
-            difficultyObject.computeProperties(clockRate);
-            difficultyObjects.push(difficultyObject);
+        for (let i = 1; i < objects.length; ++i) {
+            const current = objects[i];
+
+            // Skip instant spinners since they don't affect the difficulty in any way.
+            if (this.isInstantSpinner(current)) {
+                continue;
+            }
+
+            if (previous) {
+                const difficultyObject = new OsuDifficultyHitObject(
+                    current,
+                    previous,
+                    difficultyObjects,
+                    clockRate,
+                    difficultyObjects.length,
+                );
+
+                difficultyObject.computeProperties(clockRate);
+                difficultyObjects.push(difficultyObject);
+            }
+
+            previous = current;
         }
 
         return difficultyObjects;
@@ -261,6 +279,10 @@ export class OsuDifficultyCalculator extends DifficultyCalculator<
         return Math.cbrt(
             basePerformance * OsuPerformanceCalculator.finalMultiplier,
         );
+    }
+
+    private isInstantSpinner(object: PlaceableHitObject): boolean {
+        return object instanceof Spinner && object.spinsRequired <= 0;
     }
 
     static sumCognitionDifficulty(reading: number, flashlight: number): number {
