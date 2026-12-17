@@ -111,6 +111,8 @@ export class DroidTap extends HarmonicSkill {
         this.currentStaminaDifficulty +=
             staminaDifficulty * this.staminaMultiplier;
 
+        this.currentRhythmMultiplier = current.rhythmMultiplier;
+
         const difficulty = this.currentTapDifficulty;
 
         this.maxDifficulty = Math.max(this.maxDifficulty, difficulty);
