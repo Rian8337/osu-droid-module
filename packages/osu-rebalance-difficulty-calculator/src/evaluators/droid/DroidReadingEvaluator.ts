@@ -174,7 +174,7 @@ export abstract class DroidReadingEvaluator {
         const hiddenWithoutSettings =
             mods.get(ModHidden)?.usesDefaultSettings ?? false;
 
-        const powerFactor = hiddenWithoutSettings ? 2.5 : 2.475;
+        const powerFactor = hiddenWithoutSettings ? 2.475 : 2.5;
 
         // Arbitrary curve for the base value preempt difficulty should have as approach rate increases.
         // https://www.desmos.com/calculator/c175335a71
