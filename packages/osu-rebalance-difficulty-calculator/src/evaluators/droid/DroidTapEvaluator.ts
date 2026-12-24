@@ -33,7 +33,7 @@ export abstract class DroidTapEvaluator {
             return 0;
         }
 
-        const prev = current.next(0);
+        const prev = current.previous(0);
         let deltaTime = current.strainTime;
 
         if (prev && considerCheesability) {
