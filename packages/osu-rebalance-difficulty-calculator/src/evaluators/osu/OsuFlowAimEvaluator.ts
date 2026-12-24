@@ -7,9 +7,9 @@ import { OsuSnapAimEvaluator } from "./OsuSnapAimEvaluator";
  * An evaluator for calculating osu!standard flow aim difficulty.
  */
 export abstract class OsuFlowAimEvaluator {
-    private static readonly velocityChangeMultiplier = 1.9;
+    private static readonly velocityChangeMultiplier = 2.1;
     private static readonly maximumRhythmChangeBonus = 0.1;
-    private static readonly acuteAngleMultiplier = 0.91;
+    private static readonly acuteAngleMultiplier = 0.92;
 
     static evaluateDifficultyOf(
         current: OsuDifficultyHitObject,
@@ -297,7 +297,7 @@ export abstract class OsuFlowAimEvaluator {
         const o2 = this.calculateOverlapFactor(first, third);
         const o3 = this.calculateOverlapFactor(second, third);
 
-        return 1 - o1 * o2 * o3;
+        return 1 - Math.pow((o1 + o2 + o3) / 3, 2);
     }
 
     private static calculateOverlapFactor(
