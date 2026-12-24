@@ -315,7 +315,7 @@ export class DroidPerformanceCalculator extends PerformanceCalculator<
             return 0;
         }
 
-        let accuracyValue = 725 * Math.exp(-0.1 * this._deviation);
+        let accuracyValue = 750 * Math.exp(-0.1 * this._deviation);
 
         const ncircles = this.mods.has(ModScoreV2)
             ? this.totalHits - this.difficultyAttributes.spinnerCount
@@ -325,14 +325,6 @@ export class DroidPerformanceCalculator extends PerformanceCalculator<
         accuracyValue *= Math.pow(
             Math.log(1 + ((Math.E - 1) * ncircles) / 1000),
             ncircles < 1000 ? 0.5 : 0.25,
-        );
-
-        // Scale the accuracy value with rhythm complexity.
-        accuracyValue *= MathUtils.offsetLogistic(
-            this.difficultyAttributes.rhythmDifficulty,
-            1,
-            0.5,
-            1.6,
         );
 
         // Penalize accuracy pp after the first miss.
