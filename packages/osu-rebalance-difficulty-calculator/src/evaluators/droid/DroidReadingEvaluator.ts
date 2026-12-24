@@ -85,6 +85,7 @@ export abstract class DroidReadingEvaluator {
         );
 
         const preemptDifficulty = this.calculatePreemptDifficulty(
+            mods,
             velocity,
             constantAngleNerfFactor,
             current.timePreempt,
@@ -165,10 +166,16 @@ export abstract class DroidReadingEvaluator {
      * - how many milliseconds elapse between the approach circle appearing and touching the inner circle.
      */
     private static calculatePreemptDifficulty(
+        mods: ModMap,
         velocity: number,
         constantAngleNerfFactor: number,
         preempt: number,
     ): number {
+        const hiddenWithoutSettings =
+            mods.get(ModHidden)?.usesDefaultSettings ?? false;
+
+        const powerFactor = hiddenWithoutSettings ? 2.5 : 2.475;
+
         // Arbitrary curve for the base value preempt difficulty should have as approach rate increases.
         // https://www.desmos.com/calculator/c175335a71
         let preemptDifficulty =
@@ -177,7 +184,7 @@ export abstract class DroidReadingEvaluator {
                     preempt +
                     Math.abs(preempt - this.preemptStartingPoint)) /
                     2,
-                2.475,
+                powerFactor,
             ) / this.preemptBalancingFactor;
 
         preemptDifficulty *= constantAngleNerfFactor * velocity;
