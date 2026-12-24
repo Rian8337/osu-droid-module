@@ -9,7 +9,7 @@ import { OsuSnapAimEvaluator } from "./OsuSnapAimEvaluator";
 export abstract class OsuFlowAimEvaluator {
     private static readonly velocityChangeMultiplier = 1.9;
     private static readonly maximumRhythmChangeBonus = 0.1;
-    private static readonly acuteAngleMultiplier = 0.9;
+    private static readonly acuteAngleMultiplier = 0.91;
 
     static evaluateDifficultyOf(
         current: OsuDifficultyHitObject,
@@ -31,7 +31,7 @@ export abstract class OsuFlowAimEvaluator {
             ? last.lazyJumpDistance
             : last.jumpDistance;
 
-        const currentVelocity = this.calculateCurrentVelocity(
+        const currentVelocity = this.calculateVelocity(
             current,
             last,
             currentDistance,
@@ -50,6 +50,8 @@ export abstract class OsuFlowAimEvaluator {
             lastLast,
             next,
             currentVelocity,
+            prevVelocity,
+            withSliders,
         );
 
         flowDifficulty += this.calculateVelocityChangeBonus(
@@ -123,10 +125,23 @@ export abstract class OsuFlowAimEvaluator {
         prevPrev: OsuDifficultyHitObject,
         next: OsuDifficultyHitObject | null,
         currentVelocity: number,
+        prevVelocity: number,
+        withSliders: boolean,
     ): number {
         if (current.angle === null || typeof next?.angle !== "number") {
             return 0;
         }
+
+        const nextDistance = withSliders
+            ? next.lazyJumpDistance
+            : next.jumpDistance;
+
+        const nextVelocity = this.calculateVelocity(
+            next,
+            current,
+            nextDistance,
+            withSliders,
+        );
 
         const currentAcuteness =
             OsuSnapAimEvaluator.calculateAcuteAngleAcuteness(current.angle);
@@ -137,6 +152,7 @@ export abstract class OsuFlowAimEvaluator {
 
         let acuteness: number;
         let overlapWeight: number;
+        let velocity: number;
 
         // We want to evaluate flow turns at the center point of the actual turn, but current.angle is a prev2-prev-curr angle.
         // The issue with changing that to prev-curr-next is that we might evaluate the second note of a flow pattern as snap if prev is acute.
@@ -168,18 +184,15 @@ export abstract class OsuFlowAimEvaluator {
                 prev,
                 prevPrev,
             );
+
+            velocity = Math.min(prevVelocity, currentVelocity);
         } else {
             acuteness = nextAcuteness;
-
             overlapWeight = this.calculateOverlapWeight(next, current, prev);
+            velocity = Math.min(currentVelocity, nextVelocity);
         }
 
-        return (
-            currentVelocity *
-            acuteness *
-            overlapWeight *
-            this.acuteAngleMultiplier
-        );
+        return velocity * acuteness * overlapWeight * this.acuteAngleMultiplier;
     }
 
     private static calculateVelocityChangeBonus(
@@ -252,7 +265,7 @@ export abstract class OsuFlowAimEvaluator {
         return adjustedTravelDistance / travelTime;
     }
 
-    private static calculateCurrentVelocity(
+    private static calculateVelocity(
         current: OsuDifficultyHitObject,
         prev: OsuDifficultyHitObject,
         currentDistance: number,

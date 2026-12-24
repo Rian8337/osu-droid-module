@@ -8,7 +8,7 @@ import { DroidSnapAimEvaluator } from "./DroidSnapAimEvaluator";
 export abstract class DroidFlowAimEvaluator {
     private static readonly velocityChangeMultiplier = 1.9;
     private static readonly maximumRhythmChangeBonus = 0.1;
-    private static readonly acuteAngleMultiplier = 0.9;
+    private static readonly acuteAngleMultiplier = 0.91;
 
     static evaluateDifficultyOf(
         current: DroidDifficultyHitObject,
@@ -32,7 +32,7 @@ export abstract class DroidFlowAimEvaluator {
                 ? last.lazyJumpDistance
                 : last.jumpDistance;
 
-        const currentVelocity = this.calculateCurrentVelocity(
+        const currentVelocity = this.calculateVelocity(
             current,
             last,
             currentDistance,
@@ -51,6 +51,8 @@ export abstract class DroidFlowAimEvaluator {
             lastLast,
             next,
             currentVelocity,
+            prevVelocity,
+            withSliders,
         );
 
         flowDifficulty += this.calculateVelocityChangeBonus(
@@ -124,10 +126,24 @@ export abstract class DroidFlowAimEvaluator {
         prevPrev: DroidDifficultyHitObject,
         next: DroidDifficultyHitObject | null,
         currentVelocity: number,
+        prevVelocity: number,
+        withSliders: boolean,
     ): number {
         if (current.angle === null || typeof next?.angle !== "number") {
             return 0;
         }
+
+        const nextDistance =
+            withSliders && !next.is2BSlider
+                ? next.lazyJumpDistance
+                : next.jumpDistance;
+
+        const nextVelocity = this.calculateVelocity(
+            next,
+            current,
+            nextDistance,
+            withSliders,
+        );
 
         const currentAcuteness =
             DroidSnapAimEvaluator.calculateAcuteAngleAcuteness(current.angle);
@@ -137,6 +153,7 @@ export abstract class DroidFlowAimEvaluator {
 
         let acuteness: number;
         let overlapWeight: number;
+        let velocity: number;
 
         // We want to evaluate flow turns at the center point of the actual turn, but current.angle is a prev2-prev-curr angle.
         // The issue with changing that to prev-curr-next is that we might evaluate the second note of a flow pattern as snap if prev is acute.
@@ -168,18 +185,15 @@ export abstract class DroidFlowAimEvaluator {
                 prev,
                 prevPrev,
             );
+
+            velocity = Math.min(prevVelocity, currentVelocity);
         } else {
             acuteness = nextAcuteness;
-
             overlapWeight = this.calculateOverlapWeight(next, current, prev);
+            velocity = Math.min(currentVelocity, nextVelocity);
         }
 
-        return (
-            currentVelocity *
-            acuteness *
-            overlapWeight *
-            this.acuteAngleMultiplier
-        );
+        return velocity * acuteness * overlapWeight * this.acuteAngleMultiplier;
     }
 
     private static calculateVelocityChangeBonus(
@@ -252,7 +266,7 @@ export abstract class DroidFlowAimEvaluator {
         return adjustedTravelDistance / travelTime;
     }
 
-    private static calculateCurrentVelocity(
+    private static calculateVelocity(
         current: DroidDifficultyHitObject,
         prev: DroidDifficultyHitObject,
         currentDistance: number,
