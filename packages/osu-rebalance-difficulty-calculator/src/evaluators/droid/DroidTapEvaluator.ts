@@ -33,16 +33,16 @@ export abstract class DroidTapEvaluator {
             return 0;
         }
 
-        const next = current.next(0);
+        const prev = current.next(0);
         let deltaTime = current.strainTime;
 
-        if (next && considerCheesability) {
-            // If the current and next object are a doubletappable double, then we want
+        if (prev && considerCheesability) {
+            // If the current and previous objects are a doubletappable double, then we want
             // to partially combine their delta times to treat it as a single press.
-            const doubletapness = current.getDoubletapness(next);
+            const doubletapness = current.calculateDoubletapFeasibility(prev);
 
             deltaTime +=
-                next.strainTime *
+                prev.strainTime *
                 doubletapness *
                 this.nextDeltaInfluenceOnDoubletaps;
         }

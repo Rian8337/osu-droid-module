@@ -374,19 +374,19 @@ export abstract class DifficultyHitObject {
     }
 
     /**
-     * How possible is it to doubletap this object together with the next one and get perfect
+     * Returns how possible is it to doubletap this object together with the previous one and get perfect
      * judgement in range from 0 to 1.
      *
      * A value closer to 1 indicates a higher possibility.
      */
-    getDoubletapness(nextObj: this | null): number {
-        if (!nextObj) {
+    calculateDoubletapFeasibility(prevObj: this | null): number {
+        if (!prevObj) {
             return 0;
         }
 
         const currentDeltaTime = Math.max(1, this.deltaTime);
-        const nextDeltaTime = Math.max(1, nextObj.deltaTime);
-        const deltaDifference = Math.abs(nextDeltaTime - currentDeltaTime);
+        const prevDeltaTime = Math.max(1, prevObj.deltaTime);
+        const deltaDifference = Math.abs(prevDeltaTime - currentDeltaTime);
         const speedRatio =
             currentDeltaTime / Math.max(currentDeltaTime, deltaDifference);
 
@@ -395,13 +395,11 @@ export abstract class DifficultyHitObject {
             5,
         );
 
-        const distanceFactor = Math.pow(
-            Interpolation.reverseLerp(
-                this.lazyJumpDistance,
-                this.normalizedDiameter,
-                this.normalizedRadius,
-            ),
-            2,
+        // Can't doubletap if circles don't intersect
+        const distanceFactor = Interpolation.reverseLerp(
+            this.lazyJumpDistance,
+            this.normalizedDiameter,
+            this.normalizedRadius,
         );
 
         return 1 - Math.pow(speedRatio, distanceFactor * (1 - windowRatio));

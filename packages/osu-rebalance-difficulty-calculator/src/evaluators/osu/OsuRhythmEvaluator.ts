@@ -227,7 +227,11 @@ export abstract class OsuRhythmEvaluator {
 
                     // Scale down the difficulty if the object is doubletappable.
                     effectiveDifficulty *=
-                        1 - prevObject.getDoubletapness(currentObject) * 0.75;
+                        1 -
+                        currentObject.calculateDoubletapFeasibility(
+                            prevObject,
+                        ) *
+                            0.75;
 
                     if (island.deltaCount > 1) {
                         rhythmComplexitySum +=
