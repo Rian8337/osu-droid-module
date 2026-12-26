@@ -8,7 +8,7 @@ export abstract class DroidTapEvaluator {
     // ~200 1/4 BPM streams
     private static readonly minSpeedBonus = 200;
     private static readonly tapBalancingFactor = 44;
-    private static readonly nextDeltaInfluenceOnDoubletaps = 0.4;
+    private static readonly nextDeltaInfluenceOnDoubletaps = 0.65;
 
     /**
      * Evaluates the difficulty of tapping the current object, based on:
@@ -39,7 +39,7 @@ export abstract class DroidTapEvaluator {
         if (prev && considerCheesability) {
             // If the current and previous objects are a doubletappable double, then we want
             // to partially combine their delta times to treat it as a single press.
-            const doubletapness = current.calculateDoubletapFeasibility(prev);
+            const doubletapness = current.calculateDoubletapFeasibility();
 
             deltaTime +=
                 prev.strainTime *

@@ -18,7 +18,7 @@ export abstract class OsuStaminaEvaluator {
         if (prev) {
             // If the current and previous objects are a doubletappable double, then we want
             // to partially combine their delta times to treat it as a single press.
-            const doubletapness = current.calculateDoubletapFeasibility(prev);
+            const doubletapness = current.calculateDoubletapFeasibility();
 
             deltaTime +=
                 prev.strainTime *

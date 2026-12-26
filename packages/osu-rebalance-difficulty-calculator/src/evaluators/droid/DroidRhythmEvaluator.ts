@@ -247,14 +247,6 @@ export abstract class DroidRhythmEvaluator {
                         islands.push(island);
                     }
 
-                    // Scale down the difficulty if the object is doubletappable.
-                    effectiveDifficulty *=
-                        1 -
-                        currentObject.calculateDoubletapFeasibility(
-                            prevObject,
-                        ) *
-                            0.75;
-
                     if (island.deltaCount > 1) {
                         rhythmComplexitySum +=
                             Math.sqrt(effectiveDifficulty * startRatio) *
@@ -307,6 +299,10 @@ export abstract class DroidRhythmEvaluator {
             22,
             3,
         );
+
+        // Scale down the difficulty if the object is double-tappable. This is done outside
+        // the rhythm loop because doubletaps are usually contained in 1-note islands.
+        rhythmComplexitySum *= 1 - current.calculateDoubletapFeasibility();
 
         return (
             Math.sqrt(4 + rhythmComplexitySum * this.rhythmOverallMultiplier) /

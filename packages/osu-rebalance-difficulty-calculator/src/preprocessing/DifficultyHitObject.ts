@@ -379,20 +379,21 @@ export abstract class DifficultyHitObject {
      *
      * A value closer to 1 indicates a higher possibility.
      */
-    calculateDoubletapFeasibility(prevObj: this | null): number {
+    calculateDoubletapFeasibility(): number {
+        /// https://www.desmos.com/calculator/vqnok2jta7
+        const prevObj = this.previous(0);
+
         if (!prevObj) {
             return 0;
         }
 
         const currentDeltaTime = Math.max(1, this.deltaTime);
         const prevDeltaTime = Math.max(1, prevObj.deltaTime);
-        const deltaDifference = Math.abs(prevDeltaTime - currentDeltaTime);
-        const speedRatio =
-            currentDeltaTime / Math.max(currentDeltaTime, deltaDifference);
+        const hitWindowGreat = this.hitWindowFor(HitResult.Great);
 
         const windowRatio = Math.pow(
-            Math.min(1, currentDeltaTime / this.hitWindowFor(HitResult.Great)),
-            5,
+            Math.min(1, currentDeltaTime / hitWindowGreat),
+            3,
         );
 
         // Can't doubletap if circles don't intersect
@@ -402,7 +403,21 @@ export abstract class DifficultyHitObject {
             this.normalizedRadius,
         );
 
-        return 1 - Math.pow(speedRatio, distanceFactor * (1 - windowRatio));
+        // Threshold under which doubletappable patterns begin. Most of the time equals hitWindowGreat
+        const deltaThreshold = Math.min(prevDeltaTime, hitWindowGreat);
+
+        // The bigger the distance the less doubletappable the pattern is. At distances below the radius,
+        // any delta below half of the hitwindow is considered 100% doubletappable.
+        const doubletapFeasibility = Interpolation.reverseLerp(
+            currentDeltaTime,
+            (deltaThreshold / 2) * distanceFactor,
+            deltaThreshold,
+        );
+
+        return (
+            1 -
+            Math.pow(doubletapFeasibility, distanceFactor * (1 - windowRatio))
+        );
     }
 
     /**
