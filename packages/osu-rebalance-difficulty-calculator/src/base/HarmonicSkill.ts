@@ -3,6 +3,7 @@ import { Skill } from "./Skill";
 import { DifficultyHitObject } from "../preprocessing/DifficultyHitObject";
 import { TimedStrainPeak } from "../structures/TimedStrainPeak";
 import { IHasPeakDifficulty } from "./IHasPeakDifficulty";
+import { HarmonicSeries } from "../utils/HarmonicSeries";
 
 /**
  * A skill that calculates the difficulty of {@link DifficultyHitObject}s using harmonic summation.
@@ -59,36 +60,17 @@ export abstract class HarmonicSkill
     }
 
     override difficultyValue(): number {
-        if (this.objectDifficulties.length === 0) {
-            return 0;
-        }
-
-        // Notes with 0 difficulty are excluded to avoid worst-case time complexity of the following sort (e.g. /b/2351871).
-        // These notes will not contribute to the difficulty.
-        const difficulties = this.objectDifficulties.filter((d) => d > 0);
-
-        if (difficulties.length === 0) {
-            return 0;
-        }
+        const difficulties = this.objectDifficulties.slice();
 
         this.applyDifficultyTransformation(difficulties);
 
-        let difficulty = 0;
-        let index = 0;
-        this._noteWeightSum = 0;
+        const { difficulty, weightSum } = HarmonicSeries.aggregate(
+            difficulties,
+            this.harmonicScale,
+            this.decayExponent,
+        );
 
-        for (const objectDifficulty of difficulties.sort((a, b) => b - a)) {
-            const weight =
-                (1 + this.harmonicScale / (1 + index)) /
-                (Math.pow(index, this.decayExponent) +
-                    1 +
-                    this.harmonicScale / (1 + index));
-
-            this._noteWeightSum += weight;
-            difficulty += objectDifficulty * weight;
-
-            ++index;
-        }
+        this._noteWeightSum = weightSum;
 
         return difficulty;
     }
