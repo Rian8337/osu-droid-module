@@ -87,4 +87,4 @@ When changing difficulty math, check whether the change belongs in the evaluator
 
 ## Testing difficulty calculation results
 
-If difficulty calculation tests failed, let the user update the values by themselves.
+If difficulty calculation tests failed, do not update its values without permission from the user.
