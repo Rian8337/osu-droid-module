@@ -1,15 +1,13 @@
 import { ModMap, ModScoreV2 } from "@rian8337/osu-base";
-import { HarmonicSkill } from "../../base/HarmonicSkill";
+import { Skill } from "../../base/Skill";
+import { HarmonicSeries } from "../../utils/HarmonicSeries";
 import { DroidRhythmEvaluator } from "../../evaluators/droid/DroidRhythmEvaluator";
 import { DroidDifficultyHitObject } from "../../preprocessing/DroidDifficultyHitObject";
 
 /**
  * Represents the skill required to properly follow a beatmap's rhythm.
  */
-export class DroidRhythm extends HarmonicSkill {
-    protected override readonly harmonicScale = 25;
-    protected override readonly decayExponent = 0.8;
-
+export class DroidRhythm extends Skill {
     private readonly skillMultiplier = 7.5;
     private readonly strainDecayBase = 0.3;
 
@@ -24,7 +22,12 @@ export class DroidRhythm extends HarmonicSkill {
         this.useSliderAccuracy = mods.has(ModScoreV2);
     }
 
-    protected override objectDifficultyOf(
+    override difficultyValue(): number {
+        return HarmonicSeries.aggregate(this.objectDifficulties, 25, 0.8)
+            .difficulty;
+    }
+
+    protected override processInternal(
         current: DroidDifficultyHitObject,
     ): number {
         const rhythmMultiplier = DroidRhythmEvaluator.evaluateDifficultyOf(

@@ -18,8 +18,6 @@ import {
 import { PerformanceCalculator } from "./base/PerformanceCalculator";
 import { OsuDifficultyCalculator } from "./OsuDifficultyCalculator";
 import { OsuAim } from "./skills/osu/OsuAim";
-import { OsuReading } from "./skills/osu/OsuReading";
-import { OsuSpeed } from "./skills/osu/OsuSpeed";
 import { IOsuDifficultyAttributes } from "./structures/IOsuDifficultyAttributes";
 import { IOsuPerformanceAttributes } from "./structures/IOsuPerformanceAttributes";
 
@@ -32,6 +30,15 @@ export class OsuPerformanceCalculator extends PerformanceCalculator<
 > {
     static readonly finalMultiplier = 1.12;
     static readonly normExponent = 1.1;
+
+    /**
+     * Converts a difficulty rating calculated with harmonic summation to a base performance value.
+     *
+     * @param difficulty The difficulty rating.
+     */
+    static difficultyToPerformance(difficulty: number): number {
+        return 4 * Math.pow(difficulty, 3);
+    }
 
     private greatWindow = 0;
     private okWindow = 0;
@@ -253,7 +260,8 @@ export class OsuPerformanceCalculator extends PerformanceCalculator<
             this.difficultyAttributes.speedDifficulty *
             this.calculateSpeedHighDeviationNerf();
 
-        let speedValue = OsuSpeed.difficultyToPerformance(speedDifficulty);
+        let speedValue =
+            OsuPerformanceCalculator.difficultyToPerformance(speedDifficulty);
 
         if (this._effectiveMissCount > 0) {
             const speedEstimatedSliderBreaks =
@@ -380,7 +388,7 @@ export class OsuPerformanceCalculator extends PerformanceCalculator<
      * Calculates the reading performance value of the beatmap.
      */
     private calculateReadingValue(): number {
-        let readingValue = OsuReading.difficultyToPerformance(
+        let readingValue = OsuPerformanceCalculator.difficultyToPerformance(
             this.difficultyAttributes.readingDifficulty,
         );
 

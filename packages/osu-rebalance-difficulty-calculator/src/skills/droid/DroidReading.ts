@@ -4,7 +4,8 @@ import {
     ModAutopilot,
     ModRelax,
 } from "@rian8337/osu-base";
-import { HarmonicSkill } from "../../base/HarmonicSkill";
+import { Skill } from "../../base/Skill";
+import { HarmonicSeries } from "../../utils/HarmonicSeries";
 import { DroidReadingEvaluator } from "../../evaluators/droid/DroidReadingEvaluator";
 import { DifficultyHitObject } from "../../preprocessing/DifficultyHitObject";
 import { DroidDifficultyHitObject } from "../../preprocessing/DroidDifficultyHitObject";
@@ -12,8 +13,8 @@ import { DroidDifficultyHitObject } from "../../preprocessing/DroidDifficultyHit
 /**
  * Represents the skill required to read every object in the beatmap.
  */
-export class DroidReading extends HarmonicSkill {
-    protected override readonly harmonicScale = 4;
+export class DroidReading extends Skill {
+    private noteWeightSum = 0;
 
     private currentDifficulty = 0;
     private firstObjectStartTime: number | null = null;
@@ -35,9 +36,12 @@ export class DroidReading extends HarmonicSkill {
      */
     private readonly reducedDifficultyBaseline = 0.2;
 
-    override countTopWeightedObjectDifficulties(
-        difficultyValue: number,
-    ): number {
+    /**
+     * Calculates the amount of object difficulties weighed against the top object difficulty.
+     *
+     * @param difficultyValue The final difficulty value.
+     */
+    countTopWeightedObjectDifficulties(difficultyValue: number): number {
         if (difficultyValue === 0) {
             return 0;
         }
@@ -66,7 +70,18 @@ export class DroidReading extends HarmonicSkill {
         );
     }
 
-    protected override objectDifficultyOf(
+    override difficultyValue(): number {
+        const { difficulty, weightSum } = HarmonicSeries.aggregate(
+            this.objectDifficulties,
+            4,
+        );
+
+        this.noteWeightSum = weightSum;
+
+        return difficulty;
+    }
+
+    protected override processInternal(
         current: DroidDifficultyHitObject,
     ): number {
         const decay = this.difficultyDecay(current.deltaTime);

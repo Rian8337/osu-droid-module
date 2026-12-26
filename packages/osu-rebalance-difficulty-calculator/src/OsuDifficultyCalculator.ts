@@ -156,17 +156,19 @@ export class OsuDifficultyCalculator extends DifficultyCalculator<
             attributes.aimDifficulty,
         );
 
-        const baseSpeedPerformance = OsuSpeed.difficultyToPerformance(
-            attributes.speedDifficulty,
-        );
+        const baseSpeedPerformance =
+            OsuPerformanceCalculator.difficultyToPerformance(
+                attributes.speedDifficulty,
+            );
 
         const baseFlashlightPerformance = OsuFlashlight.difficultyToPerformance(
             attributes.flashlightDifficulty,
         );
 
-        const baseReadingPerformance = OsuReading.difficultyToPerformance(
-            attributes.readingDifficulty,
-        );
+        const baseReadingPerformance =
+            OsuPerformanceCalculator.difficultyToPerformance(
+                attributes.readingDifficulty,
+            );
 
         const baseCognitionPerformance =
             OsuDifficultyCalculator.sumCognitionDifficulty(

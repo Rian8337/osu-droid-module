@@ -13,8 +13,6 @@ import { PerformanceCalculator } from "./base/PerformanceCalculator";
 import { DroidDifficultyCalculator } from "./DroidDifficultyCalculator";
 import { DroidAim } from "./skills/droid/DroidAim";
 import { DroidFlashlight } from "./skills/droid/DroidFlashlight";
-import { DroidReading } from "./skills/droid/DroidReading";
-import { DroidTap } from "./skills/droid/DroidTap";
 import { IDroidDifficultyAttributes } from "./structures/IDroidDifficultyAttributes";
 import { IDroidPerformanceAttributes } from "./structures/IDroidPerformanceAttributes";
 import { PerformanceCalculationOptions } from "./structures/PerformanceCalculationOptions";
@@ -35,6 +33,15 @@ export class DroidPerformanceCalculator extends PerformanceCalculator<
 
     static readonly finalMultiplier = 1.24;
     static readonly normExponent = 1.1;
+
+    /**
+     * Converts a difficulty rating calculated with harmonic summation to a base performance value.
+     *
+     * @param difficulty The difficulty rating.
+     */
+    static difficultyToPerformance(difficulty: number): number {
+        return 4 * Math.pow(difficulty, 3);
+    }
 
     private _sliderCheesePenalty = 1;
     private _tapPenalty = 1;
@@ -257,7 +264,8 @@ export class DroidPerformanceCalculator extends PerformanceCalculator<
             this.difficultyAttributes.tapDifficulty *
             this.calculateTapHighDeviationNerf();
 
-        let tapValue = DroidTap.difficultyToPerformance(tapDifficulty);
+        let tapValue =
+            DroidPerformanceCalculator.difficultyToPerformance(tapDifficulty);
 
         if (this._effectiveMissCount > 0) {
             const tapEstimatedSliderBreaks =
@@ -369,7 +377,7 @@ export class DroidPerformanceCalculator extends PerformanceCalculator<
      * Calculates the reading performance value of the beatmap.
      */
     private calculateReadingValue(): number {
-        let readingValue = DroidReading.difficultyToPerformance(
+        let readingValue = DroidPerformanceCalculator.difficultyToPerformance(
             this.difficultyAttributes.readingDifficulty,
         );
 

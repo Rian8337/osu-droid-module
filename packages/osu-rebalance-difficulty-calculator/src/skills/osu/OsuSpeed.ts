@@ -1,5 +1,9 @@
 import { MathUtils, ModAutopilot, ModRelax, Slider } from "@rian8337/osu-base";
-import { HarmonicSkill } from "../../base/HarmonicSkill";
+import { Skill } from "../../base/Skill";
+import { DifficultyHitObject } from "../../preprocessing/DifficultyHitObject";
+import { HarmonicSeries } from "../../utils/HarmonicSeries";
+import { IHasPeakDifficulty } from "../../base/IHasPeakDifficulty";
+import { TimedStrainPeak } from "../../structures/TimedStrainPeak";
 import { OsuRhythmEvaluator } from "../../evaluators/osu/OsuRhythmEvaluator";
 import { OsuSpeedEvaluator } from "../../evaluators/osu/OsuSpeedEvaluator";
 import { OsuDifficultyHitObject } from "../../preprocessing/OsuDifficultyHitObject";
@@ -8,8 +12,9 @@ import { OsuStaminaEvaluator } from "../../evaluators/osu/OsuStaminaEvaluator";
 /**
  * Represents the skill required to press keys or tap with regards to keeping up with the speed at which objects need to be hit.
  */
-export class OsuSpeed extends HarmonicSkill {
-    protected override readonly harmonicScale = 20;
+export class OsuSpeed extends Skill implements IHasPeakDifficulty {
+    private noteWeightSum = 0;
+    private readonly objectTimes: number[] = [];
 
     private readonly burstMultiplier = 0.985;
     private readonly staminaMultiplier = 0.043;
@@ -73,7 +78,61 @@ export class OsuSpeed extends HarmonicSkill {
         );
     }
 
-    protected override objectDifficultyOf(
+    get peaks(): readonly TimedStrainPeak[] {
+        return this.objectDifficulties.map((value, i) => ({
+            time: this.objectTimes[i],
+            value,
+        }));
+    }
+
+    override process(current: DifficultyHitObject): void {
+        const previousLength = this.objectDifficulties.length;
+
+        super.process(current);
+
+        if (this.objectDifficulties.length > previousLength) {
+            this.objectTimes.push(current.startTime);
+        }
+    }
+
+    override difficultyValue(): number {
+        const { difficulty, weightSum } = HarmonicSeries.aggregate(
+            this.objectDifficulties,
+            20,
+        );
+
+        this.noteWeightSum = weightSum;
+
+        return difficulty;
+    }
+
+    /**
+     * Calculates the amount of object difficulties weighed against the top object difficulty.
+     *
+     * @param difficultyValue The final difficulty value.
+     */
+    countTopWeightedObjectDifficulties(difficultyValue: number): number {
+        if (difficultyValue === 0 || this.noteWeightSum === 0) {
+            return 0;
+        }
+
+        // This is what the top object difficulty is if all object difficulties were identical.
+        const consistentTopNote = difficultyValue / this.noteWeightSum;
+
+        return this.objectDifficulties.reduce(
+            (total, next) =>
+                total +
+                MathUtils.offsetLogistic(
+                    next / consistentTopNote,
+                    0.88,
+                    10,
+                    1.1,
+                ),
+            0,
+        );
+    }
+
+    protected override processInternal(
         current: OsuDifficultyHitObject,
     ): number {
         if (this.mods.has(ModRelax)) {

@@ -92,18 +92,20 @@ export class DroidDifficultyCalculator extends DifficultyCalculator<
             attributes.aimDifficulty,
         );
 
-        const baseTapPerformance = DroidTap.difficultyToPerformance(
-            attributes.tapDifficulty,
-        );
+        const baseTapPerformance =
+            DroidPerformanceCalculator.difficultyToPerformance(
+                attributes.tapDifficulty,
+            );
 
         const baseFlashlightPerformance =
             DroidFlashlight.difficultyToPerformance(
                 attributes.flashlightDifficulty,
             );
 
-        const baseReadingPerformance = DroidReading.difficultyToPerformance(
-            attributes.readingDifficulty,
-        );
+        const baseReadingPerformance =
+            DroidPerformanceCalculator.difficultyToPerformance(
+                attributes.readingDifficulty,
+            );
 
         const baseCognitionPerformance =
             DroidDifficultyCalculator.sumCognitionDifficulty(
