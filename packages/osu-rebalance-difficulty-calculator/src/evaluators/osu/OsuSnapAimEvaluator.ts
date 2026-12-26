@@ -7,6 +7,7 @@ import { OsuDifficultyHitObject } from "../../preprocessing/OsuDifficultyHitObje
  */
 export abstract class OsuSnapAimEvaluator {
     private static readonly wideAngleMultiplier = 2.2;
+    private static readonly wideAngleObjectRepetitionNerf = 0.55;
     // Rescale velocity for the wide angle bonus.
     private static readonly wideAngleTimeScale = 1.2;
     private static readonly sliderMultiplier = 1.35;
@@ -145,12 +146,28 @@ export abstract class OsuSnapAimEvaluator {
             // If objects just go back and forth through a middle point - don't give as much wide bonus.
             // Use previous(2) and previous(0) because angles calculation is done prevprev-prev-curr, so any
             // object's angle's center point is always the previous object.
-            const distance = last2.object.stackedPosition.getDistance(
-                last.object.stackedPosition,
-            );
+            const scalingFactor =
+                current.normalizedRadius / current.object.radius;
 
-            if (distance < 1) {
-                wideAngleBonus *= 1 - 0.55 * (1 - distance);
+            const distance =
+                last2.object.stackedPosition.getDistance(
+                    last.object.stackedPosition,
+                ) * scalingFactor;
+
+            if (distance < current.normalizedRadius) {
+                wideAngleBonus *=
+                    1 -
+                    this.wideAngleObjectRepetitionNerf *
+                        MathUtils.smootherstep(
+                            distance,
+                            current.normalizedRadius,
+                            0,
+                        ) *
+                        Interpolation.reverseLerp(
+                            current.lazyJumpDistance,
+                            current.normalizedRadius,
+                            current.normalizedDiameter * 1.5,
+                        );
             }
         }
 
