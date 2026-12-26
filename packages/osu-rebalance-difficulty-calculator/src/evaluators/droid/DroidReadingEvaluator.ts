@@ -56,7 +56,7 @@ export abstract class DroidReadingEvaluator {
         const constantAngleNerfFactor =
             this.getConstantAngleNerfFactor(current);
 
-        const noteDensityDifficulty = this.calculateDensityDifficulty(
+        let noteDensityDifficulty = this.calculateDensityDifficulty(
             next,
             distanceInfluenceThreshold,
             velocity,
@@ -65,7 +65,9 @@ export abstract class DroidReadingEvaluator {
             currentVisibleObjectDensity,
         );
 
-        const hiddenDifficulty = this.calculateHiddenDifficulty(
+        noteDensityDifficulty *= this.highBpmBonus(current.strainTime);
+
+        let hiddenDifficulty = this.calculateHiddenDifficulty(
             current,
             mods,
             pastObjectDifficultyInfluence,
@@ -74,7 +76,9 @@ export abstract class DroidReadingEvaluator {
             constantAngleNerfFactor,
         );
 
-        const traceableDifficulty = this.calculateTraceableDifficulty(
+        hiddenDifficulty *= this.highBpmBonus(current.strainTime);
+
+        let traceableDifficulty = this.calculateTraceableDifficulty(
             current,
             mods,
             distanceInfluenceThreshold,
@@ -84,25 +88,22 @@ export abstract class DroidReadingEvaluator {
             constantAngleNerfFactor,
         );
 
+        traceableDifficulty *= this.highBpmBonus(current.strainTime);
+
         const preemptDifficulty = this.calculatePreemptDifficulty(
+            current,
             mods,
-            velocity,
             constantAngleNerfFactor,
             current.timePreempt,
         );
 
-        let difficulty = MathUtils.norm(
+        return MathUtils.norm(
             1.5,
             preemptDifficulty,
             hiddenDifficulty,
             traceableDifficulty,
             noteDensityDifficulty,
         );
-
-        // Having less time to process information is harder.
-        difficulty *= this.highBpmBonus(current.strainTime);
-
-        return difficulty;
     }
 
     /**
@@ -166,8 +167,8 @@ export abstract class DroidReadingEvaluator {
      * - how many milliseconds elapse between the approach circle appearing and touching the inner circle.
      */
     private static calculatePreemptDifficulty(
+        current: DroidDifficultyHitObject,
         mods: ModMap,
-        velocity: number,
         constantAngleNerfFactor: number,
         preempt: number,
     ): number {
@@ -178,7 +179,7 @@ export abstract class DroidReadingEvaluator {
 
         // Arbitrary curve for the base value preempt difficulty should have as approach rate increases.
         // https://www.desmos.com/calculator/c175335a71
-        let preemptDifficulty =
+        const preemptDifficulty =
             Math.pow(
                 (this.preemptStartingPoint -
                     preempt +
@@ -187,9 +188,25 @@ export abstract class DroidReadingEvaluator {
                 powerFactor,
             ) / this.preemptBalancingFactor;
 
-        preemptDifficulty *= constantAngleNerfFactor * velocity;
+        // Velocity bonus, as harder patterns are harder to read
+        const velocityFactor =
+            (current.jumpDistance / current.strainTime) *
+            this.highBpmBonus(current.strainTime) *
+            10;
 
-        return preemptDifficulty;
+        // Diminishing returns on preempt difficulty above the velocity baseline,
+        // to limit easy maps with extremely high AR.
+        const excess = preemptDifficulty - velocityFactor;
+        const baseDifficulty =
+            excess > 0
+                ? velocityFactor + Math.log(1 + excess)
+                : preemptDifficulty;
+
+        // Apply multipliers to inherent difficulty and velocity factor.
+        const difficulty =
+            25 * baseDifficulty + 0.06 * velocityFactor * preemptDifficulty;
+
+        return difficulty * constantAngleNerfFactor;
     }
 
     /**

@@ -268,7 +268,7 @@ export class OsuDifficultyCalculator extends DifficultyCalculator<
     }
 
     private calculateAimDifficultyRating(difficultyValue: number): number {
-        return Math.pow(difficultyValue, 0.63) * 0.02275;
+        return Math.pow(difficultyValue, 0.64) * 0.02105;
     }
 
     private calculateDifficultyRating(difficultyValue: number): number {

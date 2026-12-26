@@ -21,9 +21,9 @@ import { DroidSpinnerEvaluator } from "../../evaluators/droid/DroidSpinnerEvalua
 export class DroidAim extends VariableLengthStrainSkill {
     private currentStrain = 0;
 
-    private readonly skillMultiplierSnap = 78.3;
-    private readonly skillMultiplierAgility = 32.5;
-    private readonly skillMultiplierFlow = 260;
+    private readonly skillMultiplierSnap = 83.5;
+    private readonly skillMultiplierAgility = 39.9;
+    private readonly skillMultiplierFlow = 261;
     private readonly skillMultiplierSpinner = 1.8;
     private readonly skillMultiplierTotal = 1.18;
     private readonly combinedSnapNormExponent = 1.5;
@@ -331,7 +331,7 @@ export class DroidAim extends VariableLengthStrainSkill {
 
     private invertRatingSummation(rating: number, exponent: number): number {
         return (
-            Math.pow(0.02275 * Math.pow(10, 0.63), (exponent - 1) / 0.63) *
+            Math.pow(0.02105 * Math.pow(10, 0.64), (exponent - 1) / 0.64) *
             Math.pow(rating, exponent)
         );
     }

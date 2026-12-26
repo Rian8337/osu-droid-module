@@ -15,6 +15,7 @@ export abstract class OsuReadingEvaluator {
     private static readonly hiddenMultiplier = 0.28;
     private static readonly densityMultiplier = 2.4;
     private static readonly densityDifficultyBase = 2.5;
+    private static readonly preemptMultiplier = 227;
     private static readonly preemptBalancingFactor = 140000;
     private static readonly preemptStartingPoint = 500; // AR 9.66 in milliseconds
     private static readonly minimumAngleRelevancyTime = 2000; // 2 seconds
@@ -51,7 +52,7 @@ export abstract class OsuReadingEvaluator {
         const constantAngleNerfFactor =
             this.getConstantAngleNerfFactor(current);
 
-        const noteDensityDifficulty = this.calculateDensityDifficulty(
+        let noteDensityDifficulty = this.calculateDensityDifficulty(
             next,
             distanceInfluenceThreshold,
             velocity,
@@ -60,7 +61,9 @@ export abstract class OsuReadingEvaluator {
             currentVisibleObjectDensity,
         );
 
-        const hiddenDifficulty = this.calculateHiddenDifficulty(
+        noteDensityDifficulty *= this.highBpmBonus(current.strainTime);
+
+        let hiddenDifficulty = this.calculateHiddenDifficulty(
             current,
             mods,
             pastObjectDifficultyInfluence,
@@ -69,23 +72,20 @@ export abstract class OsuReadingEvaluator {
             constantAngleNerfFactor,
         );
 
+        hiddenDifficulty *= this.highBpmBonus(current.strainTime);
+
         const preemptDifficulty = this.calculatePreemptDifficulty(
-            velocity,
+            current,
             constantAngleNerfFactor,
             current.timePreempt,
         );
 
-        let difficulty = MathUtils.norm(
+        return MathUtils.norm(
             1.5,
             preemptDifficulty,
             hiddenDifficulty,
             noteDensityDifficulty,
         );
-
-        // Having less time to process information is harder.
-        difficulty *= this.highBpmBonus(current.strainTime);
-
-        return difficulty;
     }
 
     /**
@@ -149,13 +149,13 @@ export abstract class OsuReadingEvaluator {
      * - how many milliseconds elapse between the approach circle appearing and touching the inner circle.
      */
     private static calculatePreemptDifficulty(
-        velocity: number,
+        current: OsuDifficultyHitObject,
         constantAngleNerfFactor: number,
         preempt: number,
     ): number {
         // Arbitrary curve for the base value preempt difficulty should have as approach rate increases.
         // https://www.desmos.com/calculator/c175335a71
-        let preemptDifficulty =
+        const preemptDifficulty =
             Math.pow(
                 (this.preemptStartingPoint -
                     preempt +
@@ -164,9 +164,25 @@ export abstract class OsuReadingEvaluator {
                 2.5,
             ) / this.preemptBalancingFactor;
 
-        preemptDifficulty *= constantAngleNerfFactor * velocity;
+        // Velocity bonus, as harder patterns are harder to read
+        const velocityFactor =
+            (current.jumpDistance / current.strainTime) *
+            this.highBpmBonus(current.strainTime) *
+            10;
 
-        return preemptDifficulty;
+        // Diminishing returns on preempt difficulty above the velocity baseline,
+        // to limit easy maps with extremely high AR.
+        const excess = preemptDifficulty - velocityFactor;
+        const baseDifficulty =
+            excess > 0
+                ? velocityFactor + Math.log(1 + excess)
+                : preemptDifficulty;
+
+        // Apply multipliers to inherent difficulty and velocity factor.
+        const difficulty =
+            25 * baseDifficulty + 0.06 * velocityFactor * preemptDifficulty;
+
+        return difficulty * constantAngleNerfFactor;
     }
 
     /**

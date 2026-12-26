@@ -23,9 +23,9 @@ import { OsuSpinnerEvaluator } from "../../evaluators/osu/OsuSpinnerEvaluator";
 export class OsuAim extends VariableLengthStrainSkill {
     private currentStrain = 0;
 
-    private readonly skillMultiplierSnap = 78.3;
-    private readonly skillMultiplierAgility = 32.5;
-    private readonly skillMultiplierFlow = 260;
+    private readonly skillMultiplierSnap = 83.5;
+    private readonly skillMultiplierAgility = 39.9;
+    private readonly skillMultiplierFlow = 261;
     private readonly skillMultiplierSpinner = 22;
     private readonly skillMultiplierTotal = 1.18;
     private readonly combinedSnapNormExponent = 1.5;

@@ -74,7 +74,7 @@ export abstract class DroidFlowAimEvaluator {
 
         // The final velocity is being raised to a power because flow difficulty scales harder with both high
         // distance and time, and we want to account for that.
-        flowDifficulty = Math.pow(flowDifficulty, 1.35);
+        flowDifficulty = Math.pow(flowDifficulty, 1.32);
 
         flowDifficulty += current.smallCircleBonus * 0.9;
 

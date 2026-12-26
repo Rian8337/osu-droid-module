@@ -6,12 +6,12 @@ import { OsuDifficultyHitObject } from "../../preprocessing/OsuDifficultyHitObje
  * An evaluator for calculating osu!standard snap aim difficulty.
  */
 export abstract class OsuSnapAimEvaluator {
-    private static readonly wideAngleMultiplier = 2.2;
+    private static readonly wideAngleMultiplier = 2.1;
     private static readonly wideAngleObjectRepetitionNerf = 0.55;
     // Rescale velocity for the wide angle bonus.
     private static readonly wideAngleTimeScale = 1.2;
-    private static readonly sliderMultiplier = 1.35;
-    private static readonly velocityChangeMultiplier = 0.85;
+    private static readonly sliderMultiplier = 1.3;
+    private static readonly velocityChangeMultiplier = 0.8;
 
     private static readonly angleRepetitionNoteLimit = 6;
     private static readonly maximumRepetitionNerf = 0.18;
@@ -83,7 +83,7 @@ export abstract class OsuSnapAimEvaluator {
         }
 
         // Apply high circle size bonus.
-        strain += current.smallCircleBonus * 3.25;
+        strain += current.smallCircleBonus * 2.3;
 
         strain *= this.highBpmBonus(current.strainTime);
 
@@ -292,7 +292,7 @@ export abstract class OsuSnapAimEvaluator {
     }
 
     private static highBpmBonus(ms: number): number {
-        return 1 / (1 - Math.pow(0.03, Math.pow(ms / 1000, 0.65)));
+        return 1 / (1 - Math.pow(0.03, Math.pow(ms / 1000, 0.6)));
     }
 
     private static calculateVectorAngleRepetition(

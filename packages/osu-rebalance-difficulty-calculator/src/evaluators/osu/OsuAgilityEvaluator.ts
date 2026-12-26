@@ -54,8 +54,8 @@ export abstract class OsuAgilityEvaluator {
         );
 
         let difficulty =
-            ((1 + angleSwitchingBonus) * 10_000_000) /
-            Math.pow(combinedDelta, 3.1);
+            ((1 + angleSwitchingBonus) * 20_000_000) /
+            Math.pow(combinedDelta, 3.3);
 
         difficulty += current.smallCircleBonus * 5;
 

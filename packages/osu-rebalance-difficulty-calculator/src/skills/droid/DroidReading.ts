@@ -13,10 +13,12 @@ import { DroidDifficultyHitObject } from "../../preprocessing/DroidDifficultyHit
  * Represents the skill required to read every object in the beatmap.
  */
 export class DroidReading extends HarmonicSkill {
+    protected override readonly harmonicScale = 4;
+
     private currentDifficulty = 0;
     private firstObjectStartTime: number | null = null;
 
-    private readonly skillMultiplier = 2.5;
+    private readonly skillMultiplier = 2.24;
     private readonly difficultyDecayBase = 0.8;
 
     /**
