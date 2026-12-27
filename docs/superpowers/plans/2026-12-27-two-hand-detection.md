@@ -128,9 +128,9 @@ test("Keeps the `maxSections` hardest sections in beatmap order", () => {
 
 Rules, with times in replay time:
 - Return `null` for misses, spinners, and sliders whose `ReplayRules.createForVersion(version).evaluateSliderHeadHit(...)` gives `wasHitInWindow: false`. The hit time is `startTime + accuracy`, or `hitTime` of that evaluation for sliders.
-- A touch covers the object if it went down no later than 2 ms after the hit, had not ended before it, and was within `radius * 1.15` of `stackedPosition`.
+- A touch covers the object if it went down no later than the hit, or no later than 20 ms after the hit when no touch covers it otherwise, had not ended before it, and was within `radius * 1.15` of `stackedPosition`.
 - Take the position from `CursorData.nonUpPositionAt(Math.max(hitTime, group.startTime))`, with y flipped (`Playfield.baseSize.y - y`) for Hard Rock as `ThreeFingerChecker` does.
-- If several touches cover it, prefer: the previous object's aiming touch, then one that was down before the pressing touch, then the nearest. The pressing touch is the one with the latest down event on any cursor up to 2 ms after the hit.
+- If several touches cover it, prefer: the previous object's aiming touch, then one that was down before the pressing touch, then the nearest. The pressing touch is the one with the latest down event on any cursor within the same limit.
 - A `null` entry clears the "previous object's aiming touch".
 
 - [ ] **Step 1: Write the failing tests.** Each asserts the `cursorIndex` list from `find()`:
@@ -177,17 +177,16 @@ Likelihood of object `i`, in this order:
 1. `null` if it or the previous object has no aiming touch.
 2. `0` if the previous `stackedEndPosition` is within `3 * radius` of its `stackedPosition`. The other cases are "jumps".
 3. `0` if both objects have the same touch.
-4. Different cursor index: `1` if genuine, otherwise `0.1`. Take whichever of the two touches has the higher cursor index. The change is genuine if, when that touch went down, another aiming touch from `touches` on a lower cursor index was down.
-5. Same cursor index, new touch. The surrounding jumps are up to 8 before and 8 after it, itself excluded.
-   - `0.9 * MathUtils.smoothstep(ratio, 0.4, 0.6)` if that is above 0, where `ratio` is the share of genuine changes among at least 4 surrounding jumps.
-   - Otherwise `0` if at least 35% of the surrounding jumps with a new touch have a flick, out of at least 4.
-   - Otherwise `null`.
+4. Different cursor index: `1` if genuine. The change is genuine if both touches were down at the same time. If not, take whichever of the two touches has the higher cursor index: the change is genuine if, when that touch went down, another aiming touch from `touches` on a lower cursor index was down.
+5. Any other new touch: the same cursor index, or a shifted one (a change that is not genuine). The surrounding jumps are up to 8 before and 8 after it, itself excluded.
+   - `null` unless at least 35% of the surrounding jumps with a new touch have a flick, out of at least 4. Jumps that start from a slider are left out, since following a slider can look like a flick.
+   - Otherwise `0.9 * MathUtils.smoothstep(ratio, 0.4, 0.6)`, where `ratio` is the share of genuine changes among at least 4 surrounding jumps, and at least `0.1` for a shifted index.
 
 A flick: over the last 40 ms of real time before the last recorded position of the touch (so multiplied by `speedMultiplier`, and not before the touch started), it moved more than `0.3 * radius` along the direction from the previous `stackedEndPosition` to the current `stackedPosition`. The up event has no position.
 
 The 0.4 to 0.6 range sits in the gap the data shows between 37% and 63%.
 
-Index: each object in a section weighs `sumStrain / (lastObjectIndex - firstObjectIndex + 1)`; objects outside sections weigh nothing. The index is `sum(weight * likelihood) / sum(weight)` over objects whose likelihood is not `null`. It is `1` if those objects hold less than half of the total weight, or if the total is 0.
+Index: each object in a section weighs `sumStrain / (lastObjectIndex - firstObjectIndex + 1)`; objects outside sections weigh nothing. The index is `sum(weight * likelihood) / sum(weight)`, where a `null` likelihood counts as 1. It is `1` if the total is 0, or if a section ends past the last object.
 
 All these numbers are starting values, so make them named constants with a comment saying they still need tuning.
 
@@ -203,7 +202,9 @@ All these numbers are starting values, so make them named constants with a comme
 | Some jumps without a flick | 12 objects hopping with flicks, except from object 5 | first `null`, the rest 0 |
 | Alternating fingers | 10 objects, cursors 0, 1, 0, 1, ... each held into the next press | first `null`, the rest 1 |
 | Shifted index | Cursor 1 hops objects 0 to 4, cursor 0 hops 5 to 9, no overlap, with flicks | above 0 and below 0.5 at object 5, 0 at the others after the first |
-| Same index among frequent changes | 12 objects alternating, except object 6 is a new touch with object 5's index | above 0 and below 1 at object 6 |
+| Shifted index without flicks | The same, without flicks | all `null` |
+| Same index among frequent changes | 12 objects alternating with flicks, except object 6 is a new touch with object 5's index | above 0.5 and below 1 at object 6 |
+| The same, without flicks | The same, without flicks | `null` at object 6 |
 | Close objects | 10 objects 1 radius apart, alternating fingers | first `null`, the rest 0 |
 | Missing touch | 5 objects, one touch, none at object 2 | `[null, 0, null, null, 0]` |
 
@@ -214,8 +215,8 @@ All these numbers are starting values, so make them named constants with a comme
 | Weighted by difficulty | 1 to 1, 0.75; 3 to 3, 0.25 | `[null, 1, 0, 0]` | 0.75 |
 | Spread evenly in a section | 0 to 3, 2 | `[1, 0, 0, 1]` | 0.5 |
 | Objects outside sections are ignored | 0 to 1, 1 | `[0, 0, 1, 1]` | 0 |
-| Mostly measured | 0 to 9, 10 | `null`, then nine 0 | 0 |
-| Barely measured | 0 to 9, 10 | nine `null`, then 0 | 1 |
+| Unknown objects count as two hands | 0 to 3, 4 | `null`, then three 0 | 0.25 |
+| Sections of another beatmap | 0 to 8, 9 | six 0 | 1 |
 | Nothing measured | 0 to 1, 1 | `[null, null]` | 1 |
 | No sections | none | `[0, 0]` | 1 |
 
@@ -247,7 +248,7 @@ All these numbers are starting values, so make them named constants with a comme
 
 Return `{ twoHandIndex: 1, likelihoods: [] }` when `difficultAimSections` is undefined, `replayVersion < ReplayVersions.oldestPlayable`, or the object counts of the beatmap and replay differ.
 
-- [ ] **Step 1: Write the failing tests** with `createReplay` and one section covering every object. These cover the whole path from cursor data to index; the rules themselves are tested in Tasks 2 and 3.
+- [ ] **Step 1: Write the failing tests** with `createReplay` and one section covering every object except the first, which has no jump to judge. These cover the whole path from cursor data to index; the rules themselves are tested in Tasks 2 and 3.
 
 | Test name | Setup | Expected |
 | --- | --- | --- |
@@ -278,9 +279,9 @@ Return `{ twoHandIndex: 1, likelihoods: [] }` when `difficultAimSections` is und
 - [ ] **Step 2: Compare with the spec's measurements.** Expected:
   - all 74 replays run without errors; list any that could not be measured and why
   - `difficultAimSections` is at most 7 KB as JSON for every map
-  - the 19 dragging replays have an index of 0, unless they could not be measured
-  - the 5 replays labelled `one-hand` in the manifest have an index of 0
-  - the 11 replays with 63% to 82% index changes have the 11 highest indexes among measured replays
+  - the 19 dragging replays have an index near 0
+  - the 5 replays labelled `one-hand` in the manifest score below all 11 replays with 63% to 82% index changes
+  - hiding the index changes of those 11 replays does not noticeably lower their index
 
 If one of these fails, find out why before changing any constant, and report it.
 

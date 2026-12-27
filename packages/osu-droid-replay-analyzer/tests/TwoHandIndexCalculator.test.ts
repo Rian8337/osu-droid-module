@@ -43,23 +43,13 @@ describe("Test weighing likelihoods into a two-hand index", () => {
         ).toBe(0);
     });
 
-    test("Unknown objects are left out", () => {
+    test("Unknown objects count as two hands", () => {
         expect(
             TwoHandIndexCalculator.calculate(
-                [createSection(0, 9, 10)],
-                [null, ...new Array<number>(9).fill(0)],
+                [createSection(0, 3, 4)],
+                [null, 0, 0, 0],
             ),
-        ).toBe(0);
-    });
-
-    test("The index is 1 when it could not be measured", () => {
-        // Barely any of the weight is known.
-        expect(
-            TwoHandIndexCalculator.calculate(
-                [createSection(0, 9, 10)],
-                [...new Array<null>(9).fill(null), 0],
-            ),
-        ).toBe(1);
+        ).toBeCloseTo(0.25);
 
         expect(
             TwoHandIndexCalculator.calculate(
@@ -67,7 +57,18 @@ describe("Test weighing likelihoods into a two-hand index", () => {
                 [null, null],
             ),
         ).toBe(1);
+    });
 
+    test("The index is 1 when the sections are of another beatmap", () => {
+        expect(
+            TwoHandIndexCalculator.calculate(
+                [createSection(0, 8, 9)],
+                new Array<number>(6).fill(0),
+            ),
+        ).toBe(1);
+    });
+
+    test("The index is 1 without sections", () => {
         expect(TwoHandIndexCalculator.calculate([], [0, 0])).toBe(1);
     });
 });

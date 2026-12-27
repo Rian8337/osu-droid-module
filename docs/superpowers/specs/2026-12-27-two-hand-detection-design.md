@@ -55,18 +55,19 @@ A single finger has to lift before it can press again, and Android then normally
 | --- | --- |
 | Same touch moves across | 0 |
 | Objects too close together to need a second finger | 0 |
-| New touch, different index | High |
-| New touch, different index, but the lower index was held by a touch that aimed nothing (a resting or tapping finger shifted the index) | Low |
-| New touch, same index, index changes are frequent among the jumps around it | High |
-| New touch, same index, flicks are frequent among the jumps around it | 0 |
-| New touch, same index, neither is frequent | None; left out of the index |
-| No aiming touch found | None; left out of the index |
+| New touch, different index | 1 |
+| New touch, different index, but the lower index was held by a touch that aimed nothing (a resting or tapping finger shifted the index), flicks are frequent among the jumps around it | Low |
+| New touch, same index, flicks are frequent among the jumps around it | 0, rising to high as index changes around it become frequent |
+| New touch, same or shifted index, flicks are not frequent around it | Unknown; counts as 1 |
+| No aiming touch found | Unknown; counts as 1 |
+
+Two aiming touches that are down at the same time are always a genuine index change, never a shifted one.
 
 The same index does not prove one finger: two hands that never overlap both get index 0. So one-handed play needs evidence too, or two-handed players could get the higher one-hand rating by avoiding overlap.
 
-That evidence is the *flick*. A single finger has to travel to the next object itself, so it often already moves toward it while lifting. When a second finger takes over, the first one has no reason to. Flicks are only evidence *for* one finger: some one-finger replays have few of them, so a missing flick never raises the likelihood. Both signals are judged over the surrounding jumps, since a single jump says little.
+That evidence is the *flick*. A single finger has to travel to the next object itself, so it often already moves toward it while lifting. When a second finger takes over, the first one has no reason to. Flicks are only evidence *for* one finger: some one-finger replays have few of them, so a missing flick makes a jump unknown rather than proving two hands. Flicks after a slider are ignored, since following the slider can look like one. Both signals are judged over the surrounding jumps, since a single jump says little.
 
-Jumps without either kind of evidence are unknown. If too much of a replay is unknown, its index stays at the default of 1. One-finger players who rarely flick can therefore miss the one-hand rating, but never lose anything.
+**Anything uncertain counts as two hands**, because an index below 1 will raise a score's rating. One-finger players who rarely flick can therefore miss part of the one-hand rating, but never lose anything.
 
 ### Aim weights
 
@@ -92,7 +93,7 @@ Attributes cached before this change have no sections. The checker then returns 
 
 ### Index
 
-The index is the weighted average of the likelihoods. It defaults to 1 whenever it could not be measured: the replay cannot be matched to the beatmap, the attributes have no aim sections, or objects with a likelihood make up less than half of the aim weight. At an index of 1 a score is rated as two-handed, which is today's value, so an unmeasured score keeps its current value, and consumers can store the index as a plain number that defaults to 1. The cost is that a stored 1 does not say whether the score was two-handed or never measured. Both are rated the same.
+The index is the weighted average of the likelihoods, with unknown objects counting as 1. Leaving them out instead would let objects that are too close together to need a second finger, which score 0, decide the index of a replay whose jumps are all unknown. The index defaults to 1 whenever it could not be measured: the replay cannot be matched to the beatmap, or the attributes have no aim sections or belong to another version of the beatmap. At an index of 1 a score is rated as two-handed, which is today's value, so an unmeasured score keeps its current value, and consumers can store the index as a plain number that defaults to 1. The cost is that a stored 1 does not say whether the score was two-handed or never measured. Both are rated the same.
 
 ### One-hand difficulty (later work)
 
@@ -151,8 +152,8 @@ Flicks, measured over the last 40 ms before a touch lifts, on 74 replays includi
 
 - **Direction:** when the index changes in the 11 replays above, the movement is unrelated to the direction of the next object (average cosine 0.01). In the 5 known one-handed replays it is 0.96, and in the other hopping replays 0.87.
 - **Known one-handed replays:** at most 0.1% of jumps change index. 12% to 63% have a flick, against 6% to 21% in the 11 two-finger replays, so a low share proves nothing.
-- **Threshold of 35%:** all 5 known one-handed replays get an index of 0.
-- **Hidden overlap:** treating every index change in the 11 replays as the same index leaves 10 of them unmeasured, with an index of 1. Without flicks, all 11 would get 0.
+- **Index with a threshold of 35%:** 0.08 to 0.35 in the 5 known one-handed replays, 0 to 0.15 in the 19 dragging ones, and 0.47 to 0.85 in the 11 two-finger ones. The known one-handed replays are not at 0 because their unknown jumps count as two hands.
+- **Hidden overlap:** treating every index change in the 11 replays as the same index gives 0.47 to 0.84, almost the same as before, so avoiding overlap gains nothing.
 
 Three cautions:
 

@@ -6,7 +6,7 @@ export interface TwoHandInformation {
      * How much of the aim was likely done with two hands or two fingers, from 0 (one finger) to 1 (two hands). More
      * difficult objects count more.
      *
-     * This is also 1 if it could not be measured.
+     * Objects whose likelihood is unknown count as aimed with two hands, so this is 1 if nothing could be measured.
      */
     readonly twoHandIndex: number;
 

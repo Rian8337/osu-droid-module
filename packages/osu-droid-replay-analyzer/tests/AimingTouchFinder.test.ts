@@ -140,6 +140,58 @@ describe("Test finding the touch that aimed each object", () => {
         ).toEqual([0, 0]);
     });
 
+    test("The touch that hit an object can be recorded slightly after the hit", () => {
+        expect(
+            findCursors({
+                positions: positions.slice(0, 1),
+                touches: [
+                    createTap(
+                        0,
+                        1000 + AimingTouchFinder.lateDownTolerance,
+                        100,
+                        100,
+                    ),
+                ],
+            }),
+        ).toEqual([0]);
+    });
+
+    test("Touches that start long after the hit are not used", () => {
+        expect(
+            findCursors({
+                positions: positions.slice(0, 1),
+                touches: [createTap(0, 1100, 100, 100)],
+            }),
+        ).toEqual([null]);
+    });
+
+    test("A touch on the object is preferred over one that starts after the hit", () => {
+        const late = 1000 + AimingTouchFinder.lateDownTolerance / 2;
+
+        // The same finger already presses the next object.
+        expect(
+            find({
+                positions: positions.slice(0, 1),
+                touches: [
+                    { cursor: 0, path: [[995, 100, 100]], up: 1001 },
+                    createTap(0, late, 300, 100),
+                ],
+            }).map((t) => t?.group.startTime),
+        ).toEqual([995]);
+
+        // Cursor 1 taps on top of cursor 0, after which another finger already presses the next object.
+        expect(
+            findCursors({
+                positions: positions.slice(0, 1),
+                touches: [
+                    { cursor: 0, path: [[900, 110, 100]], up: 1100 },
+                    createTap(1, 1000, 100, 100),
+                    createTap(2, late, 300, 100),
+                ],
+            }),
+        ).toEqual([0]);
+    });
+
     test("Released touches are not used", () => {
         expect(
             findCursors({

@@ -2,6 +2,7 @@ import {
     DroidPlayableBeatmap,
     MathUtils,
     PlaceableHitObject,
+    Slider,
     Utils,
 } from "@rian8337/osu-base";
 import { FlickDetector } from "./FlickDetector";
@@ -47,9 +48,9 @@ interface Jump {
     readonly transition: Transition;
 
     /**
-     * Whether the finger that aimed the first object flicked toward the second object.
+     * Whether the finger that aimed the first object flicked toward the second object, or `null` if that cannot be told.
      */
-    readonly isFlick: boolean;
+    readonly isFlick: boolean | null;
 }
 
 /**
@@ -154,11 +155,16 @@ export class TwoHandLikelihoodCalculator {
             jumps.push({
                 objectIndex: i,
                 transition: this.getTransition(previousTouch, currentTouch),
-                isFlick: this.flickDetector.isFlick(
-                    objects[i - 1],
-                    objects[i],
-                    previousTouch,
-                ),
+                // A finger that follows a slider moves along it until the end. That can be toward the next object, no
+                // matter which finger aims it.
+                isFlick:
+                    objects[i - 1] instanceof Slider
+                        ? null
+                        : this.flickDetector.isFlick(
+                              objects[i - 1],
+                              objects[i],
+                              previousTouch,
+                          ),
             });
         }
 
@@ -191,6 +197,11 @@ export class TwoHandLikelihoodCalculator {
             return Transition.SameIndex;
         }
 
+        // One finger cannot make two touches at once.
+        if (this.areOverlapping(previous, current)) {
+            return Transition.ChangedIndex;
+        }
+
         // The touch with the higher index only got it because every lower index was in use when it started.
         // If a finger that aims was using one of them, there are two aiming fingers.
         // Otherwise, it was a resting or tapping finger.
@@ -200,6 +211,14 @@ export class TwoHandLikelihoodCalculator {
         return this.wasLowerIndexAiming(higher)
             ? Transition.ChangedIndex
             : Transition.ShiftedIndex;
+    }
+
+    private areOverlapping(a: AimingTouch, b: AimingTouch): boolean {
+        // A touch without an up event was held until the end of the replay.
+        const aEnd = a.group.up?.time ?? Number.POSITIVE_INFINITY;
+        const bEnd = b.group.up?.time ?? Number.POSITIVE_INFINITY;
+
+        return a.group.startTime < bEnd && b.group.startTime < aEnd;
     }
 
     /**
@@ -243,9 +262,6 @@ export class TwoHandLikelihoodCalculator {
 
             case Transition.ChangedIndex:
                 return 1;
-
-            case Transition.ShiftedIndex:
-                return shiftedIndexLikelihood;
         }
 
         const surrounding = [
@@ -253,31 +269,36 @@ export class TwoHandLikelihoodCalculator {
             ...jumps.slice(index + 1, index + 1 + surroundingJumps),
         ];
 
-        // Look for a second finger first, as two fingers can also flick by chance.
+        // Any other jump needs evidence of one finger. Without it, the jump is unknown.
+        // A finger that is dragged to the next object is not lifted, so it cannot flick.
+        const flickShare = this.getShare(
+            surrounding.filter(
+                (j) => j.transition !== Transition.Drag && j.isFlick !== null,
+            ),
+            (j) => j.isFlick === true,
+        );
+
+        if (flickShare < minFlickShare) {
+            return null;
+        }
+
+        // Two fingers can also flick by chance, so flicks do not outweigh frequent changes of index.
         const changedIndexShare = this.getShare(
             surrounding,
             (j) => j.transition === Transition.ChangedIndex,
         );
 
-        const likelihood =
+        return Math.max(
+            jumps[index].transition === Transition.ShiftedIndex
+                ? shiftedIndexLikelihood
+                : 0,
             maxSameIndexLikelihood *
-            MathUtils.smoothstep(
-                changedIndexShare,
-                minChangedIndexShare,
-                maxChangedIndexShare,
-            );
-
-        if (likelihood > 0) {
-            return likelihood;
-        }
-
-        // A finger that is dragged to the next object is not lifted, so it cannot flick.
-        const flickShare = this.getShare(
-            surrounding.filter((j) => j.transition !== Transition.Drag),
-            (j) => j.isFlick,
+                MathUtils.smoothstep(
+                    changedIndexShare,
+                    minChangedIndexShare,
+                    maxChangedIndexShare,
+                ),
         );
-
-        return flickShare >= minFlickShare ? 0 : null;
     }
 
     /**

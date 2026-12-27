@@ -44,12 +44,12 @@ describe("Test two-hand check", () => {
             difficultAimSections,
         }) as unknown as IExtendedDroidDifficultyAttributes;
 
-    // All objects are equally difficult.
+    // All objects are equally difficult. The first one is left out, as there is no jump to it to judge.
     const attributes = createAttributes([
         {
-            firstObjectIndex: 0,
+            firstObjectIndex: 1,
             lastObjectIndex: objectCount - 1,
-            sumStrain: objectCount,
+            sumStrain: objectCount - 1,
         },
     ]);
 

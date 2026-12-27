@@ -36,9 +36,12 @@ export class AimingTouchFinder {
     // why only touches that were on the object are considered, and why there is no fallback to the touch that pressed
     // when there are none.
 
-    // In milliseconds. The game truncates hit offsets but rounds the times of touches, so the touch that hit an object
-    // can appear to start slightly after the hit.
-    private static readonly lateDownTolerance = 2;
+    /**
+     * How long after an object was hit a touch may start to still be considered for it, in milliseconds.
+     */
+    // The game truncates hit offsets but rounds the times of touches, so the touch that hit an object can appear to
+    // start slightly after the hit. In older replays, the touch can be recorded several milliseconds late.
+    static readonly lateDownTolerance = 20;
 
     // Some touches that hit an object are recorded slightly outside of it. This is kept small, as a larger radius would
     // start to include fingers that merely rest near the object.
@@ -77,7 +80,14 @@ export class AimingTouchFinder {
             previous =
                 hitTime === null
                     ? null
-                    : this.findTouch(object, hitTime, previous);
+                    : // Only look past the hit when needed, as a finger can already be pressing the next object by then.
+                      (this.findTouch(object, hitTime, hitTime, previous) ??
+                      this.findTouch(
+                          object,
+                          hitTime,
+                          hitTime + AimingTouchFinder.lateDownTolerance,
+                          previous,
+                      ));
 
             return previous;
         });
@@ -106,15 +116,17 @@ export class AimingTouchFinder {
         return object.startTime + objectData.accuracy;
     }
 
+    /**
+     * Finds the touch that was on an object, among touches that started no later than a given time.
+     */
     private findTouch(
         object: PlaceableHitObject,
         hitTime: number,
+        latestStartTime: number,
         previous: AimingTouch | null,
     ): AimingTouch | null {
-        const { lateDownTolerance, radiusMultiplier } = AimingTouchFinder;
-
         const position = object.stackedPosition;
-        const maxDistance = object.radius * radiusMultiplier;
+        const maxDistance = object.radius * AimingTouchFinder.radiusMultiplier;
 
         const touches: CoveringTouch[] = [];
         // When the object was pressed: the start of the latest touch, no matter where on the screen it was.
@@ -125,9 +137,7 @@ export class AimingTouchFinder {
             cursor,
         ] of this.data.cursorMovement.entries()) {
             // A cursor can only make one touch at a time, so its latest touch is the only one that can be on the object.
-            const groupIndex = cursor.lastGroupIndexAt(
-                hitTime + lateDownTolerance,
-            );
+            const groupIndex = cursor.lastGroupIndexAt(latestStartTime);
 
             if (groupIndex < 0) {
                 continue;
