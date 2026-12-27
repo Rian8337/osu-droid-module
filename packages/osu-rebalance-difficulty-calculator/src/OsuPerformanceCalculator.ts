@@ -195,14 +195,6 @@ export class OsuPerformanceCalculator extends PerformanceCalculator<
 
         let aimValue = OsuAim.difficultyToPerformance(aimDifficulty);
 
-        // Longer maps are worth more
-        let lengthBonus = 0.95 + 0.35 * Math.min(1, this.totalHits / 2000);
-        if (this.totalHits > 2000) {
-            lengthBonus += Math.log10(this.totalHits / 2000) * 0.5;
-        }
-
-        aimValue *= lengthBonus;
-
         if (this._effectiveMissCount > 0) {
             const aimEstimatedSliderBreaks =
                 this.calculateEstimatedSliderBreaks(

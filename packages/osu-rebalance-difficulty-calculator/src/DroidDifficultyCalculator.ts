@@ -1,6 +1,7 @@
 import {
     Beatmap,
     DroidPlayableBeatmap,
+    ErrorFunction,
     MathUtils,
     Mod,
     ModAutopilot,
@@ -38,6 +39,8 @@ export class DroidDifficultyCalculator extends DifficultyCalculator<
     DroidDifficultyHitObject,
     ExtendedDroidDifficultyAttributes
 > {
+    private readonly starRatingVisualAdjustmentMultiplier = 0.975;
+
     constructor() {
         super();
 
@@ -83,11 +86,20 @@ export class DroidDifficultyCalculator extends DifficultyCalculator<
                 playableBeatmap,
             );
 
-        this.populateAimAttributes(attributes, skills, objects);
+        this.populateAimAttributes(
+            attributes,
+            skills,
+            objects,
+            playableBeatmap.hitObjects.objects.length,
+        );
         this.populateTapAttributes(attributes, skills, objects);
         this.populateRhythmAttributes(attributes, skills);
         this.populateFlashlightAttributes(attributes, skills);
-        this.populateReadingAttributes(attributes, skills);
+        this.populateReadingAttributes(
+            attributes,
+            skills,
+            playableBeatmap.hitObjects.objects.length,
+        );
 
         const baseAimPerformance = DroidAim.difficultyToPerformance(
             attributes.aimDifficulty,
@@ -121,9 +133,12 @@ export class DroidDifficultyCalculator extends DifficultyCalculator<
             baseCognitionPerformance,
         );
 
-        attributes.starRating = Math.cbrt(
-            basePerformance * DroidPerformanceCalculator.finalMultiplier,
-        );
+        // We scale down star rating slightly to better match what players expect.
+        // This doesn't affect pp in any way and is purely visual.
+        attributes.starRating =
+            Math.cbrt(
+                basePerformance * DroidPerformanceCalculator.finalMultiplier,
+            ) * this.starRatingVisualAdjustmentMultiplier;
 
         return attributes;
     }
@@ -216,6 +231,7 @@ export class DroidDifficultyCalculator extends DifficultyCalculator<
         attributes: ExtendedDroidDifficultyAttributes,
         skills: Skill[],
         objects: DroidDifficultyHitObject[],
+        totalHits: number,
     ) {
         const aim = skills.find(
             (s) => s instanceof DroidAim && s.withSliders,
@@ -234,8 +250,10 @@ export class DroidDifficultyCalculator extends DifficultyCalculator<
 
         const aimDifficultyValue = aim.difficultyValue();
 
-        attributes.aimDifficulty =
-            this.calculateAimDifficultyRating(aimDifficultyValue);
+        attributes.aimDifficulty = this.calculateAimDifficultyRating(
+            aimDifficultyValue,
+            totalHits,
+        );
 
         attributes.aimDifficultSliderCount = aim.countDifficultSliders();
         attributes.aimDifficultStrainCount =
@@ -315,8 +333,14 @@ export class DroidDifficultyCalculator extends DifficultyCalculator<
 
         if (attributes.aimDifficulty > 0) {
             attributes.sliderFactor =
-                this.calculateAimDifficultyRating(aimNoSliderDifficultyValue) /
-                this.calculateAimDifficultyRating(aimDifficultyValue);
+                this.calculateAimDifficultyRating(
+                    aimNoSliderDifficultyValue,
+                    totalHits,
+                ) /
+                this.calculateAimDifficultyRating(
+                    aimDifficultyValue,
+                    totalHits,
+                );
         } else {
             attributes.sliderFactor = 1;
         }
@@ -449,6 +473,7 @@ export class DroidDifficultyCalculator extends DifficultyCalculator<
     private populateReadingAttributes(
         attributes: ExtendedDroidDifficultyAttributes,
         skills: Skill[],
+        totalHits: number,
     ) {
         const reading = skills.find((s) => s instanceof DroidReading);
 
@@ -460,20 +485,92 @@ export class DroidDifficultyCalculator extends DifficultyCalculator<
 
         const readingDifficultyValue = reading.difficultyValue();
 
-        attributes.readingDifficulty = this.calculateDifficultyRating(
+        attributes.readingDifficulty = this.calculateReadingDifficultyRating(
             readingDifficultyValue,
+            totalHits,
         );
 
         attributes.readingDifficultNoteCount =
             reading.countTopWeightedObjectDifficulties(readingDifficultyValue);
     }
 
-    private calculateAimDifficultyRating(difficultyValue: number): number {
+    private calculateAimDifficultyRating(
+        difficultyValue: number,
+        totalHits: number,
+    ): number {
+        difficultyValue *= this.calculateDeviationBasedLengthScaling(totalHits);
+
         return Math.pow(difficultyValue, 0.64) * 0.02105;
+    }
+
+    private calculateReadingDifficultyRating(
+        difficultyValue: number,
+        totalHits: number,
+    ): number {
+        // As reading is easily "bypassable" with memorization, punish for memorization.
+        difficultyValue *= Math.min(
+            1,
+            this.calculateDeviationBasedLengthScaling(totalHits, true),
+        );
+
+        return this.calculateDifficultyRating(difficultyValue);
     }
 
     private calculateDifficultyRating(difficultyValue: number): number {
         return Math.sqrt(difficultyValue) * 0.0675;
+    }
+
+    /**
+     * Calculates the object-based length scaling based on the deviation of a player for a full
+     * combo in this beatmap, taking retries into account.
+     *
+     * @param objectCount The amount of objects to be considered. Defaults to the amount of
+     * objects in this beatmap.
+     * @param punishForMemorization Whether to punish the deviation for memorization. Defaults to `false`.
+     */
+    private calculateDeviationBasedLengthScaling(
+        objectCount: number,
+        punishForMemorization = false,
+    ): number {
+        // Assume a sample proportion of hits for a full combo to be `(n - 0.5) / n` due to
+        // continuity correction, where `n` is the object count.
+        const calculateProportion = (notes: number): number =>
+            (notes - 0.5) / notes;
+
+        // Keeping `x` notes as the benchmark, assume that a player will retry a beatmap
+        // `max(1, x/n)` times relative to an `x`-note beatmap.
+        const benchmarkNotes = 700;
+
+        // Calculate the proportion equivalent to the bottom half of retry count percentile of
+        // scores and take it as the player's "real" proportion.
+        const retryProportion = (
+            proportion: number,
+            notes: number,
+            tries: number,
+        ) =>
+            proportion +
+            Math.sqrt((2 * proportion * (1 - proportion)) / notes) *
+                ErrorFunction.erfInv(1 / tries - 1);
+
+        // Using the proportion, we calculate the deviation based off that proportion and again
+        // compared to the hit deviation for proportion `(n - 0.5) / n`.
+        let multiplier = Math.max(
+            0,
+            ErrorFunction.erfInv(
+                retryProportion(
+                    calculateProportion(objectCount),
+                    objectCount,
+                    Math.max(1, benchmarkNotes / objectCount),
+                ),
+            ) / ErrorFunction.erfInv(calculateProportion(benchmarkNotes)) || 0,
+        );
+
+        // Punish for memorization if needed.
+        if (punishForMemorization) {
+            multiplier *= Math.min(1, Math.sqrt(objectCount / benchmarkNotes));
+        }
+
+        return multiplier;
     }
 
     private isInstantSpinner(object: PlaceableHitObject): boolean {

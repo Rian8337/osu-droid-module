@@ -32,6 +32,8 @@ export class OsuDifficultyCalculator extends DifficultyCalculator<
     OsuDifficultyHitObject,
     OsuDifficultyAttributes
 > {
+    private readonly starRatingVisualAdjustmentMultiplier = 0.975;
+
     constructor() {
         super();
 
@@ -53,8 +55,9 @@ export class OsuDifficultyCalculator extends DifficultyCalculator<
         skills: Skill[],
     ): OsuDifficultyAttributes {
         const attributes = new OsuDifficultyAttributes();
+        const totalHits = playableBeatmap.hitObjects.objects.length;
 
-        if (playableBeatmap.hitObjects.objects.length === 0) {
+        if (totalHits === 0) {
             return attributes;
         }
 
@@ -92,7 +95,12 @@ export class OsuDifficultyCalculator extends DifficultyCalculator<
             aimDifficultyValue > 0
                 ? this.calculateAimDifficultyRating(
                       aimNoSliderDifficultyValue,
-                  ) / this.calculateAimDifficultyRating(aimDifficultyValue)
+                      totalHits,
+                  ) /
+                  this.calculateAimDifficultyRating(
+                      aimDifficultyValue,
+                      totalHits,
+                  )
                 : 1;
 
         const aimNoSliderTopWeightedSliderCount =
@@ -138,8 +146,10 @@ export class OsuDifficultyCalculator extends DifficultyCalculator<
             ) ?? 0;
 
         // Final rating
-        attributes.aimDifficulty =
-            this.calculateAimDifficultyRating(aimDifficultyValue);
+        attributes.aimDifficulty = this.calculateAimDifficultyRating(
+            aimDifficultyValue,
+            totalHits,
+        );
 
         attributes.speedDifficulty =
             this.calculateDifficultyRating(speedDifficultyValue);
@@ -269,7 +279,18 @@ export class OsuDifficultyCalculator extends DifficultyCalculator<
         ];
     }
 
-    private calculateAimDifficultyRating(difficultyValue: number): number {
+    private calculateAimDifficultyRating(
+        difficultyValue: number,
+        totalHits: number,
+    ): number {
+        // Legacy length bonus. This should eventually be replaced by summation improvements.
+        // It's intentionally put here instead of the Aim skill to make sure difficult strain
+        // count (and miss penalty by extension) doesn't get affected by the length bonus.
+        difficultyValue *=
+            0.975 +
+            0.18 * Math.min(1, totalHits / 2000) +
+            (totalHits > 2000 ? Math.log10(totalHits / 2000) * 0.2 : 0);
+
         return Math.pow(difficultyValue, 0.64) * 0.02105;
     }
 
@@ -278,8 +299,12 @@ export class OsuDifficultyCalculator extends DifficultyCalculator<
     }
 
     private calculateStarRating(basePerformance: number): number {
-        return Math.cbrt(
-            basePerformance * OsuPerformanceCalculator.finalMultiplier,
+        // We scale down star rating slightly to better match what players expect.
+        // This doesn't affect pp in any way and is purely visual.
+        return (
+            Math.cbrt(
+                basePerformance * OsuPerformanceCalculator.finalMultiplier,
+            ) * this.starRatingVisualAdjustmentMultiplier
         );
     }
 
