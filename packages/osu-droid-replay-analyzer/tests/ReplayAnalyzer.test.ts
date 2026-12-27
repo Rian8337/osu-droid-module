@@ -17,6 +17,7 @@ import {
     Vector2,
 } from "@rian8337/osu-base";
 import { IExtendedDroidDifficultyAttributes } from "@rian8337/osu-difficulty-calculator";
+import { ReplayVersions } from "@rian8337/osu-droid-replay";
 import { ReplayAnalyzer, ReplayV3Data } from "../src";
 
 const replay = readFileSync(
@@ -122,7 +123,7 @@ describe("Test hit window with difficulty-adjusting mods", () => {
             maxCombo: 0,
             playerName: "",
             rank: "D",
-            replayVersion: 9,
+            replayVersion: ReplayVersions.latest,
             score: 0,
             time: new Date(0),
         });

@@ -12,6 +12,7 @@ import {
     Vector2,
 } from "@rian8337/osu-base";
 import { IExtendedDroidDifficultyAttributes } from "@rian8337/osu-difficulty-calculator";
+import { ReplayVersions } from "@rian8337/osu-droid-replay";
 import { IExtendedDroidDifficultyAttributes as IRebalanceExtendedDroidDifficultyAttributes } from "@rian8337/osu-rebalance-difficulty-calculator";
 import {
     CursorData,
@@ -98,7 +99,7 @@ describe("Test slider cheese check of nested objects passed before a late head h
     const createData = (
         accuracy: number,
         pressX: number,
-        replayVersion = 9,
+        replayVersion: number = ReplayVersions.latest,
     ) => {
         const headHitTime = sliderStartTime + accuracy;
 
