@@ -16,6 +16,7 @@ import { DroidFlashlight } from "./skills/droid/DroidFlashlight";
 import { IDroidDifficultyAttributes } from "./structures/IDroidDifficultyAttributes";
 import { IDroidPerformanceAttributes } from "./structures/IDroidPerformanceAttributes";
 import { PerformanceCalculationOptions } from "./structures/PerformanceCalculationOptions";
+import { DroidTwoHandUtils } from "./utils/DroidTwoHandUtils";
 
 /**
  * A performance points calculator that calculates performance points for osu!droid gamemode.
@@ -45,6 +46,14 @@ export class DroidPerformanceCalculator extends PerformanceCalculator<
 
     private _sliderCheesePenalty = 1;
     private _tapPenalty = 1;
+
+    /**
+     * The difficulty attributes that depend on the number of hands, blended for the score.
+     */
+    private blendedAttributes = DroidTwoHandUtils.blend(
+        this.difficultyAttributes,
+        1,
+    );
 
     private _effectiveMissCount = 0;
     private _deviation = 0;
@@ -150,6 +159,7 @@ export class DroidPerformanceCalculator extends PerformanceCalculator<
             deviation: this._deviation,
             tapDeviation: this._tapDeviation,
             sliderCheesePenalty: this._sliderCheesePenalty,
+            twoHandIndex: this.blendedAttributes.twoHandIndex,
         };
     }
 
@@ -162,6 +172,11 @@ export class DroidPerformanceCalculator extends PerformanceCalculator<
             options?.sliderCheesePenalty ?? 1,
             0,
             1,
+        );
+
+        this.blendedAttributes = DroidTwoHandUtils.blend(
+            this.difficultyAttributes,
+            options?.twoHandIndex ?? 1,
         );
 
         this._totalScore =
@@ -180,10 +195,10 @@ export class DroidPerformanceCalculator extends PerformanceCalculator<
      * Calculates the aim performance value of the beatmap.
      */
     private calculateAimValue(): number {
-        let { aimDifficulty } = this.difficultyAttributes;
+        let { aimDifficulty } = this.blendedAttributes;
 
         const { aimDifficultSliderCount, sliderFactor } =
-            this.difficultyAttributes;
+            this.blendedAttributes;
 
         if (aimDifficultSliderCount > 0) {
             let estimateImproperlyFollowedDifficultSliders: number;
@@ -226,7 +241,7 @@ export class DroidPerformanceCalculator extends PerformanceCalculator<
         if (this._effectiveMissCount > 0) {
             const aimEstimatedSliderBreaks =
                 this.calculateEstimatedSliderBreaks(
-                    this.difficultyAttributes.aimTopWeightedSliderFactor,
+                    this.blendedAttributes.aimTopWeightedSliderFactor,
                 );
 
             const relevantMissCount = Math.min(
@@ -237,7 +252,7 @@ export class DroidPerformanceCalculator extends PerformanceCalculator<
             aimValue *= Math.min(
                 this.calculateStrainBasedMissPenalty(
                     relevantMissCount,
-                    this.difficultyAttributes.aimDifficultStrainCount,
+                    this.blendedAttributes.aimDifficultStrainCount,
                 ),
                 this.proportionalMissPenalty,
             );
@@ -337,7 +352,7 @@ export class DroidPerformanceCalculator extends PerformanceCalculator<
         }
 
         let flashlightValue = DroidFlashlight.difficultyToPerformance(
-            this.difficultyAttributes.flashlightDifficulty,
+            this.blendedAttributes.flashlightDifficulty,
         );
 
         if (this._effectiveMissCount > 0) {
@@ -362,19 +377,19 @@ export class DroidPerformanceCalculator extends PerformanceCalculator<
      */
     private calculateReadingValue(): number {
         let readingValue = DroidPerformanceCalculator.difficultyToPerformance(
-            this.difficultyAttributes.readingDifficulty,
+            this.blendedAttributes.readingDifficulty,
         );
 
         if (this._effectiveMissCount > 0) {
             const aimEstimatedSliderBreaks =
                 this.calculateEstimatedSliderBreaks(
-                    this.difficultyAttributes.aimTopWeightedSliderFactor,
+                    this.blendedAttributes.aimTopWeightedSliderFactor,
                 );
 
             readingValue *= Math.min(
                 this.calculateStrainBasedMissPenalty(
                     this._effectiveMissCount + aimEstimatedSliderBreaks,
-                    this.difficultyAttributes.readingDifficultNoteCount,
+                    this.blendedAttributes.readingDifficultNoteCount,
                 ),
                 this.proportionalMissPenalty,
             );
@@ -414,7 +429,7 @@ export class DroidPerformanceCalculator extends PerformanceCalculator<
         }
 
         const aimEstimatedSliderBreaks = this.calculateEstimatedSliderBreaks(
-            this.difficultyAttributes.aimTopWeightedSliderFactor,
+            this.blendedAttributes.aimTopWeightedSliderFactor,
         );
 
         const relevantMissCount = Math.min(
@@ -675,8 +690,8 @@ export class DroidPerformanceCalculator extends PerformanceCalculator<
     private calculateMaximumComboBasedMissCount(): number {
         let missCount = this.computedAccuracy.nmiss;
         const { combo } = this;
-        const { aimTopWeightedSliderFactor, sliderCount, maxCombo } =
-            this.difficultyAttributes;
+        const { sliderCount, maxCombo } = this.difficultyAttributes;
+        const { aimTopWeightedSliderFactor } = this.blendedAttributes;
 
         if (sliderCount <= 0) {
             return missCount;
@@ -734,8 +749,8 @@ export class DroidPerformanceCalculator extends PerformanceCalculator<
     private calculateComboBasedEstimatedMissCount(): number {
         let missCount = this.computedAccuracy.nmiss;
         const { combo } = this;
-        const { aimTopWeightedSliderFactor, sliderCount, maxCombo } =
-            this.difficultyAttributes;
+        const { sliderCount, maxCombo } = this.difficultyAttributes;
+        const { aimTopWeightedSliderFactor } = this.blendedAttributes;
 
         if (sliderCount <= 0) {
             return missCount;

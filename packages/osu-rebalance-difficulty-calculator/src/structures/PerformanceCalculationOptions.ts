@@ -42,6 +42,12 @@ export interface PerformanceCalculationOptions {
     sliderCheesePenalty?: number;
 
     /**
+     * How much of the score was aimed with two hands, from 0 (one hand) to 1 (two hands). Defaults to 1. Only used when
+     * using `DroidPerformanceCalculator`.
+     */
+    twoHandIndex?: number;
+
+    /**
      * The total score achieved in the score.
      */
     totalScore?: number;

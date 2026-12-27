@@ -1,15 +1,20 @@
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import {
     Accuracy,
     BeatmapDecoder,
     ModAutopilot,
     ModFlashlight,
+    ModHidden,
     ModMap,
     ModRelax,
 } from "@rian8337/osu-base";
 import { readFileSync } from "fs";
 import { join } from "path";
-import { DroidDifficultyCalculator, DroidPerformanceCalculator } from "../src";
+import {
+    DroidDifficultyCalculator,
+    DroidPerformanceCalculator,
+    PerformanceCalculationOptions,
+} from "../src";
 
 const calculator = new DroidDifficultyCalculator();
 const beatmapPath = join(process.cwd(), "tests", "files", "beatmaps");
@@ -78,3 +83,105 @@ test.each([
         }
     },
 );
+
+describe("Test two-hand index", () => {
+    const beatmap = new BeatmapDecoder().decode(
+        readFileSync(
+            join(
+                beatmapPath,
+                "sphere - HIGH POWERED (TV Size) (Azunyan-) [POWER OVERLOAD EXPERT].osu",
+            ),
+            { encoding: "utf-8" },
+        ),
+    ).result;
+
+    // Hidden and Flashlight together make aim, flashlight and reading all differ between one and two hands.
+    const mods = new ModMap();
+    mods.set(new ModHidden());
+    mods.set(new ModFlashlight());
+
+    const attributes = calculator.calculate(beatmap, mods);
+
+    // Misses and a lost combo make the result use the strain counts and slider factors too.
+    const score: PerformanceCalculationOptions = {
+        accPercent: new Accuracy({ n100: 10, nmiss: 5 }),
+        combo: Math.floor(attributes.maxCombo * 0.8),
+    };
+
+    const calculate = (
+        from: ConstructorParameters<typeof DroidPerformanceCalculator>[0],
+        options?: PerformanceCalculationOptions,
+    ) => new DroidPerformanceCalculator(from).calculate(options);
+
+    test("The index defaults to two hands", () => {
+        const performance = calculate(attributes, score);
+
+        expect(performance.twoHandIndex).toBe(1);
+        expect(performance).toEqual(
+            calculate(attributes, { ...score, twoHandIndex: 1 }),
+        );
+    });
+
+    test("An index of 0 uses the one-hand values", () => {
+        const oneHandAttributes = {
+            ...attributes.toCacheableAttributes(),
+            ...attributes.oneHand,
+            oneHand: undefined,
+        };
+
+        expect(calculate(attributes, { ...score, twoHandIndex: 0 })).toEqual({
+            ...calculate(oneHandAttributes, score),
+            twoHandIndex: 0,
+        });
+    });
+
+    test("A lower index gives more performance points", () => {
+        const [oneHand, middle, twoHand] = [0, 0.5, 1].map((twoHandIndex) =>
+            calculate(attributes, { twoHandIndex }),
+        );
+
+        for (const key of ["total", "aim", "flashlight", "reading"] as const) {
+            expect.soft(oneHand[key], key).toBeGreaterThan(middle[key]);
+            expect.soft(middle[key], key).toBeGreaterThan(twoHand[key]);
+        }
+
+        for (const key of ["tap", "accuracy"] as const) {
+            expect.soft(oneHand[key], key).toBe(twoHand[key]);
+            expect.soft(middle[key], key).toBe(twoHand[key]);
+        }
+    });
+
+    test("Attributes without one-hand values are two-handed", () => {
+        const cachedAttributes = attributes.toCacheableAttributes();
+        delete cachedAttributes.oneHand;
+
+        expect(
+            calculate(cachedAttributes, { ...score, twoHandIndex: 0 }).total,
+        ).toBe(calculate(attributes, score).total);
+    });
+
+    test.each([0, 0.5, 1])(
+        "Cached attributes give the same result at an index of %d",
+        (twoHandIndex) => {
+            const cachedAttributes = JSON.parse(
+                JSON.stringify(attributes.toCacheableAttributes()),
+            ) as ReturnType<typeof attributes.toCacheableAttributes>;
+
+            expect(
+                calculate(cachedAttributes, { ...score, twoHandIndex }),
+            ).toEqual(calculate(attributes, { ...score, twoHandIndex }));
+        },
+    );
+
+    test("The index does not carry over to the next calculation", () => {
+        const performanceCalculator = new DroidPerformanceCalculator(
+            attributes,
+        );
+
+        performanceCalculator.calculate({ ...score, twoHandIndex: 0 });
+
+        expect(performanceCalculator.calculate(score)).toEqual(
+            calculate(attributes, score),
+        );
+    });
+});

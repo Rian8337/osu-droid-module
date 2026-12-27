@@ -48,4 +48,9 @@ export interface IDroidPerformanceAttributes extends IPerformanceAttributes {
      * The penalty used to penalize the aim performance points.
      */
     sliderCheesePenalty: number;
+
+    /**
+     * How much of the score was considered to be aimed with two hands, from 0 (one hand) to 1 (two hands).
+     */
+    twoHandIndex: number;
 }

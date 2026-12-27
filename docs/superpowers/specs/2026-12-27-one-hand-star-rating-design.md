@@ -139,4 +139,10 @@ These values change whenever the exponents are tuned, as they do with any other 
 3. Give the three skills a one-hand version, and store its results in `oneHand`.
 4. Add the blending function and the shared star rating formula.
 5. Add `twoHandIndex` to the performance calculator.
-6. Tune the exponents, starting with two-hand aim, in a separate step.
+6. Tune the exponents in a separate step.
+
+## Tuning
+
+The values without a penalty follow osu!standard, and playing by touch is considered never harder than that. So the unpenalized value is the upper limit for one-hand difficulty, and the final one-hand exponents are expected to be below 1.
+
+An exponent below 1 raises low values, so aim and flashlight can still be above that limit on easy objects. Capping them like reading fixes this, but lowers two-hand ratings a little, so its effect is measured first. After that come the exponents, starting with two-hand aim.
