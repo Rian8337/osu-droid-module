@@ -17,7 +17,7 @@
 - Attributes are cached in a database. Never add data per object to them.
 - The aiming touch is the one on the object. The touch that pressed is never used instead.
 - Two fingers of one hand count the same as two hands.
-- Document the detection for readers who do not know osu!droid. JSDoc says only what a consumer needs: what something is, its inputs and its result. Why the code does something, including the reason for each constant, goes in `//` comments next to it. Only state reasons that were checked.
+- Document the detection for readers who do not know osu!droid. JSDoc says only what a consumer needs: what something is, its inputs and its result. Why the code does something, including the reason for each constant, goes in `//` comments next to it. Only state reasons that were checked, but leave out what was measured on the local replays: those numbers change with the dataset and belong in the spec.
 - Tuning a constant must not break a unit test. Tests read limits from the class's constants, or use inputs far from any threshold and compare loosely. Exact tuned values are never asserted.
 - Packages import each other's `dist`, so build a package before testing one that depends on it.
 - Run package tests from the package directory. Check LSP diagnostics after each edit.

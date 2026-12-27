@@ -1,0 +1,294 @@
+import {
+    DroidPlayableBeatmap,
+    MathUtils,
+    PlaceableHitObject,
+    Utils,
+} from "@rian8337/osu-base";
+import { FlickDetector } from "./FlickDetector";
+import { AimingTouch } from "./structures/AimingTouch";
+
+/**
+ * How the finger that aims changed between two objects.
+ */
+enum Transition {
+    /**
+     * The same touch aimed both objects.
+     */
+    Drag,
+
+    /**
+     * A new touch with the same cursor index aimed the second object.
+     */
+    SameIndex,
+
+    /**
+     * A new touch with a different cursor index aimed the second object, because another aiming finger was down.
+     */
+    ChangedIndex,
+
+    /**
+     * A new touch with a different cursor index aimed the second object, because a finger that does not aim was down.
+     */
+    ShiftedIndex,
+}
+
+/**
+ * A movement between two objects that are far apart.
+ */
+interface Jump {
+    /**
+     * The index of the second object.
+     */
+    readonly objectIndex: number;
+
+    /**
+     * How the finger that aims changed.
+     */
+    readonly transition: Transition;
+
+    /**
+     * Whether the finger that aimed the first object flicked toward the second object.
+     */
+    readonly isFlick: boolean;
+}
+
+/**
+ * Calculates how likely it is that each object was aimed with a different finger than the object before it.
+ *
+ * Two fingers of the same hand count the same as two hands.
+ */
+export class TwoHandLikelihoodCalculator {
+    // How this works:
+    //
+    // Android gives every finger on the screen an index, and a new finger gets the lowest index that is not in use. A
+    // player who aims with one finger has to lift it before pressing the next object, which frees its index, so the
+    // next touch gets the same index again. When the index does change, something else was holding the old one.
+    //
+    // This makes a change of index strong evidence of a second finger, with one exception: a finger that merely rests
+    // on the screen, or taps on the side, also holds an index.
+    //
+    // The same index is not evidence of one finger. Two fingers that never touch the screen together also get the same
+    // index every time. These jumps are judged by the jumps around them instead, and are left unknown when those do not
+    // tell either. Assuming one finger would let players hide a second one by lifting early.
+    //
+    // All constants below are expected to be tuned.
+
+    // Relative to the radius of the object. A finger barely has to move between objects that are closer than this, so
+    // a second finger gives no advantage.
+    private static readonly minJumpDistance = 3;
+
+    // The amount of jumps to consider on each side of a jump. A single jump says little by itself.
+    private static readonly surroundingJumps = 8;
+
+    // Shares of fewer jumps than this are too unreliable.
+    private static readonly minSurroundingJumps = 4;
+
+    // Not 0, as a second aiming finger is still possible.
+    private static readonly shiftedIndexLikelihood = 0.1;
+
+    // Not 1, as the evidence only comes from other jumps.
+    private static readonly maxSameIndexLikelihood = 0.9;
+
+    // The shares of changed indexes between which the likelihood of a jump with the same index rises. Players who
+    // alternate fingers change index on most jumps, while others rarely do. The likelihood rises gradually so that
+    // one more or one less change around a jump does not flip the result.
+    private static readonly minChangedIndexShare = 0.4;
+    private static readonly maxChangedIndexShare = 0.6;
+
+    // The share of flicks from which jumps with the same index are considered to be aimed with one finger. When two
+    // fingers alternate, some jumps still look like a flick by chance, so a few flicks are not enough.
+    private static readonly minFlickShare = 0.35;
+
+    // The touches that aimed an object, grouped by cursor index and sorted by time.
+    private readonly aimingTouches: AimingTouch[][] = [];
+
+    private readonly flickDetector: FlickDetector;
+
+    /**
+     * @param beatmap The beatmap that was played, with the mods of the replay applied.
+     * @param touches The touch that aimed each object, or `null` if there is none.
+     */
+    constructor(
+        private readonly beatmap: DroidPlayableBeatmap,
+        private readonly touches: readonly (AimingTouch | null)[],
+    ) {
+        this.flickDetector = new FlickDetector(beatmap);
+
+        for (const touch of touches) {
+            if (!touch) {
+                continue;
+            }
+
+            const cursorTouches = (this.aimingTouches[touch.cursorIndex] ??=
+                []);
+
+            if (cursorTouches.at(-1)?.group !== touch.group) {
+                cursorTouches.push(touch);
+            }
+        }
+    }
+
+    /**
+     * Calculates the likelihoods.
+     *
+     * @returns The likelihood of each object from 0 to 1, or `null` if it is unknown.
+     */
+    calculate(): (number | null)[] {
+        const { objects } = this.beatmap.hitObjects;
+        const likelihoods = new Array<number | null>(objects.length).fill(null);
+        const jumps: Jump[] = [];
+
+        for (let i = 1; i < objects.length; ++i) {
+            const previousTouch = this.touches[i - 1];
+            const currentTouch = this.touches[i];
+
+            if (!previousTouch || !currentTouch) {
+                continue;
+            }
+
+            if (!this.isJump(objects[i - 1], objects[i])) {
+                likelihoods[i] = 0;
+                continue;
+            }
+
+            jumps.push({
+                objectIndex: i,
+                transition: this.getTransition(previousTouch, currentTouch),
+                isFlick: this.flickDetector.isFlick(
+                    objects[i - 1],
+                    objects[i],
+                    previousTouch,
+                ),
+            });
+        }
+
+        for (const [i, jump] of jumps.entries()) {
+            likelihoods[jump.objectIndex] = this.calculateLikelihood(jumps, i);
+        }
+
+        return likelihoods;
+    }
+
+    private isJump(
+        previous: PlaceableHitObject,
+        current: PlaceableHitObject,
+    ): boolean {
+        return (
+            previous.stackedEndPosition.getDistance(current.stackedPosition) >
+            TwoHandLikelihoodCalculator.minJumpDistance * current.radius
+        );
+    }
+
+    private getTransition(
+        previous: AimingTouch,
+        current: AimingTouch,
+    ): Transition {
+        if (previous.group === current.group) {
+            return Transition.Drag;
+        }
+
+        if (previous.cursorIndex === current.cursorIndex) {
+            return Transition.SameIndex;
+        }
+
+        // The touch with the higher index only got it because every lower index was in use when it started.
+        // If a finger that aims was using one of them, there are two aiming fingers.
+        // Otherwise, it was a resting or tapping finger.
+        const higher =
+            previous.cursorIndex > current.cursorIndex ? previous : current;
+
+        return this.wasLowerIndexAiming(higher)
+            ? Transition.ChangedIndex
+            : Transition.ShiftedIndex;
+    }
+
+    /**
+     * Determines whether a touch that aims objects held a lower index when a touch started.
+     */
+    private wasLowerIndexAiming(touch: AimingTouch): boolean {
+        const { startTime } = touch.group;
+
+        return this.aimingTouches
+            .slice(0, touch.cursorIndex)
+            .some((touches) => {
+                const { index, found } = Utils.binarySearch(
+                    touches,
+                    (t) => t.group.startTime - startTime,
+                );
+
+                const up = touches.at(found ? index : index - 1)?.group.up;
+                const hasStarted = found || index > 0;
+
+                // A touch without an up event was held until the end of the replay.
+                return hasStarted && (!up || up.time >= startTime);
+            });
+    }
+
+    private calculateLikelihood(
+        jumps: readonly Jump[],
+        index: number,
+    ): number | null {
+        const {
+            maxChangedIndexShare,
+            maxSameIndexLikelihood,
+            minChangedIndexShare,
+            minFlickShare,
+            shiftedIndexLikelihood,
+            surroundingJumps,
+        } = TwoHandLikelihoodCalculator;
+
+        switch (jumps[index].transition) {
+            case Transition.Drag:
+                return 0;
+
+            case Transition.ChangedIndex:
+                return 1;
+
+            case Transition.ShiftedIndex:
+                return shiftedIndexLikelihood;
+        }
+
+        const surrounding = [
+            ...jumps.slice(Math.max(0, index - surroundingJumps), index),
+            ...jumps.slice(index + 1, index + 1 + surroundingJumps),
+        ];
+
+        // Look for a second finger first, as two fingers can also flick by chance.
+        const changedIndexShare = this.getShare(
+            surrounding,
+            (j) => j.transition === Transition.ChangedIndex,
+        );
+
+        const likelihood =
+            maxSameIndexLikelihood *
+            MathUtils.smoothstep(
+                changedIndexShare,
+                minChangedIndexShare,
+                maxChangedIndexShare,
+            );
+
+        if (likelihood > 0) {
+            return likelihood;
+        }
+
+        // A finger that is dragged to the next object is not lifted, so it cannot flick.
+        const flickShare = this.getShare(
+            surrounding.filter((j) => j.transition !== Transition.Drag),
+            (j) => j.isFlick,
+        );
+
+        return flickShare >= minFlickShare ? 0 : null;
+    }
+
+    /**
+     * Calculates the share of jumps that meet a condition, or 0 if there are too few jumps.
+     */
+    private getShare(
+        jumps: readonly Jump[],
+        condition: (jump: Jump) => boolean,
+    ): number {
+        return jumps.length < TwoHandLikelihoodCalculator.minSurroundingJumps
+            ? 0
+            : jumps.filter(condition).length / jumps.length;
+    }
+}

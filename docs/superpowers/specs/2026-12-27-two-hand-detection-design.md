@@ -64,7 +64,7 @@ A single finger has to lift before it can press again, and Android then normally
 
 The same index does not prove one finger: two hands that never overlap both get index 0. So one-handed play needs evidence too, or two-handed players could get the higher one-hand rating by avoiding overlap.
 
-That evidence is the *flick*. A single finger has to travel to the next object itself, so it often already moves toward it while lifting. When a second finger takes over, the first one has no reason to. Flicks are only evidence *for* one finger: most hopping jumps have none, so a missing flick never raises the likelihood. Both signals are judged over the surrounding jumps, since a single jump says little.
+That evidence is the *flick*. A single finger has to travel to the next object itself, so it often already moves toward it while lifting. When a second finger takes over, the first one has no reason to. Flicks are only evidence *for* one finger: some one-finger replays have few of them, so a missing flick never raises the likelihood. Both signals are judged over the surrounding jumps, since a single jump says little.
 
 Jumps without either kind of evidence are unknown. If too much of a replay is unknown, its index stays at the default of 1. One-finger players who rarely flick can therefore miss the one-hand rating, but never lose anything.
 
@@ -149,8 +149,8 @@ Consumers that recalculate scores without rereading the replay should store the 
 
 Flicks, measured over the last 40 ms before a touch lifts, on 74 replays including 5 known one-handed ones:
 
-- **Direction:** when the index changes in the 11 replays above, the movement is unrelated to the direction of the next object (average cosine 0.01). In hopping replays it is 0.28.
-- **Known one-handed replays:** at most 0.1% of jumps change index. 12% to 60% have a flick, against 6% to 21% in the 11 two-finger replays, so a low share proves nothing.
+- **Direction:** when the index changes in the 11 replays above, the movement is unrelated to the direction of the next object (average cosine 0.01). In the 5 known one-handed replays it is 0.96, and in the other hopping replays 0.87.
+- **Known one-handed replays:** at most 0.1% of jumps change index. 12% to 63% have a flick, against 6% to 21% in the 11 two-finger replays, so a low share proves nothing.
 - **Threshold of 35%:** all 5 known one-handed replays get an index of 0.
 - **Hidden overlap:** treating every index change in the 11 replays as the same index leaves 10 of them unmeasured, with an index of 1. Without flicks, all 11 would get 0.
 

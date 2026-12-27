@@ -3,7 +3,6 @@ import {
     HitResult,
     ModHardRock,
     PlaceableHitObject,
-    Playfield,
     Slider,
     Spinner,
     Vector2,
@@ -14,6 +13,7 @@ import {
     ReplayObjectData,
     ReplayRules,
 } from "@rian8337/osu-droid-replay";
+import { CursorPositionUtils } from "../utils/CursorPositionUtils";
 import { AimingTouch } from "./structures/AimingTouch";
 
 /**
@@ -37,7 +37,7 @@ export class AimingTouchFinder {
     // when there are none.
 
     // In milliseconds. The game truncates hit offsets but rounds the times of touches, so the touch that hit an object
-    // can appear to start slightly after the hit. Without this, more than twice as many objects have no touch.
+    // can appear to start slightly after the hit.
     private static readonly lateDownTolerance = 2;
 
     // Some touches that hit an object are recorded slightly outside of it. This is kept small, as a larger radius would
@@ -171,8 +171,9 @@ export class AimingTouchFinder {
     private getPosition(cursor: CursorData, time: number): Vector2 | null {
         const position = cursor.nonUpPositionAt(time);
 
-        return position && this.isHardRock
-            ? new Vector2(position.x, Playfield.baseSize.y - position.y)
-            : position;
+        return (
+            position &&
+            CursorPositionUtils.toPlayfield(position, this.isHardRock)
+        );
     }
 }
