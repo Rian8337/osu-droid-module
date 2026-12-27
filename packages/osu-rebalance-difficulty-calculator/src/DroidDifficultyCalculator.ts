@@ -40,7 +40,7 @@ export class DroidDifficultyCalculator extends DifficultyCalculator<
     DroidDifficultyHitObject,
     ExtendedDroidDifficultyAttributes
 > {
-    private readonly starRatingVisualAdjustmentMultiplier = 0.975;
+    private static readonly starRatingVisualAdjustmentMultiplier = 0.975;
 
     constructor() {
         super();
@@ -104,44 +104,12 @@ export class DroidDifficultyCalculator extends DifficultyCalculator<
         this.populateTapAttributes(attributes, skills, objects);
         this.populateRhythmAttributes(attributes, skills);
 
-        const baseAimPerformance = DroidAim.difficultyToPerformance(
+        attributes.starRating = DroidDifficultyCalculator.calculateStarRating(
             attributes.aimDifficulty,
+            attributes.tapDifficulty,
+            attributes.flashlightDifficulty,
+            attributes.readingDifficulty,
         );
-
-        const baseTapPerformance =
-            DroidPerformanceCalculator.difficultyToPerformance(
-                attributes.tapDifficulty,
-            );
-
-        const baseFlashlightPerformance =
-            DroidFlashlight.difficultyToPerformance(
-                attributes.flashlightDifficulty,
-            );
-
-        const baseReadingPerformance =
-            DroidPerformanceCalculator.difficultyToPerformance(
-                attributes.readingDifficulty,
-            );
-
-        const baseCognitionPerformance =
-            DroidDifficultyCalculator.sumCognitionDifficulty(
-                baseReadingPerformance,
-                baseFlashlightPerformance,
-            );
-
-        const basePerformance = MathUtils.norm(
-            DroidPerformanceCalculator.normExponent,
-            baseAimPerformance,
-            baseTapPerformance,
-            baseCognitionPerformance,
-        );
-
-        // We scale down star rating slightly to better match what players expect.
-        // This doesn't affect pp in any way and is purely visual.
-        attributes.starRating =
-            Math.cbrt(
-                basePerformance * DroidPerformanceCalculator.finalMultiplier,
-            ) * this.starRatingVisualAdjustmentMultiplier;
 
         return attributes;
     }
@@ -599,6 +567,57 @@ export class DroidDifficultyCalculator extends DifficultyCalculator<
 
     private isInstantSpinner(object: PlaceableHitObject): boolean {
         return object instanceof Spinner && object.spinsRequired <= 0;
+    }
+
+    /**
+     * Calculates the star rating of a beatmap from the difficulties of its skills.
+     *
+     * @param aimDifficulty The aim difficulty.
+     * @param tapDifficulty The tap difficulty.
+     * @param flashlightDifficulty The flashlight difficulty.
+     * @param readingDifficulty The reading difficulty.
+     * @returns The star rating.
+     */
+    static calculateStarRating(
+        aimDifficulty: number,
+        tapDifficulty: number,
+        flashlightDifficulty: number,
+        readingDifficulty: number,
+    ): number {
+        const baseAimPerformance =
+            DroidAim.difficultyToPerformance(aimDifficulty);
+
+        const baseTapPerformance =
+            DroidPerformanceCalculator.difficultyToPerformance(tapDifficulty);
+
+        const baseFlashlightPerformance =
+            DroidFlashlight.difficultyToPerformance(flashlightDifficulty);
+
+        const baseReadingPerformance =
+            DroidPerformanceCalculator.difficultyToPerformance(
+                readingDifficulty,
+            );
+
+        const baseCognitionPerformance =
+            DroidDifficultyCalculator.sumCognitionDifficulty(
+                baseReadingPerformance,
+                baseFlashlightPerformance,
+            );
+
+        const basePerformance = MathUtils.norm(
+            DroidPerformanceCalculator.normExponent,
+            baseAimPerformance,
+            baseTapPerformance,
+            baseCognitionPerformance,
+        );
+
+        // We scale down star rating slightly to better match what players expect.
+        // This doesn't affect pp in any way and is purely visual.
+        return (
+            Math.cbrt(
+                basePerformance * DroidPerformanceCalculator.finalMultiplier,
+            ) * this.starRatingVisualAdjustmentMultiplier
+        );
     }
 
     static sumCognitionDifficulty(reading: number, flashlight: number): number {
