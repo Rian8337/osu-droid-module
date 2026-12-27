@@ -1,5 +1,12 @@
 import { expect, test } from "vitest";
-import { Accuracy, BeatmapDecoder } from "@rian8337/osu-base";
+import {
+    Accuracy,
+    BeatmapDecoder,
+    ModAutopilot,
+    ModFlashlight,
+    ModMap,
+    ModRelax,
+} from "@rian8337/osu-base";
 import { readFileSync } from "fs";
 import { join } from "path";
 import { DroidDifficultyCalculator, DroidPerformanceCalculator } from "../src";
@@ -31,3 +38,43 @@ test("Test performance calculation with no successful hits does not return NaN",
         expect(performance.total).toBe(0);
     }
 });
+
+test.each([
+    { modName: "no mods", mod: null },
+    { modName: "Relax", mod: new ModRelax() },
+    { modName: "Autopilot", mod: new ModAutopilot() },
+    { modName: "Flashlight", mod: new ModFlashlight() },
+])(
+    "Test performance calculation with any amount of misses does not return NaN with $modName",
+    ({ mod }) => {
+        const data = readFileSync(
+            join(
+                beatmapPath,
+                "Kenji Ninuma - DISCOPRINCE (peppy) [Normal].osu",
+            ),
+            { encoding: "utf-8" },
+        );
+
+        const beatmap = new BeatmapDecoder().decode(data).result;
+        const mods = new ModMap();
+
+        if (mod) {
+            mods.set(mod);
+        }
+
+        const performanceCalculator = new DroidPerformanceCalculator(
+            calculator.calculate(beatmap, mods),
+        );
+
+        for (let miss = 0; miss <= beatmap.hitObjects.objects.length; ++miss) {
+            const performance = performanceCalculator.calculate({ miss });
+
+            expect
+                .soft(performance.tap, `tap, ${miss.toString()} misses`)
+                .toSatisfy(Number.isFinite);
+            expect
+                .soft(performance.total, `total, ${miss.toString()} misses`)
+                .toSatisfy(Number.isFinite);
+        }
+    },
+);

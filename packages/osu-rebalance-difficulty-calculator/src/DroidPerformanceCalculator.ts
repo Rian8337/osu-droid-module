@@ -256,7 +256,7 @@ export class DroidPerformanceCalculator extends PerformanceCalculator<
      * Calculates the tap performance value of the beatmap.
      */
     private calculateTapValue(): number {
-        if (this.totalSuccessfulHits === 0) {
+        if (this._tapDeviation === Number.POSITIVE_INFINITY) {
             return 0;
         }
 
