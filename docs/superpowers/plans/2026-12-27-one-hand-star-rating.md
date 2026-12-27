@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Only `osu-rebalance-difficulty-calculator` changes, except for the tests in Task 1. The live calculator and osu!standard ratings stay the same.
+- Only `osu-rebalance-difficulty-calculator` changes, except for the tests in Task 1 and one optional type in Task 5. The live calculator and osu!standard ratings stay the same.
 - Never update an existing expected value without the maintainer's permission. Only Task 2 changes any, and it stops to ask.
 - Exponents (two-hand / one-hand): aim 0.82 / 1, flashlight 0.9 / 1, reading 0.89 / 1.
 - One-hand difficulty is never below two-hand difficulty.
@@ -151,11 +151,11 @@ Expected: FAIL, as `oneHand` is `undefined`.
 
 - [ ] **Step 3: Add `twoHanded` to the skills**
 
-It is a public `readonly` constructor property. Each skill keeps both exponents as private constants and picks one.
+It is a public `readonly` constructor property. Each skill keeps both exponents as private constants, `twoHandExponent` and `oneHandExponent`, and picks one. The one-hand exponents start at 1, which changes nothing, but they stay in the formulas so that tuning only has to change a number.
 
-- Aim, for snap and agility separately, where `twoHand` is `invertRatingSummation(x, 0.82)`: two hands use `twoHand`, one hand uses `Math.max(twoHand, invertRatingSummation(x, 1))`. `pSnap` is still calculated before this.
-- Flashlight: two hands use `Math.pow(x, 0.9)`, one hand uses `Math.max(Math.pow(x, 0.9), Math.pow(x, 1))`.
-- Reading: two hands keep Task 2's rule, one hand uses `Math.pow(x, 1)`.
+- Aim, for snap and agility separately, where `twoHand` is `invertRatingSummation(x, twoHandExponent)`: two hands use `twoHand`, one hand uses `Math.max(twoHand, invertRatingSummation(x, oneHandExponent))`. `pSnap` is still calculated before this.
+- Flashlight: two hands use `Math.pow(x, twoHandExponent)`, one hand uses `Math.max(Math.pow(x, twoHandExponent), Math.pow(x, oneHandExponent))`.
+- Reading: two hands keep Task 2's rule, one hand uses `Math.pow(x, oneHandExponent)`.
 - `saveToHitObject` does nothing when `twoHanded` is `false`. Comment why: the aim sections are built from the saved values, and the index is measured with those sections.
 
 - [ ] **Step 4: Fill in `oneHand`**
@@ -267,6 +267,7 @@ Suggested message: `Add blending of one-hand and two-hand difficulty`
 **Files:**
 
 - Modify: `packages/osu-rebalance-difficulty-calculator/src/DroidPerformanceCalculator.ts`, `src/structures/PerformanceCalculationOptions.ts`, `src/structures/IDroidPerformanceAttributes.ts`
+- Modify: `packages/osu-difficulty-calculator/src/structures/PerformanceCalculationOptions.ts` (type only)
 - Test: `tests/DroidPerformanceCalculator.test.ts`
 
 **Interfaces:**
@@ -293,7 +294,9 @@ Expected: FAIL, as the index has no effect.
 
 `handleOptions` stores `DroidTwoHandUtils.blend(this.difficultyAttributes, options?.twoHandIndex ?? 1)`. Read each of the eight values from it instead of `this.difficultyAttributes`: in `calculateAimValue`, `calculateFlashlightValue`, `calculateReadingValue`, `proportionalMissPenalty`, `calculateMaximumComboBasedMissCount` and `calculateComboBasedEstimatedMissCount`. Return its `twoHandIndex` with the result.
 
-Then search the file for each of the eight names after `difficultyAttributes`, including where they are destructured.
+Add the same optional `twoHandIndex` to the live calculator's options, documented as not used by it. Consumers that switch between both calculators can then pass one set of options.
+
+Then search the rebalance performance calculator for each of the eight names after `difficultyAttributes`, including where they are destructured.
 Expected: no match.
 
 - [ ] **Step 4: Run the package's tests**

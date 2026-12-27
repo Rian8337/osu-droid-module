@@ -41,20 +41,22 @@ const testDiffCalc = (
     test("No mod difficulty", () => {
         const noModAttributes = calculator.calculate(beatmap);
 
-        expect(noModAttributes.aimDifficulty).toBeCloseTo(ratings.noMod.aim, 5);
+        expect
+            .soft(noModAttributes.aimDifficulty)
+            .toBeCloseTo(ratings.noMod.aim, 5);
 
-        expect(noModAttributes.speedDifficulty).toBeCloseTo(
-            ratings.noMod.speed,
-            5,
-        );
+        expect
+            .soft(noModAttributes.speedDifficulty)
+            .toBeCloseTo(ratings.noMod.speed, 5);
 
-        expect(noModAttributes.flashlightDifficulty).toBe(0);
-        expect(noModAttributes.readingDifficulty).toBeCloseTo(
-            ratings.noMod.reading,
-            5,
-        );
+        expect.soft(noModAttributes.flashlightDifficulty).toBe(0);
+        expect
+            .soft(noModAttributes.readingDifficulty)
+            .toBeCloseTo(ratings.noMod.reading, 5);
 
-        expect(noModAttributes.starRating).toBeCloseTo(ratings.noMod.total, 6);
+        expect
+            .soft(noModAttributes.starRating)
+            .toBeCloseTo(ratings.noMod.total, 6);
 
         const str = `${noModAttributes.starRating.toFixed(
             2,
@@ -62,7 +64,7 @@ const testDiffCalc = (
             2,
         )} aim, ${noModAttributes.speedDifficulty.toFixed(2)} speed, 0.00 flashlight, ${noModAttributes.readingDifficulty.toFixed(2)} reading)`;
 
-        expect(noModAttributes.toString()).toBe(str);
+        expect.soft(noModAttributes.toString()).toBe(str);
     });
 
     test("Double Time difficulty", () => {
@@ -71,27 +73,23 @@ const testDiffCalc = (
 
         const doubleTimeAttributes = calculator.calculate(beatmap, mods);
 
-        expect(doubleTimeAttributes.aimDifficulty).toBeCloseTo(
-            ratings.doubleTime.aim,
-            5,
-        );
+        expect
+            .soft(doubleTimeAttributes.aimDifficulty)
+            .toBeCloseTo(ratings.doubleTime.aim, 5);
 
-        expect(doubleTimeAttributes.speedDifficulty).toBeCloseTo(
-            ratings.doubleTime.speed,
-            5,
-        );
+        expect
+            .soft(doubleTimeAttributes.speedDifficulty)
+            .toBeCloseTo(ratings.doubleTime.speed, 5);
 
-        expect(doubleTimeAttributes.flashlightDifficulty).toBe(0);
+        expect.soft(doubleTimeAttributes.flashlightDifficulty).toBe(0);
 
-        expect(doubleTimeAttributes.readingDifficulty).toBeCloseTo(
-            ratings.doubleTime.reading,
-            5,
-        );
+        expect
+            .soft(doubleTimeAttributes.readingDifficulty)
+            .toBeCloseTo(ratings.doubleTime.reading, 5);
 
-        expect(doubleTimeAttributes.starRating).toBeCloseTo(
-            ratings.doubleTime.total,
-            6,
-        );
+        expect
+            .soft(doubleTimeAttributes.starRating)
+            .toBeCloseTo(ratings.doubleTime.total, 6);
     });
 
     test("Flashlight difficulty calculation", () => {
@@ -100,10 +98,9 @@ const testDiffCalc = (
 
         const flashlightAttributes = calculator.calculate(beatmap, mods);
 
-        expect(flashlightAttributes.flashlightDifficulty).toBeCloseTo(
-            ratings.flashlight,
-            5,
-        );
+        expect
+            .soft(flashlightAttributes.flashlightDifficulty)
+            .toBeCloseTo(ratings.flashlight, 5);
     });
 };
 

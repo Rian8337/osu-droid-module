@@ -4,6 +4,7 @@ import {
     ModAutopilot,
     ModDoubleTime,
     ModFlashlight,
+    ModHidden,
     ModMap,
     ModNoFail,
     ModRelax,
@@ -35,6 +36,13 @@ const testDiffCalc = (
             reading: number;
             total: number;
         }>;
+        hidden: Readonly<{
+            aim: number;
+            tap: number;
+            rhythm: number;
+            reading: number;
+            total: number;
+        }>;
         flashlight: number;
     }>,
 ) => {
@@ -46,22 +54,26 @@ const testDiffCalc = (
     test("No mod difficulty", () => {
         const noModAttributes = calculator.calculate(beatmap);
 
-        expect(noModAttributes.aimDifficulty).toBeCloseTo(ratings.noMod.aim, 5);
-        expect(noModAttributes.tapDifficulty).toBeCloseTo(ratings.noMod.tap, 5);
+        expect
+            .soft(noModAttributes.aimDifficulty)
+            .toBeCloseTo(ratings.noMod.aim, 5);
+        expect
+            .soft(noModAttributes.tapDifficulty)
+            .toBeCloseTo(ratings.noMod.tap, 5);
 
-        expect(noModAttributes.rhythmDifficulty).toBeCloseTo(
-            ratings.noMod.rhythm,
-            5,
-        );
+        expect
+            .soft(noModAttributes.rhythmDifficulty)
+            .toBeCloseTo(ratings.noMod.rhythm, 5);
 
-        expect(noModAttributes.flashlightDifficulty).toBe(0);
+        expect.soft(noModAttributes.flashlightDifficulty).toBe(0);
 
-        expect(noModAttributes.readingDifficulty).toBeCloseTo(
-            ratings.noMod.reading,
-            5,
-        );
+        expect
+            .soft(noModAttributes.readingDifficulty)
+            .toBeCloseTo(ratings.noMod.reading, 5);
 
-        expect(noModAttributes.starRating).toBeCloseTo(ratings.noMod.total, 6);
+        expect
+            .soft(noModAttributes.starRating)
+            .toBeCloseTo(ratings.noMod.total, 6);
 
         const str = `${noModAttributes.starRating.toFixed(
             2,
@@ -75,7 +87,7 @@ const testDiffCalc = (
             2,
         )} flashlight, ${noModAttributes.readingDifficulty.toFixed(2)} reading)`;
 
-        expect(noModAttributes.toString()).toBe(str);
+        expect.soft(noModAttributes.toString()).toBe(str);
     });
 
     test("Double Time difficulty", () => {
@@ -84,32 +96,56 @@ const testDiffCalc = (
 
         const doubleTimeAttributes = calculator.calculate(beatmap, mods);
 
-        expect(doubleTimeAttributes.aimDifficulty).toBeCloseTo(
-            ratings.doubleTime.aim,
-            5,
-        );
+        expect
+            .soft(doubleTimeAttributes.aimDifficulty)
+            .toBeCloseTo(ratings.doubleTime.aim, 5);
 
-        expect(doubleTimeAttributes.tapDifficulty).toBeCloseTo(
-            ratings.doubleTime.tap,
-            5,
-        );
+        expect
+            .soft(doubleTimeAttributes.tapDifficulty)
+            .toBeCloseTo(ratings.doubleTime.tap, 5);
 
-        expect(doubleTimeAttributes.rhythmDifficulty).toBeCloseTo(
-            ratings.doubleTime.rhythm,
-            5,
-        );
+        expect
+            .soft(doubleTimeAttributes.rhythmDifficulty)
+            .toBeCloseTo(ratings.doubleTime.rhythm, 5);
 
-        expect(doubleTimeAttributes.flashlightDifficulty).toBe(0);
+        expect.soft(doubleTimeAttributes.flashlightDifficulty).toBe(0);
 
-        expect(doubleTimeAttributes.readingDifficulty).toBeCloseTo(
-            ratings.doubleTime.reading,
-            5,
-        );
+        expect
+            .soft(doubleTimeAttributes.readingDifficulty)
+            .toBeCloseTo(ratings.doubleTime.reading, 5);
 
-        expect(doubleTimeAttributes.starRating).toBeCloseTo(
-            ratings.doubleTime.total,
-            6,
-        );
+        expect
+            .soft(doubleTimeAttributes.starRating)
+            .toBeCloseTo(ratings.doubleTime.total, 6);
+    });
+
+    test("Hidden difficulty", () => {
+        const mods = new ModMap();
+        mods.set(new ModHidden());
+
+        const hiddenAttributes = calculator.calculate(beatmap, mods);
+
+        expect
+            .soft(hiddenAttributes.aimDifficulty)
+            .toBeCloseTo(ratings.hidden.aim, 5);
+
+        expect
+            .soft(hiddenAttributes.tapDifficulty)
+            .toBeCloseTo(ratings.hidden.tap, 5);
+
+        expect
+            .soft(hiddenAttributes.rhythmDifficulty)
+            .toBeCloseTo(ratings.hidden.rhythm, 5);
+
+        expect.soft(hiddenAttributes.flashlightDifficulty).toBe(0);
+
+        expect
+            .soft(hiddenAttributes.readingDifficulty)
+            .toBeCloseTo(ratings.hidden.reading, 5);
+
+        expect
+            .soft(hiddenAttributes.starRating)
+            .toBeCloseTo(ratings.hidden.total, 6);
     });
 
     test("Autopilot aim difficulty calculation", () => {
@@ -118,7 +154,7 @@ const testDiffCalc = (
 
         const autopilotAttributes = calculator.calculate(beatmap, mods);
 
-        expect(autopilotAttributes.aimDifficulty).toBe(0);
+        expect.soft(autopilotAttributes.aimDifficulty).toBe(0);
     });
 
     test("Relax tap and rhythm difficulty calculation", () => {
@@ -127,8 +163,8 @@ const testDiffCalc = (
 
         const relaxAttributes = calculator.calculate(beatmap, mods);
 
-        expect(relaxAttributes.tapDifficulty).toBe(0);
-        expect(relaxAttributes.rhythmDifficulty).toBe(0);
+        expect.soft(relaxAttributes.tapDifficulty).toBe(0);
+        expect.soft(relaxAttributes.rhythmDifficulty).toBe(0);
     });
 
     test("Flashlight difficulty calculation", () => {
@@ -137,10 +173,9 @@ const testDiffCalc = (
 
         const flashlightAttributes = calculator.calculate(beatmap, mods);
 
-        expect(flashlightAttributes.flashlightDifficulty).toBeCloseTo(
-            ratings.flashlight,
-            5,
-        );
+        expect
+            .soft(flashlightAttributes.flashlightDifficulty)
+            .toBeCloseTo(ratings.flashlight, 5);
     });
 };
 
@@ -210,6 +245,13 @@ describe("Test difficulty calculation sample beatmap 1", () => {
                 reading: 1.4014946938858754,
                 total: 4.919017097467292,
             },
+            hidden: {
+                aim: 1.628708401013162,
+                tap: 1.4400847871121425,
+                rhythm: 0.9333054406261815,
+                reading: 1.8378524588849021,
+                total: 3.9348281538119365,
+            },
             flashlight: 0.8084972311670593,
         },
     );
@@ -230,6 +272,13 @@ describe("Test difficulty calculation sample beatmap 2", () => {
             rhythm: 0.8391881637371296,
             reading: 0,
             total: 2.616256143707583,
+        },
+        hidden: {
+            aim: 0.8851859936428669,
+            tap: 0.888050485791926,
+            rhythm: 0.6144939987729362,
+            reading: 1.735610320022916,
+            total: 3.1421625035127616,
         },
         flashlight: 0.22579334526887188,
     });
@@ -253,6 +302,13 @@ describe("Test difficulty calculation sample beatmap 3", () => {
                 reading: 1.6122014788853403,
                 total: 7.853390921973327,
             },
+            hidden: {
+                aim: 1.9334965605206809,
+                tap: 2.973144761702706,
+                rhythm: 1.2497870031412892,
+                reading: 2.087601214697944,
+                total: 5.794004145503714,
+            },
             flashlight: 0.9136021006842081,
         },
     );
@@ -273,6 +329,13 @@ describe("Test difficulty calculation sample beatmap 4", () => {
             rhythm: 1.033114963493977,
             reading: 2.5669742004624783,
             total: 6.489160176293438,
+        },
+        hidden: {
+            aim: 2.4217430734617627,
+            tap: 1.3200003457084835,
+            rhythm: 0.7660843798109929,
+            reading: 1.7478392922910726,
+            total: 4.647113915184237,
         },
         flashlight: 1.7338420489571755,
     });
@@ -296,6 +359,13 @@ describe("Test difficulty calculation sample beatmap 5", () => {
                 reading: 11.333753978116755,
                 total: 26.784012121441616,
             },
+            hidden: {
+                aim: 9.096842807703064,
+                tap: 8.351774593718998,
+                rhythm: 1.6959729732285824,
+                reading: 7.747416170779184,
+                total: 20.080181039811603,
+            },
             flashlight: 7.264155222303724,
         },
     );
@@ -317,6 +387,13 @@ describe("Test difficulty calculation sample beatmap 6", () => {
             reading: 0,
             total: 0.14294638773626162,
         },
+        hidden: {
+            aim: 0,
+            tap: 0.06843847602043751,
+            rhythm: 0,
+            reading: 0,
+            total: 0.11671523684262661,
+        },
         flashlight: 0,
     });
 });
@@ -336,6 +413,13 @@ describe("Test difficulty calculation sample beatmap 7", () => {
             rhythm: 1.7411771942519765,
             reading: 2.7902903462640873,
             total: 8.153012728230813,
+        },
+        hidden: {
+            aim: 2.291903796781057,
+            tap: 2.5640426291799736,
+            rhythm: 1.3873224674771434,
+            reading: 2.161418677103257,
+            total: 5.598057699222216,
         },
         flashlight: 1.5895414747242178,
     });
