@@ -102,6 +102,8 @@ The index is the weighted average of the likelihoods, with unknown objects count
 
 ### One-hand difficulty (later work)
 
+> Replaced by `2026-12-27-one-hand-star-rating-design.md`, which also covers flashlight and reading. Two-hand ratings no longer stay exactly as they are today, because reading gets its penalty back.
+
 The rebalance `DroidAim` always applies a touch device adjustment that lowers snap and agility difficulty, based on osu!lazer's Touch Device mod. Jumps are easier when several fingers can share them, so today's aim difficulty is in effect the two-hand one. The one-hand aim difficulty is the same calculation with that adjustment eased.
 
 ```ts
