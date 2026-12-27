@@ -102,7 +102,6 @@ describe("Test two-hand index", () => {
 
     const attributes = calculator.calculate(beatmap, mods);
 
-    // Misses and a lost combo make the result use the strain counts and slider factors too.
     const score: PerformanceCalculationOptions = {
         accPercent: new Accuracy({ n100: 10, nmiss: 5 }),
         combo: Math.floor(attributes.maxCombo * 0.8),
@@ -122,18 +121,34 @@ describe("Test two-hand index", () => {
         );
     });
 
-    test("An index of 0 uses the one-hand values", () => {
-        const oneHandAttributes = {
-            ...attributes.toCacheableAttributes(),
-            ...attributes.oneHand,
-            oneHand: undefined,
-        };
+    // How misses are penalized depends on how many there are and on the combo, and each penalty uses different
+    // attributes. Together, these scores use all of them.
+    test.each([
+        { n100: 10, nmiss: 1, comboPortion: 0.9 },
+        { n100: 10, nmiss: 2, comboPortion: 0.9 },
+        { n100: 10, nmiss: 5, comboPortion: 0.8 },
+    ])(
+        "An index of 0 uses the one-hand values with $nmiss misses",
+        ({ n100, nmiss, comboPortion }) => {
+            const options: PerformanceCalculationOptions = {
+                accPercent: new Accuracy({ n100, nmiss }),
+                combo: Math.floor(attributes.maxCombo * comboPortion),
+            };
 
-        expect(calculate(attributes, { ...score, twoHandIndex: 0 })).toEqual({
-            ...calculate(oneHandAttributes, score),
-            twoHandIndex: 0,
-        });
-    });
+            const oneHandAttributes = {
+                ...attributes.toCacheableAttributes(),
+                ...attributes.oneHand,
+                oneHand: undefined,
+            };
+
+            expect(
+                calculate(attributes, { ...options, twoHandIndex: 0 }),
+            ).toEqual({
+                ...calculate(oneHandAttributes, options),
+                twoHandIndex: 0,
+            });
+        },
+    );
 
     test("A lower index gives more performance points", () => {
         const [oneHand, middle, twoHand] = [0, 0.5, 1].map((twoHandIndex) =>

@@ -51,6 +51,8 @@ export interface IDroidPerformanceAttributes extends IPerformanceAttributes {
 
     /**
      * How much of the score was considered to be aimed with two hands, from 0 (one hand) to 1 (two hands).
+     *
+     * This has no effect on the performance points if the difficulty attributes have no one-hand values.
      */
     twoHandIndex: number;
 }

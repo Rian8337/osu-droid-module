@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
+    Beatmap,
     BeatmapDecoder,
     DroidPlayableBeatmap,
     ModAutopilot,
@@ -9,9 +10,11 @@ import {
     ModMap,
     ModNoFail,
     ModRelax,
+    PlayableBeatmap,
 } from "@rian8337/osu-base";
 import {
     DroidDifficultyCalculator,
+    DroidDifficultyHitObject,
     DroidTwoHandUtils,
     ExtendedDroidDifficultyAttributes,
 } from "../src";
@@ -675,24 +678,69 @@ describe("Test one-hand difficulty", () => {
     });
 
     test.each(beatmaps)(
-        "One-hand skills do not change the aim sections in $name",
+        "One-hand skills do not change the difficulty objects in $name",
         ({ beatmap }) => {
-            class TwoHandDifficultyCalculator extends DroidDifficultyCalculator {
+            class ObjectDifficultyCalculator extends DroidDifficultyCalculator {
+                savedValues: number[][] = [];
+
+                constructor(private readonly twoHandedOnly: boolean) {
+                    super();
+                }
+
                 protected override createSkills(
                     beatmap: DroidPlayableBeatmap,
                 ): Skill[] {
                     return super
                         .createSkills(beatmap)
-                        .filter((s) => !("twoHanded" in s) || s.twoHanded);
+                        .filter(
+                            (s) =>
+                                !this.twoHandedOnly ||
+                                !("twoHanded" in s) ||
+                                s.twoHanded,
+                        );
+                }
+
+                protected override createDifficultyAttributes(
+                    beatmap: Beatmap,
+                    playableBeatmap: PlayableBeatmap,
+                    skills: Skill[],
+                    objects: DroidDifficultyHitObject[],
+                ): ExtendedDroidDifficultyAttributes {
+                    this.savedValues = objects.map((o) => [
+                        o.aimStrainWithSliders,
+                        o.aimStrainWithoutSliders,
+                        o.flashlightStrain,
+                        o.readingDifficulty,
+                    ]);
+
+                    return super.createDifficultyAttributes(
+                        beatmap,
+                        playableBeatmap,
+                        skills,
+                        objects,
+                    );
                 }
             }
 
-            const { difficultAimSections } = calculator.calculate(beatmap);
+            const mods = new ModMap();
+            mods.set(new ModFlashlight());
 
-            expect(difficultAimSections).toEqual(
-                new TwoHandDifficultyCalculator().calculate(beatmap)
-                    .difficultAimSections,
-            );
+            const [bothHands, twoHands] = [false, true].map((twoHandedOnly) => {
+                const calculator = new ObjectDifficultyCalculator(
+                    twoHandedOnly,
+                );
+                const { difficultAimSections } = calculator.calculate(
+                    beatmap,
+                    mods,
+                );
+
+                return {
+                    difficultAimSections,
+                    savedValues: calculator.savedValues,
+                };
+            });
+
+            expect(bothHands).toEqual(twoHands);
         },
     );
 

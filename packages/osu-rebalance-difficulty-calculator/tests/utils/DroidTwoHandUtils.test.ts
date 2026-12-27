@@ -73,6 +73,16 @@ describe("Test blending of one-hand and two-hand difficulty", () => {
             expect.soft(middle[key], key).toBeLessThan(high[key]);
         }
 
+        // The other values can be lower with one hand.
+        for (const key of keys) {
+            expect
+                .soft(middle[key], key)
+                .toBeGreaterThan(Math.min(low[key], high[key]));
+            expect
+                .soft(middle[key], key)
+                .toBeLessThan(Math.max(low[key], high[key]));
+        }
+
         expect(middle.twoHandIndex).toBe(0.5);
     });
 

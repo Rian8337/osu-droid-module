@@ -43,7 +43,7 @@ export interface PerformanceCalculationOptions {
 
     /**
      * How much of the score was aimed with two hands, from 0 (one hand) to 1 (two hands). Defaults to 1. Only used when
-     * using `DroidPerformanceCalculator`.
+     * using `DroidPerformanceCalculator`, and only if the difficulty attributes have one-hand values.
      */
     twoHandIndex?: number;
 
