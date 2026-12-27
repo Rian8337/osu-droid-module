@@ -67,9 +67,11 @@ export class ReplayAnalyzer {
     is3Finger?: boolean;
 
     /**
-     * Whether or not the play is considered 2-handed.
+     * How much of the aim was likely done with two hands or two fingers, from 0 (one finger) to 1 (two hands).
+     *
+     * This is also 1 if it has not been checked or could not be measured.
      */
-    is2Hand?: boolean;
+    twoHandIndex = 1;
 
     /**
      * The beatmap that is being analyzed. `DroidDifficultyCalculator` or `RebalanceDroidDifficultyCalculator` is required for three finger or two hand analyzing.
@@ -105,11 +107,6 @@ export class ReplayAnalyzer {
     data: ReplayData | null = null;
 
     /**
-     * Penalty value used to penalize dpp for 2-hand.
-     */
-    aimPenalty = 1;
-
-    /**
      * Penalty value used to penalize dpp for 3 finger abuse.
      */
     tapPenalty = 1;
@@ -133,11 +130,6 @@ export class ReplayAnalyzer {
      * Whether this replay has been checked against slider cheesing.
      */
     hasBeenCheckedForSliderCheesing = false;
-
-    /**
-     * The amount of two-handed objects.
-     */
-    twoHandedNoteCount = 0;
 
     private playableBeatmap?: DroidPlayableBeatmap;
 
@@ -449,7 +441,7 @@ export class ReplayAnalyzer {
     }
 
     /**
-     * Checks if a play is using 2 hands.
+     * Checks how much of a play was aimed with 2 hands.
      *
      * Requires `analyze()` to be called first as well as `beatmap` and `difficultyAttributes` to be defined.
      */
@@ -465,10 +457,8 @@ export class ReplayAnalyzer {
             this.difficultyAttributes,
             this.data,
         );
-        const result = twoHandChecker.check();
 
-        this.is2Hand = result.is2Hand;
-        this.twoHandedNoteCount = result.twoHandedNoteCount;
+        this.twoHandIndex = twoHandChecker.check().twoHandIndex;
         this.hasBeenCheckedFor2Hand = true;
     }
 

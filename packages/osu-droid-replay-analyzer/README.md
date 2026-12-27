@@ -8,7 +8,7 @@ This module allows parsing osu!droid replay files (`.odr`) to get replay informa
 
 Additionally, it provides a detection system to detect whether the player used three fingers or more to stream or two hands to jump.
 
-Two hand detection is still a WIP.
+Two-hand detection reports how much of the aim was likely done with two hands or two fingers, but does not affect star rating or performance points yet. It needs attributes from the rebalance calculator.
 
 # Specific Requirements
 

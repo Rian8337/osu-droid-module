@@ -2,6 +2,7 @@ export * from "./analysis/RebalanceSliderCheeseChecker";
 export * from "./analysis/RebalanceThreeFingerChecker";
 export * from "./analysis/SliderCheeseChecker";
 export * from "./analysis/structures/ThreeFingerInformation";
+export * from "./analysis/structures/TwoHandInformation";
 export * from "./analysis/ThreeFingerChecker";
 export * from "./analysis/TwoHandChecker";
 export * from "./data/ExportedReplayJSON";
