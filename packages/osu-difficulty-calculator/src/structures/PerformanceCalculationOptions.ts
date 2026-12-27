@@ -42,6 +42,13 @@ export interface PerformanceCalculationOptions {
     sliderCheesePenalty?: number;
 
     /**
+     * How much of the score was aimed with two hands, from 0 (one hand) to 1 (two hands).
+     *
+     * This calculator ignores it. It exists so that the same options can be passed to the rebalance calculator.
+     */
+    twoHandIndex?: number;
+
+    /**
      * The total score achieved in the score.
      */
     totalScore?: number;
