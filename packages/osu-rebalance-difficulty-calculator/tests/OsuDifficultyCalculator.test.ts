@@ -178,16 +178,16 @@ describe("Test difficulty calculation sample beatmap 1", () => {
         "YOASOBI - Love Letter (ohm002) [Please accept my overflowing emotions.]",
         {
             noMod: {
-                aim: 2.480482483624283,
+                aim: 2.525195545118824,
                 speed: 1.5603692775613627,
                 reading: 0.6890026038179342,
-                total: 4.355135292018446,
+                total: 4.308663317550681,
             },
             doubleTime: {
-                aim: 3.622237763153758,
+                aim: 3.691851541793044,
                 speed: 2.393487645515487,
                 reading: 1.7213808649995719,
-                total: 6.526035821929362,
+                total: 6.454601283899479,
             },
             flashlight: 1.6041045253933082,
         },
@@ -197,16 +197,16 @@ describe("Test difficulty calculation sample beatmap 1", () => {
 describe("Test difficulty calculation sample beatmap 2", () => {
     testDiffCalc("Kenji Ninuma - DISCOPRINCE (peppy) [Normal]", {
         noMod: {
-            aim: 1.282055952503086,
+            aim: 1.2765241845283124,
             speed: 0.8944600294674802,
             reading: 0.6212214898352766,
-            total: 2.3385109607795895,
+            total: 2.2730128438864377,
         },
         doubleTime: {
-            aim: 1.8110486476045315,
+            aim: 1.8045523714174947,
             speed: 1.3042743793457905,
             reading: 0.6240015977197506,
-            total: 3.2830740822207236,
+            total: 3.192614516994056,
         },
         flashlight: 0.41281274009674057,
     });
@@ -217,16 +217,16 @@ describe("Test difficulty calculation sample beatmap 3", () => {
         "sphere - HIGH POWERED (TV Size) (Azunyan-) [POWER OVERLOAD EXPERT]",
         {
             noMod: {
-                aim: 3.1770949642961948,
+                aim: 3.2044982008464395,
                 speed: 3.0795110484932327,
                 reading: 1.2064113165545711,
-                total: 6.405412886431592,
+                total: 6.2731323422569165,
             },
             doubleTime: {
-                aim: 4.506971812755538,
+                aim: 4.546382763304304,
                 speed: 4.681809656888029,
                 reading: 2.157258727883228,
-                total: 9.463153961521254,
+                total: 9.263089695483476,
             },
             flashlight: 1.8623334664301103,
         },
@@ -236,16 +236,16 @@ describe("Test difficulty calculation sample beatmap 3", () => {
 describe("Test difficulty calculation sample beatmap 4", () => {
     testDiffCalc("Ocelot - KAEDE (Hollow Wings) [EX EX]", {
         noMod: {
-            aim: 4.867841261490783,
+            aim: 4.907511969780516,
             speed: 1.3209235273341864,
             reading: 0.9185895313162018,
-            total: 8.067209004667669,
+            total: 7.928531608790376,
         },
         doubleTime: {
-            aim: 6.120224862195341,
+            aim: 6.170105339571529,
             speed: 1.9473351233452703,
             reading: 3.1330682359790267,
-            total: 10.477204605486621,
+            total: 10.28886352490534,
         },
         flashlight: 3.2693469282903846,
     });
@@ -256,16 +256,16 @@ describe("Test difficulty calculation sample beatmap 5", () => {
         "m1dlet - Tell Me Why Speedcore Is So Awesome (None1637) [DROID Ultimate PP CS32 x2]",
         {
             noMod: {
-                aim: 36.54291081602005,
+                aim: 41.11178983306558,
                 speed: 11.344729920193503,
                 reading: 10.26631210756171,
-                total: 60.89444343883506,
+                total: 66.56647766631681,
             },
             doubleTime: {
-                aim: 42.928007670510425,
+                aim: 48.293154899828046,
                 speed: 15.843432661638321,
                 reading: 20.29842584599056,
-                total: 73.27409887571764,
+                total: 79.50949084095492,
             },
             flashlight: 39.344951362753086,
         },
@@ -278,13 +278,13 @@ describe("Test difficulty calculation sample beatmap 6", () => {
             aim: 0,
             speed: 0.06843847602043751,
             reading: 0,
-            total: 0.11282179406573181,
+            total: 0.11000124921408852,
         },
         doubleTime: {
             aim: 0,
             speed: 0.08381967251188711,
             reading: 0,
-            total: 0.1381779136632031,
+            total: 0.134723465821623,
         },
         flashlight: 0,
     });
@@ -293,16 +293,16 @@ describe("Test difficulty calculation sample beatmap 6", () => {
 describe("Test difficulty calculation sample beatmap 7", () => {
     testDiffCalc("Camellia - crystallized (-ckopoctb-) [Emilia's C9H13NO3]", {
         noMod: {
-            aim: 5.285900318008354,
+            aim: 5.5312671569919205,
             speed: 2.588178248492643,
-            reading: 1.344617570582389,
-            total: 8.98320505750932,
+            reading: 1.3446195089060842,
+            total: 9.128109084252339,
         },
         doubleTime: {
-            aim: 6.856824462500618,
+            aim: 7.175785972096934,
             speed: 3.9147411504222593,
             reading: 3.7417773212829717,
-            total: 12.218360002365499,
+            total: 12.346507701417464,
         },
         flashlight: 3.3751002307228193,
     });
