@@ -8,7 +8,10 @@ import {
     ModNoFail,
     ModRelax,
 } from "@rian8337/osu-base";
-import { DroidDifficultyCalculator } from "../src";
+import {
+    DroidDifficultyCalculator,
+    ExtendedDroidDifficultyAttributes,
+} from "../src";
 import { readFileSync } from "fs";
 import { join } from "path";
 
@@ -335,5 +338,70 @@ describe("Test difficulty calculation sample beatmap 7", () => {
             total: 8.153012728230813,
         },
         flashlight: 1.5895414747242178,
+    });
+});
+
+describe("Test difficult aim sections", () => {
+    const beatmap = new BeatmapDecoder().decode(
+        readFileSync(
+            join(
+                beatmapPath,
+                "Kenji Ninuma - DISCOPRINCE (peppy) [Normal].osu",
+            ),
+            { encoding: "utf-8" },
+        ),
+    ).result;
+
+    test("Sections are within the beatmap and do not overlap", () => {
+        const sections = calculator.calculate(beatmap).difficultAimSections!;
+        let previousLastIndex = -1;
+
+        expect(sections.length).toBeGreaterThan(0);
+
+        for (const section of sections) {
+            expect(section.firstObjectIndex).toBeGreaterThan(previousLastIndex);
+            expect(section.lastObjectIndex).toBeGreaterThanOrEqual(
+                section.firstObjectIndex,
+            );
+            expect(section.sumStrain).toBeGreaterThan(0);
+
+            previousLastIndex = section.lastObjectIndex;
+        }
+
+        expect(previousLastIndex).toBeLessThan(
+            beatmap.hitObjects.objects.length,
+        );
+    });
+
+    test("There are no sections with Autopilot", () => {
+        const mods = new ModMap();
+        mods.set(new ModAutopilot());
+
+        expect(
+            calculator.calculate(beatmap, mods).difficultAimSections,
+        ).toEqual([]);
+    });
+
+    test("Sections are restored from cached attributes", () => {
+        const attributes = calculator.calculate(beatmap);
+
+        expect(
+            new ExtendedDroidDifficultyAttributes(
+                attributes.toCacheableAttributes(),
+            ).difficultAimSections,
+        ).toEqual(attributes.difficultAimSections);
+    });
+
+    test("Attributes cached without sections do not have them", () => {
+        const cachedAttributes = calculator
+            .calculate(beatmap)
+            .toCacheableAttributes();
+
+        delete cachedAttributes.difficultAimSections;
+
+        expect(
+            new ExtendedDroidDifficultyAttributes(cachedAttributes)
+                .difficultAimSections,
+        ).toBeUndefined();
     });
 });

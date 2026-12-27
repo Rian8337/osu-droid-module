@@ -21,4 +21,9 @@ export interface IExtendedDroidDifficultyAttributes extends IDroidDifficultyAttr
      * Sliders that are considered difficult.
      */
     difficultSliders: DifficultSlider[];
+
+    /**
+     * Sections that are considered difficult to aim, in beatmap order.
+     */
+    difficultAimSections?: HighStrainSection[];
 }

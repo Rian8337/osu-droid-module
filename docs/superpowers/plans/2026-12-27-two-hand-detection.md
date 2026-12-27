@@ -45,12 +45,17 @@
 **Interfaces:**
 - Produces:
   - `difficultAimSections?: HighStrainSection[]` on `IExtendedDroidDifficultyAttributes`, in beatmap order, in both packages. The rebalance calculator always sets it; it is undefined for attributes cached before this change and for all live attributes, which the property's documentation says in each package.
-  - `class AimSectionBuilder { static readonly maxGap = 4; static readonly maxSections = 100; static build(strains: readonly number[]): HighStrainSection[] }`, internal, not exported from `index.ts`. The two constants are public so that tests can follow them.
+  - `class AimSectionBuilder { static readonly maxGapObjects = 4; static readonly maxGapTime = 2000; static readonly maxSections = 100; static build(objects: readonly Pick<DroidDifficultyHitObject, "aimStrainWithSliders" | "startTime" | "endTime">[]): HighStrainSection[] }`, internal, not exported from `index.ts`. The three constants are public so that tests can follow them.
 
 - [ ] **Step 1: Write the failing builder tests.**
 
 ```ts
-const build = (strains: number[]) => AimSectionBuilder.build(strains);
+// Close enough in time that only the amount of easy objects can end a section.
+const defaultInterval = AimSectionBuilder.maxGapTime / (AimSectionBuilder.maxGapObjects + 2);
+const build = (strains: number[], interval = defaultInterval) =>
+    AimSectionBuilder.build(
+        strains.map((s, i) => ({ aimStrainWithSliders: s, startTime: i * interval, endTime: i * interval })),
+    );
 const ranges = (strains: number[]) => build(strains).map((s) => [s.firstObjectIndex, s.lastObjectIndex]);
 
 test("No strain gives no sections", () => {
@@ -60,21 +65,28 @@ test("No strain gives no sections", () => {
 test("Easy objects at the edges are left out", () => {
     expect(ranges([0, 1, 1, 0])).toEqual([[1, 2]]);
 });
-test("Sections are joined across at most `maxGap` easy objects", () => {
-    const { maxGap } = AimSectionBuilder;
+test("Sections are joined across at most `maxGapObjects` easy objects", () => {
+    const { maxGapObjects: maxGap } = AimSectionBuilder;
     const withGap = (gap: number) => [1, ...new Array<number>(gap).fill(0), 1];
     expect(ranges(withGap(maxGap))).toEqual([[0, maxGap + 1]]);
     expect(ranges(withGap(maxGap + 1))).toEqual([[0, 0], [maxGap + 2, maxGap + 2]]);
 });
+test("Sections are joined across at most `maxGapTime`", () => {
+    const { maxGapTime } = AimSectionBuilder;
+    expect(build([1, 1], maxGapTime)).toHaveLength(1);
+    expect(build([1, 1], maxGapTime + 1)).toHaveLength(2);
+    // Easy objects in between do not extend the limit.
+    expect(build([1, 0, 1], maxGapTime * 0.75)).toHaveLength(2);
+});
 test("Longer and harder sections have a higher sum", () => {
-    const { maxGap } = AimSectionBuilder;
+    const { maxGapObjects: maxGap } = AimSectionBuilder;
     const gap = new Array<number>(maxGap + 1).fill(0);
     const [long, short, easier] = build([1, 1, 1, ...gap, 1, ...gap, 0.7]).map((s) => s.sumStrain);
     expect(long).toBeGreaterThan(short);
     expect(short).toBeGreaterThan(easier);
 });
 test("Keeps the `maxSections` hardest sections in beatmap order", () => {
-    const { maxGap, maxSections } = AimSectionBuilder;
+    const { maxGapObjects: maxGap, maxSections } = AimSectionBuilder;
     const spacing = maxGap + 2;
     const easier = 50;
     const strains = Array.from({ length: (maxSections + easier) * spacing }, (_, i) =>
@@ -93,7 +105,7 @@ test("Keeps the `maxSections` hardest sections in beatmap order", () => {
 
   Run both files with `npx vitest run --config ../../vitest.config.mts <file>`. Expected: only the new tests fail.
 
-- [ ] **Step 3: Implement.** The weight is `1 / (1 + Math.exp(-((strain / maxStrain) * 12 - 6)))`. Keep weights of at least 0.1, join across at most `maxGap` dropped objects and include their weights in the sum, keep the `maxSections` highest sums, then sort by index and round the sums to 2 decimals. Find the maximum with `MathUtils.max`, not a spread, so long maps cannot overflow the stack. In `populateAimAttributes`, after the Autopilot return, pass each object's `aimStrainWithSliders`. The property defaults to `[]` and is copied as is from cached attributes. Document on it that `sumStrain` holds summed relative weights, not raw strain.
+- [ ] **Step 3: Implement.** The weight is `MathUtils.offsetLogistic(strain / maxStrain, 0.5, 12)`. Keep weights of at least 0.1, join two kept objects when at most `maxGapObjects` dropped objects and at most `maxGapTime` ms (end of the first to start of the second) separate them, include their weights in the sum, keep the `maxSections` highest sums, then sort by index and round the sums to 2 decimals. Find the maximum with `MathUtils.max`, not a spread, so long maps cannot overflow the stack. In `populateAimAttributes`, after the Autopilot return, pass the difficulty objects, whose times already include the speed multiplier. The property defaults to `[]` and is copied as is from cached attributes. Document on it that `sumStrain` holds summed relative weights, not raw strain.
 
 - [ ] **Step 4: Run the full test suite, typecheck and build in both calculator packages.** Expected: all pass, with no existing expected value touched.
 

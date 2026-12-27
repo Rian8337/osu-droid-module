@@ -15,6 +15,7 @@ export class ExtendedDroidDifficultyAttributes
     mode = "rebalance" as const;
     possibleThreeFingeredSections: HighStrainSection[] = [];
     difficultSliders: DifficultSlider[] = [];
+    difficultAimSections?: HighStrainSection[] = [];
 
     constructor(
         cacheableAttributes?: CacheableDifficultyAttributes<IExtendedDroidDifficultyAttributes>,
@@ -28,5 +29,6 @@ export class ExtendedDroidDifficultyAttributes
         this.possibleThreeFingeredSections =
             cacheableAttributes.possibleThreeFingeredSections;
         this.difficultSliders = cacheableAttributes.difficultSliders;
+        this.difficultAimSections = cacheableAttributes.difficultAimSections;
     }
 }

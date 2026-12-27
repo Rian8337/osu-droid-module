@@ -67,7 +67,7 @@ The same index does not prove one finger: two hands that never overlap both get 
 Difficulty attributes are cached in a database, so they cannot hold a weight for every object. The rebalance `DroidDifficultyCalculator` instead adds `difficultAimSections` to the extended droid attributes, using the `HighStrainSection` type that three-finger detection already caches. The live calculator only declares the optional property, so the checker accepts its attributes and returns the default index for them.
 
 - An object's weight is a logistic curve of its `aimStrainWithSliders` relative to the map's highest, as in `countDifficultSliders`.
-- Objects with a weight of at least 0.1 form sections. Sections separated by at most 4 easier objects are joined.
+- Objects with a weight of at least 0.1 form sections. Sections separated by at most 4 easier objects and at most 2 seconds are joined, so a section never spans a break. After 2 seconds, aim strain has decayed to 4%, and the reading evaluator uses the same limit for relating angles. The time is measured with the speed multiplier applied.
 - At most 100 sections are kept, those with the highest summed weight.
 - The checker spreads a section's summed weight evenly over its objects. This works because aim strain changes gradually.
 

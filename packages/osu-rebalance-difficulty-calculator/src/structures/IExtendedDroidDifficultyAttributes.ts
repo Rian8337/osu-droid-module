@@ -21,4 +21,14 @@ export interface IExtendedDroidDifficultyAttributes extends IDroidDifficultyAttr
      * Sliders that are considered difficult.
      */
     difficultSliders: DifficultSlider[];
+
+    /**
+     * Sections that are considered difficult to aim, in beatmap order.
+     *
+     * The `sumStrain` of a section is the sum of its objects' weights, where the weight of an object is between
+     * 0 and 1 based on its aim strain relative to the highest one in the beatmap.
+     *
+     * This is `undefined` for attributes that were cached before this property was added.
+     */
+    difficultAimSections?: HighStrainSection[];
 }

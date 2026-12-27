@@ -27,6 +27,7 @@ import { DroidReading } from "./skills/droid/DroidReading";
 import { DroidRhythm } from "./skills/droid/DroidRhythm";
 import { DroidTap } from "./skills/droid/DroidTap";
 import { ExtendedDroidDifficultyAttributes } from "./structures/ExtendedDroidDifficultyAttributes";
+import { AimSectionBuilder } from "./utils/AimSectionBuilder";
 import { DroidScoreUtils } from "./utils/DroidScoreUtils";
 
 /**
@@ -254,6 +255,8 @@ export class DroidDifficultyCalculator extends DifficultyCalculator<
                 aimNoSliderDifficultStrainCount -
                     aimNoSliderTopWeightedSliderCount,
             );
+
+        attributes.difficultAimSections = AimSectionBuilder.build(objects);
 
         const topDifficultSliders: { index: number; velocity: number }[] = [];
 
