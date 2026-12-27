@@ -57,10 +57,16 @@ A single finger has to lift before it can press again, and Android then normally
 | Objects too close together to need a second finger | 0 |
 | New touch, different index | High |
 | New touch, different index, but the lower index was held by a touch that aimed nothing (a resting or tapping finger shifted the index) | Low |
-| New touch, same index | Near 0, raised when index changes are frequent among the jumps around it |
+| New touch, same index, index changes are frequent among the jumps around it | High |
+| New touch, same index, flicks are frequent among the jumps around it | 0 |
+| New touch, same index, neither is frequent | None; left out of the index |
 | No aiming touch found | None; left out of the index |
 
-The same index does not prove one finger: two hands that never overlap both get index 0. That is why the surrounding jumps matter. Without index changes nearby, the likelihood stays near 0, which protects one-finger hopping.
+The same index does not prove one finger: two hands that never overlap both get index 0. So one-handed play needs evidence too, or two-handed players could get the higher one-hand rating by avoiding overlap.
+
+That evidence is the *flick*. A single finger has to travel to the next object itself, so it often already moves toward it while lifting. When a second finger takes over, the first one has no reason to. Flicks are only evidence *for* one finger: most hopping jumps have none, so a missing flick never raises the likelihood. Both signals are judged over the surrounding jumps, since a single jump says little.
+
+Jumps without either kind of evidence are unknown. If too much of a replay is unknown, its index stays at the default of 1. One-finger players who rarely flick can therefore miss the one-hand rating, but never lose anything.
 
 ### Aim weights
 
@@ -141,8 +147,16 @@ Consumers that recalculate scores without rereading the replay should store the 
 - **Side taps:** in the 19 dragging replays, a touch other than the aiming one triggers 96% to 100% of hits on jumps, and none of them has a single index change between aiming touches. No jump in any replay had two touches covering the object, so the picking order is a safeguard that this data does not exercise.
 - **Mixed (12) and unclear (4, no aiming touch found on at least 20% of jumps):** the rest.
 
-Two cautions:
+Flicks, measured over the last 40 ms before a touch lifts, on 74 replays including 5 known one-handed ones:
 
+- **Direction:** when the index changes in the 11 replays above, the movement is unrelated to the direction of the next object (average cosine 0.01). In hopping replays it is 0.28.
+- **Known one-handed replays:** at most 0.1% of jumps change index. 12% to 60% have a flick, against 6% to 21% in the 11 two-finger replays, so a low share proves nothing.
+- **Threshold of 35%:** all 5 known one-handed replays get an index of 0.
+- **Hidden overlap:** treating every index change in the 11 replays as the same index leaves 10 of them unmeasured, with an index of 1. Without flicks, all 11 would get 0.
+
+Three cautions:
+
+- The hidden overlap case is simulated. Real two-handed plays without overlap are still needed to confirm it.
 - Index changes cannot tell two hands from two fingers of one hand. Both count, so this does not affect the index.
 - All 11 replays are from April 2026 or later; the highest earlier one is at 37%. The game's touch timing code changed in 2025 and 2026, but Android assigns the index, so timing changes alone should not cause index changes. Known one-finger recordings should still confirm this.
 

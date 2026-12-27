@@ -17,6 +17,7 @@
 - Attributes are cached in a database. Never add data per object to them.
 - The aiming touch is the one on the object. The touch that pressed is never used instead.
 - Two fingers of one hand count the same as two hands.
+- Document the detection for readers who do not know osu!droid. JSDoc says only what a consumer needs: what something is, its inputs and its result. Why the code does something, including the reason for each constant, goes in `//` comments next to it. Only state reasons that were checked.
 - Tuning a constant must not break a unit test. Tests read limits from the class's constants, or use inputs far from any threshold and compare loosely. Exact tuned values are never asserted.
 - Packages import each other's `dist`, so build a package before testing one that depends on it.
 - Run package tests from the package directory. Check LSP diagnostics after each edit.
@@ -123,11 +124,11 @@ test("Keeps the `maxSections` hardest sections in beatmap order", () => {
 - Produces:
   - `interface AimingTouch { readonly cursorIndex: number; readonly group: CursorOccurrenceGroup }`
   - `class AimingTouchFinder { constructor(beatmap: DroidPlayableBeatmap, data: ReplayData); find(): (AimingTouch | null)[] }`, one entry per object. Internal, not exported from `index.ts`.
-  - Test helper `createReplay(options: { positions: Vector2[]; touches: { cursor: number; down: number; up?: number; path: [time: number, x: number, y: number][] }[]; interval?: number; mods?: ModMap; replayVersion?: number; misses?: number[] })` returning `{ beatmap: DroidPlayableBeatmap; data: ReplayV3Data }`. Circles start at 1000 ms, `interval` (default 200) apart, each hit with offset 0. The first `path` entry is the down event. Follow `SliderCheeseChecker.test.ts` for building the data.
+  - Test helper `createReplay(options: { positions: Vector2[]; touches: { cursor: number; down: number; up?: number; path: [time: number, x: number, y: number][] }[]; interval?: number; mods?: ModMap; replayVersion?: number; misses?: number[]; sliders?: number[]; offsets?: Record<number, number> })` returning `{ beatmap: DroidPlayableBeatmap; data: ReplayV3Data }`. Circles start at 1000 ms, `interval` (default 200) apart, each hit with offset 0. The first `path` entry is the down event. Follow `SliderCheeseChecker.test.ts` for building the data.
 
 Rules, with times in replay time:
 - Return `null` for misses, spinners, and sliders whose `ReplayRules.createForVersion(version).evaluateSliderHeadHit(...)` gives `wasHitInWindow: false`. The hit time is `startTime + accuracy`, or `hitTime` of that evaluation for sliders.
-- A touch covers the object if it went down no later than 2 ms after the hit, ended no earlier than 20 ms before it, and was within `radius * 1.15` of `stackedPosition`. These are the tolerances the spec's measurements used, and allow for how replays record touches.
+- A touch covers the object if it went down no later than 2 ms after the hit, had not ended before it, and was within `radius * 1.15` of `stackedPosition`.
 - Take the position from `CursorData.nonUpPositionAt(Math.max(hitTime, group.startTime))`, with y flipped (`Playfield.baseSize.y - y`) for Hard Rock as `ThreeFingerChecker` does.
 - If several touches cover it, prefer: the previous object's aiming touch, then one that was down before the pressing touch, then the nearest. The pressing touch is the one with the latest down event on any cursor up to 2 ms after the hit.
 - A `null` entry clears the "previous object's aiming touch".
@@ -159,13 +160,16 @@ Add one slider test: a head with `accuracy` beyond the 50 window gives `null`.
 ### Task 3: Likelihoods and index
 
 **Files:**
-- Create: `packages/osu-droid-replay-analyzer/src/analysis/TwoHandLikelihoodCalculator.ts`, `src/analysis/TwoHandIndexCalculator.ts`
-- Test: `tests/TwoHandLikelihoodCalculator.test.ts`, `tests/TwoHandIndexCalculator.test.ts`
+- Create: `packages/osu-droid-replay-analyzer/src/analysis/FlickDetector.ts`, `src/analysis/TwoHandLikelihoodCalculator.ts`, `src/analysis/TwoHandIndexCalculator.ts`, `src/utils/CursorPositionUtils.ts`
+- Modify: `src/analysis/AimingTouchFinder.ts` (use `CursorPositionUtils`)
+- Test: `tests/FlickDetector.test.ts`, `tests/TwoHandLikelihoodCalculator.test.ts`, `tests/TwoHandIndexCalculator.test.ts`
 
 **Interfaces:**
 - Consumes: `AimingTouch` (Task 2), `HighStrainSection`.
-- Produces, both internal and not exported from `index.ts`:
-  - `class TwoHandLikelihoodCalculator { constructor(objects: readonly PlaceableHitObject[], touches: readonly (AimingTouch | null)[]); calculate(): (number | null)[] }`. It needs no replay, so tests can pass touches directly.
+- Produces, all internal and not exported from `index.ts`:
+  - `abstract class CursorPositionUtils { static toPlayfield(position: Vector2, isHardRock: boolean): Vector2 }`, the Hard Rock flip that `AimingTouchFinder` now does itself.
+  - `class FlickDetector { constructor(beatmap: DroidPlayableBeatmap); isFlick(previous: PlaceableHitObject, current: PlaceableHitObject, touch: AimingTouch): boolean }`, where `touch` aimed `previous`.
+  - `class TwoHandLikelihoodCalculator { constructor(beatmap: DroidPlayableBeatmap, touches: readonly (AimingTouch | null)[]); calculate(): (number | null)[] }`. It needs no replay, so tests can pass touches directly.
   - `class TwoHandIndexCalculator { static calculate(sections: readonly HighStrainSection[], likelihoods: readonly (number | null)[]): number }`
 
 Likelihood of object `i`, in this order:
@@ -174,7 +178,12 @@ Likelihood of object `i`, in this order:
 2. `0` if the previous `stackedEndPosition` is within `3 * radius` of its `stackedPosition`. The other cases are "jumps".
 3. `0` if both objects have the same touch.
 4. Different cursor index: `1` if genuine, otherwise `0.1`. Take whichever of the two touches has the higher cursor index. The change is genuine if, when that touch went down, another aiming touch from `touches` on a lower cursor index was down.
-5. Same cursor index, new touch: `0.9 * MathUtils.smoothstep(ratio, 0.4, 0.6)`. `ratio` is the share of genuine changes among up to 8 jumps before and 8 after it, itself excluded. Use `0` with fewer than 4 such jumps.
+5. Same cursor index, new touch. The surrounding jumps are up to 8 before and 8 after it, itself excluded.
+   - `0.9 * MathUtils.smoothstep(ratio, 0.4, 0.6)` if that is above 0, where `ratio` is the share of genuine changes among at least 4 surrounding jumps.
+   - Otherwise `0` if at least 35% of the surrounding jumps with a new touch have a flick, out of at least 4.
+   - Otherwise `null`.
+
+A flick: over the last 40 ms of real time before the last recorded position of the touch (so multiplied by `speedMultiplier`, and not before the touch started), it moved more than `0.3 * radius` along the direction from the previous `stackedEndPosition` to the current `stackedPosition`. The up event has no position.
 
 The 0.4 to 0.6 range sits in the gap the data shows between 37% and 63%.
 
@@ -182,19 +191,23 @@ Index: each object in a section weighs `sumStrain / (lastObjectIndex - firstObje
 
 All these numbers are starting values, so make them named constants with a comment saying they still need tuning.
 
-- [ ] **Step 1: Write the failing likelihood tests.** Objects alternate between (100, 192) and (400, 192), 200 ms apart, and touches are built directly.
+- [ ] **Step 1: Write the failing flick tests** for `isFlick`: moving toward the next object while lifting is `true`; staying still, moving away, moving sideways, and moving toward it only long before lifting are `false`; Hard Rock with unflipped cursor positions is `true`; a movement toward it from 55 to 45 ms before the last position, in replay time, is `true` with Double Time (a 60 ms window) and `false` without mods.
+
+- [ ] **Step 2: Write the failing likelihood tests.** Objects alternate between (100, 192) and (400, 192), 200 ms apart, and touches are built directly.
 
 | Test name | Touches | Expected likelihoods |
 | --- | --- | --- |
 | One finger dragging | 10 objects, one touch | first `null`, the rest 0 |
-| One finger hopping | 10 objects, a new touch each on cursor 0 | first `null`, the rest 0 |
+| One finger hopping with flicks | 10 objects, a new touch each on cursor 0, each flicking to the next | first `null`, the rest 0 |
+| Hopping without flicks | The same, without movement | all `null` |
+| Some jumps without a flick | 12 objects hopping with flicks, except from object 5 | first `null`, the rest 0 |
 | Alternating fingers | 10 objects, cursors 0, 1, 0, 1, ... each held into the next press | first `null`, the rest 1 |
-| Shifted index | Cursor 1 hops objects 0 to 4, cursor 0 hops 5 to 9, no overlap | above 0 and below 0.5 at object 5, 0 at the others after the first |
+| Shifted index | Cursor 1 hops objects 0 to 4, cursor 0 hops 5 to 9, no overlap, with flicks | above 0 and below 0.5 at object 5, 0 at the others after the first |
 | Same index among frequent changes | 12 objects alternating, except object 6 is a new touch with object 5's index | above 0 and below 1 at object 6 |
 | Close objects | 10 objects 1 radius apart, alternating fingers | first `null`, the rest 0 |
 | Missing touch | 5 objects, one touch, none at object 2 | `[null, 0, null, null, 0]` |
 
-- [ ] **Step 2: Write the failing index tests** with `calculate(sections, likelihoods)`:
+- [ ] **Step 3: Write the failing index tests** with `calculate(sections, likelihoods)`:
 
 | Test name | Sections (first to last, sum) | Likelihoods | Expected |
 | --- | --- | --- | --- |
@@ -206,13 +219,13 @@ All these numbers are starting values, so make them named constants with a comme
 | Nothing measured | 0 to 1, 1 | `[null, null]` | 1 |
 | No sections | none | `[0, 0]` | 1 |
 
-- [ ] **Step 3: Run both files and see them fail:** `npx vitest run --config ../../vitest.config.mts tests/TwoHandLikelihoodCalculator.test.ts tests/TwoHandIndexCalculator.test.ts`
+- [ ] **Step 4: Run the three files and see them fail:** `npx vitest run --config ../../vitest.config.mts tests/FlickDetector.test.ts tests/TwoHandLikelihoodCalculator.test.ts tests/TwoHandIndexCalculator.test.ts`
 
-- [ ] **Step 4: Implement both classes.**
+- [ ] **Step 5: Implement the classes.**
 
-- [ ] **Step 5: Run again, then typecheck.** Expected: PASS.
+- [ ] **Step 6: Run again with `tests/AimingTouchFinder.test.ts`, then typecheck.** Expected: PASS.
 
-- [ ] **Step 6: Stage and hand over:** `Add two-hand likelihood and index calculation`
+- [ ] **Step 7: Stage and hand over:** `Add two-hand likelihood and index calculation`
 
 ---
 
@@ -263,9 +276,10 @@ Return `{ twoHandIndex: 1, likelihoods: [] }` when `difficultAimSections` is und
 - [ ] **Step 1: Run `ReplayAnalyzer.checkFor2Hand` over the local dataset** with attributes from the rebalance calculator, and print per replay: index, the share of jumps with a genuine change, and the share aimed by the same touch. The dataset is in `tests/files/two-hand/`: `manifest.json` gives `scoreId` and `beatmapId`.
 
 - [ ] **Step 2: Compare with the spec's measurements.** Expected:
-  - all 73 replays run without errors; list any that could not be measured and why
+  - all 74 replays run without errors; list any that could not be measured and why
   - `difficultAimSections` is at most 7 KB as JSON for every map
   - the 19 dragging replays have an index of 0, unless they could not be measured
+  - the 5 replays labelled `one-hand` in the manifest have an index of 0
   - the 11 replays with 63% to 82% index changes have the 11 highest indexes among measured replays
 
 If one of these fails, find out why before changing any constant, and report it.
