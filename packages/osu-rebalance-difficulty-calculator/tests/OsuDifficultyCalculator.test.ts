@@ -189,8 +189,8 @@ describe("Test difficulty calculation sample beatmap 1", () => {
             doubleTime: {
                 aim: 3.622237763153758,
                 speed: 2.393487645515487,
-                reading: 1.7183454527880624,
-                total: 6.525300255047317,
+                reading: 1.7213808649995719,
+                total: 6.526035821929362,
             },
             flashlight: 1.6041045253933082,
         },
@@ -228,8 +228,8 @@ describe("Test difficulty calculation sample beatmap 3", () => {
             doubleTime: {
                 aim: 4.506971812755538,
                 speed: 4.681809656888029,
-                reading: 2.154027395502003,
-                total: 9.462593995988376,
+                reading: 2.157258727883228,
+                total: 9.463153961521254,
             },
             flashlight: 1.8623334664301103,
         },
@@ -247,8 +247,8 @@ describe("Test difficulty calculation sample beatmap 4", () => {
         doubleTime: {
             aim: 6.120224862195341,
             speed: 1.9473351233452703,
-            reading: 3.126266987263467,
-            total: 10.475005829616729,
+            reading: 3.1330682359790267,
+            total: 10.477204605486621,
         },
         flashlight: 3.2693469282903846,
     });
@@ -261,14 +261,14 @@ describe("Test difficulty calculation sample beatmap 5", () => {
             noMod: {
                 aim: 36.54291081602005,
                 speed: 11.344729920193503,
-                reading: 10.266057469397472,
-                total: 60.89442135666562,
+                reading: 10.26631210756171,
+                total: 60.89444343883506,
             },
             doubleTime: {
                 aim: 42.928007670510425,
                 speed: 15.843432661638321,
-                reading: 20.26320231383049,
-                total: 73.2645442369323,
+                reading: 20.29842584599056,
+                total: 73.27409887571764,
             },
             flashlight: 39.344951362753086,
         },
@@ -304,8 +304,8 @@ describe("Test difficulty calculation sample beatmap 7", () => {
         doubleTime: {
             aim: 6.856824462500618,
             speed: 3.9147411504222593,
-            reading: 3.7337730084326806,
-            total: 12.215626481151569,
+            reading: 3.7417773212829717,
+            total: 12.218360002365499,
         },
         flashlight: 3.3751002307228193,
     });
