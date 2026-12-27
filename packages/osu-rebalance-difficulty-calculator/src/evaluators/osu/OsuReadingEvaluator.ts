@@ -16,7 +16,6 @@ export abstract class OsuReadingEvaluator {
     private static readonly densityMultiplier = 2.4;
     private static readonly densityDifficultyBase = 2.5;
     private static readonly preemptMultiplier = 227;
-    private static readonly preemptBalancingFactor = 140000;
     private static readonly preemptStartingPoint = 500; // AR 9.66 in milliseconds
     private static readonly minimumAngleRelevancyTime = 2000; // 2 seconds
     private static readonly maximumAngleRelevancyTime = 200;
@@ -157,12 +156,9 @@ export abstract class OsuReadingEvaluator {
         // https://www.desmos.com/calculator/c175335a71
         const preemptDifficulty =
             Math.pow(
-                (this.preemptStartingPoint -
-                    preempt +
-                    Math.abs(preempt - this.preemptStartingPoint)) /
-                    2,
+                Math.max(this.preemptStartingPoint - preempt, 0) / 1000,
                 2.5,
-            ) / this.preemptBalancingFactor;
+            ) * this.preemptMultiplier;
 
         // Velocity bonus, as harder patterns are harder to read
         const velocityFactor =
