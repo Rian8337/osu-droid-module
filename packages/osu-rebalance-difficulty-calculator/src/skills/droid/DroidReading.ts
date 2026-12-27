@@ -2,6 +2,7 @@ import {
     Interpolation,
     MathUtils,
     ModAutopilot,
+    ModMap,
     ModRelax,
 } from "@rian8337/osu-base";
 import { Skill } from "../../base/Skill";
@@ -35,6 +36,13 @@ export class DroidReading extends Skill {
      * first objects.
      */
     private readonly reducedDifficultyBaseline = 0.2;
+
+    constructor(
+        mods: ModMap,
+        readonly twoHanded = true,
+    ) {
+        super(mods);
+    }
 
     /**
      * Calculates the amount of object difficulties weighed against the top object difficulty.
@@ -131,6 +139,11 @@ export class DroidReading extends Skill {
         current: DifficultyHitObject,
         difficulty: number,
     ) {
+        // The values of a difficulty object are always the two-hand ones.
+        if (!this.twoHanded) {
+            return;
+        }
+
         current.readingDifficulty = difficulty;
     }
 
@@ -140,6 +153,7 @@ export class DroidReading extends Skill {
         let difficulty = DroidReadingEvaluator.evaluateDifficultyOf(
             current,
             this.mods,
+            this.twoHanded,
         );
 
         if (this.mods.has(ModRelax)) {

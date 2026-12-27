@@ -28,10 +28,15 @@ export abstract class DroidReadingEvaluator {
 
     /**
      * Evaluates the difficulty of reading the object.
+     *
+     * @param current The object.
+     * @param mods The mods that were applied to the beatmap.
+     * @param twoHanded Whether the object is aimed with two hands. Defaults to `true`.
      */
     static evaluateDifficultyOf(
         current: DroidDifficultyHitObject,
         mods: ModMap,
+        twoHanded = true,
     ): number {
         if (current.object instanceof Spinner || current.index === 0) {
             return 0;
@@ -96,6 +101,7 @@ export abstract class DroidReadingEvaluator {
             mods,
             constantAngleNerfFactor,
             current.timePreempt,
+            twoHanded,
         );
 
         return MathUtils.norm(
@@ -172,6 +178,7 @@ export abstract class DroidReadingEvaluator {
         mods: ModMap,
         constantAngleNerfFactor: number,
         preempt: number,
+        twoHanded: boolean,
     ): number {
         const hiddenWithoutSettings =
             mods.get(ModHidden)?.usesDefaultSettings ?? false;
@@ -208,10 +215,12 @@ export abstract class DroidReadingEvaluator {
 
         // Finding out where and when to aim takes the same skill with any number of hands, so only this difficulty
         // depends on them. The exponent raises difficulties below 1, so it is capped to never make an object harder.
-        difficulty = Math.min(
-            difficulty,
-            Math.pow(difficulty, this.twoHandPreemptExponent),
-        );
+        if (twoHanded) {
+            difficulty = Math.min(
+                difficulty,
+                Math.pow(difficulty, this.twoHandPreemptExponent),
+            );
+        }
 
         return difficulty;
     }

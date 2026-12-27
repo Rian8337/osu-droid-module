@@ -18,6 +18,8 @@ export class DroidFlashlight extends DroidSkill {
     protected override readonly starsPerDouble = 1;
 
     private readonly skillMultiplier = 0.058;
+    private readonly twoHandExponent = 0.9;
+    private readonly oneHandExponent = 1;
     private currentFlashlightStrain = 0;
 
     static override difficultyToPerformance(difficulty: number): number {
@@ -27,6 +29,7 @@ export class DroidFlashlight extends DroidSkill {
     constructor(
         mods: ModMap,
         private readonly totalObjects: number,
+        readonly twoHanded = true,
     ) {
         super(mods);
     }
@@ -60,6 +63,11 @@ export class DroidFlashlight extends DroidSkill {
     }
 
     protected override saveToHitObject(current: DroidDifficultyHitObject) {
+        // The values of a difficulty object are always the two-hand ones.
+        if (!this.twoHanded) {
+            return;
+        }
+
         current.flashlightStrain = this.currentFlashlightStrain;
     }
 
@@ -82,10 +90,20 @@ export class DroidFlashlight extends DroidSkill {
     private calculateAdjustedDifficulty(
         current: DroidDifficultyHitObject,
     ): number {
-        let difficulty = Math.pow(
-            DroidFlashlightEvaluator.evaluateDifficultyOf(current, this.mods),
-            0.9,
+        const baseDifficulty = DroidFlashlightEvaluator.evaluateDifficultyOf(
+            current,
+            this.mods,
         );
+
+        let difficulty = Math.pow(baseDifficulty, this.twoHandExponent);
+
+        if (!this.twoHanded) {
+            // The two-hand adjustment raises low difficulties, but one hand is never easier than two.
+            difficulty = Math.max(
+                difficulty,
+                Math.pow(baseDifficulty, this.oneHandExponent),
+            );
+        }
 
         if (this.mods.has(ModRelax)) {
             difficulty *= 0.7;

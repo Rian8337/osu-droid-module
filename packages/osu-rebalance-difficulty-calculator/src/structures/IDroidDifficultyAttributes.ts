@@ -1,3 +1,4 @@
+import { DroidOneHandDifficultyAttributes } from "./DroidOneHandDifficultyAttributes";
 import { IDifficultyAttributes } from "./IDifficultyAttributes";
 
 /**
@@ -32,4 +33,12 @@ export interface IDroidDifficultyAttributes extends IDifficultyAttributes {
      * The maximum score obtainable on the beatmap.
      */
     maximumScore: number;
+
+    /**
+     * The attributes that differ when the beatmap is played with one hand. All other attributes, including the star
+     * rating, are for playing with two hands.
+     *
+     * This is `undefined` for attributes that were cached before this property was added.
+     */
+    oneHand?: DroidOneHandDifficultyAttributes;
 }

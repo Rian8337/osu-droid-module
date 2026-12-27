@@ -38,6 +38,7 @@ export * from "./structures/CacheableDifficultyAttributes";
 export * from "./structures/DifficultSlider";
 export * from "./structures/DifficultyAttributes";
 export * from "./structures/DroidDifficultyAttributes";
+export * from "./structures/DroidOneHandDifficultyAttributes";
 export * from "./structures/ExtendedDroidDifficultyAttributes";
 export * from "./structures/HighStrainSection";
 export * from "./structures/IDifficultyAttributes";

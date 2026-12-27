@@ -27,6 +27,7 @@ import { DroidFlashlight } from "./skills/droid/DroidFlashlight";
 import { DroidReading } from "./skills/droid/DroidReading";
 import { DroidRhythm } from "./skills/droid/DroidRhythm";
 import { DroidTap } from "./skills/droid/DroidTap";
+import { DroidOneHandDifficultyAttributes } from "./structures/DroidOneHandDifficultyAttributes";
 import { ExtendedDroidDifficultyAttributes } from "./structures/ExtendedDroidDifficultyAttributes";
 import { AimSectionBuilder } from "./utils/AimSectionBuilder";
 import { DroidScoreUtils } from "./utils/DroidScoreUtils";
@@ -86,20 +87,22 @@ export class DroidDifficultyCalculator extends DifficultyCalculator<
                 playableBeatmap,
             );
 
-        this.populateAimAttributes(
+        const totalHits = playableBeatmap.hitObjects.objects.length;
+
+        Object.assign(
             attributes,
-            skills,
-            objects,
-            playableBeatmap.hitObjects.objects.length,
+            this.calculateHandAttributes(skills, totalHits, true),
         );
+
+        attributes.oneHand = this.calculateHandAttributes(
+            skills,
+            totalHits,
+            false,
+        );
+
+        this.populateAimAnalysisAttributes(attributes, objects);
         this.populateTapAttributes(attributes, skills, objects);
         this.populateRhythmAttributes(attributes, skills);
-        this.populateFlashlightAttributes(attributes, skills);
-        this.populateReadingAttributes(
-            attributes,
-            skills,
-            playableBeatmap.hitObjects.objects.length,
-        );
 
         const baseAimPerformance = DroidAim.difficultyToPerformance(
             attributes.aimDifficulty,
@@ -192,8 +195,10 @@ export class DroidDifficultyCalculator extends DifficultyCalculator<
         const skills: Skill[] = [];
 
         if (!mods.has(ModAutopilot)) {
-            skills.push(new DroidAim(mods, true));
-            skills.push(new DroidAim(mods, false));
+            for (const twoHanded of [true, false]) {
+                skills.push(new DroidAim(mods, true, twoHanded));
+                skills.push(new DroidAim(mods, false, twoHanded));
+            }
         }
 
         if (!mods.has(ModRelax)) {
@@ -203,12 +208,14 @@ export class DroidDifficultyCalculator extends DifficultyCalculator<
             skills.push(new DroidTap(mods, false));
         }
 
-        skills.push(new DroidReading(mods));
+        skills.push(new DroidReading(mods, true));
+        skills.push(new DroidReading(mods, false));
 
         if (mods.has(ModFlashlight)) {
-            skills.push(
-                new DroidFlashlight(mods, beatmap.hitObjects.objects.length),
-            );
+            const objectCount = beatmap.hitObjects.objects.length;
+
+            skills.push(new DroidFlashlight(mods, objectCount, true));
+            skills.push(new DroidFlashlight(mods, objectCount, false));
         }
 
         return skills;
@@ -227,52 +234,13 @@ export class DroidDifficultyCalculator extends DifficultyCalculator<
         ];
     }
 
-    private populateAimAttributes(
+    private populateAimAnalysisAttributes(
         attributes: ExtendedDroidDifficultyAttributes,
-        skills: Skill[],
         objects: DroidDifficultyHitObject[],
-        totalHits: number,
     ) {
-        const aim = skills.find(
-            (s) => s instanceof DroidAim && s.withSliders,
-        ) as DroidAim | undefined;
-
-        const aimNoSlider = skills.find(
-            (s) => s instanceof DroidAim && !s.withSliders,
-        ) as DroidAim | undefined;
-
-        if (!aim || !aimNoSlider || attributes.mods.has(ModAutopilot)) {
-            attributes.aimDifficulty = 0;
-            attributes.aimDifficultSliderCount = 0;
-            attributes.aimDifficultStrainCount = 0;
+        if (attributes.mods.has(ModAutopilot)) {
             return;
         }
-
-        const aimDifficultyValue = aim.difficultyValue();
-
-        attributes.aimDifficulty = this.calculateAimDifficultyRating(
-            aimDifficultyValue,
-            totalHits,
-        );
-
-        attributes.aimDifficultSliderCount = aim.countDifficultSliders();
-        attributes.aimDifficultStrainCount =
-            aim.countTopWeightedStrains(aimDifficultyValue);
-
-        const aimNoSliderDifficultyValue = aimNoSlider.difficultyValue();
-
-        const aimNoSliderTopWeightedSliderCount =
-            aimNoSlider.countTopWeightedSliders(aimNoSliderDifficultyValue);
-        const aimNoSliderDifficultStrainCount =
-            aimNoSlider.countTopWeightedStrains(aimNoSliderDifficultyValue);
-
-        attributes.aimTopWeightedSliderFactor =
-            aimNoSliderTopWeightedSliderCount /
-            Math.max(
-                1,
-                aimNoSliderDifficultStrainCount -
-                    aimNoSliderTopWeightedSliderCount,
-            );
 
         attributes.difficultAimSections = AimSectionBuilder.build(objects);
 
@@ -329,20 +297,6 @@ export class DroidDifficultyCalculator extends DifficultyCalculator<
             Math.ceil(0.15 * attributes.sliderCount)
         ) {
             attributes.difficultSliders.pop();
-        }
-
-        if (attributes.aimDifficulty > 0) {
-            attributes.sliderFactor =
-                this.calculateAimDifficultyRating(
-                    aimNoSliderDifficultyValue,
-                    totalHits,
-                ) /
-                this.calculateAimDifficultyRating(
-                    aimDifficultyValue,
-                    totalHits,
-                );
-        } else {
-            attributes.sliderFactor = 1;
         }
     }
 
@@ -459,39 +413,103 @@ export class DroidDifficultyCalculator extends DifficultyCalculator<
         );
     }
 
-    private populateFlashlightAttributes(
-        attributes: ExtendedDroidDifficultyAttributes,
-        skills: Skill[],
-    ) {
-        const flashlight = skills.find((s) => s instanceof DroidFlashlight);
-
-        attributes.flashlightDifficulty = this.calculateDifficultyRating(
-            flashlight?.difficultyValue() ?? 0,
-        );
-    }
-
-    private populateReadingAttributes(
-        attributes: ExtendedDroidDifficultyAttributes,
+    /**
+     * Calculates the attributes that depend on the number of hands that are used.
+     */
+    private calculateHandAttributes(
         skills: Skill[],
         totalHits: number,
-    ) {
-        const reading = skills.find((s) => s instanceof DroidReading);
-
-        if (!reading) {
-            attributes.readingDifficulty = 0;
-            attributes.readingDifficultNoteCount = 0;
-            return;
-        }
-
-        const readingDifficultyValue = reading.difficultyValue();
-
-        attributes.readingDifficulty = this.calculateReadingDifficultyRating(
-            readingDifficultyValue,
-            totalHits,
+        twoHanded: boolean,
+    ): DroidOneHandDifficultyAttributes {
+        const aim = skills.find(
+            (s): s is DroidAim =>
+                s instanceof DroidAim &&
+                s.withSliders &&
+                s.twoHanded === twoHanded,
         );
 
-        attributes.readingDifficultNoteCount =
-            reading.countTopWeightedObjectDifficulties(readingDifficultyValue);
+        const aimNoSlider = skills.find(
+            (s): s is DroidAim =>
+                s instanceof DroidAim &&
+                !s.withSliders &&
+                s.twoHanded === twoHanded,
+        );
+
+        const flashlight = skills.find(
+            (s): s is DroidFlashlight =>
+                s instanceof DroidFlashlight && s.twoHanded === twoHanded,
+        );
+
+        const reading = skills.find(
+            (s): s is DroidReading =>
+                s instanceof DroidReading && s.twoHanded === twoHanded,
+        );
+
+        const attributes: DroidOneHandDifficultyAttributes = {
+            aimDifficulty: 0,
+            aimDifficultSliderCount: 0,
+            aimDifficultStrainCount: 0,
+            aimTopWeightedSliderFactor: 0,
+            sliderFactor: 1,
+            flashlightDifficulty: this.calculateDifficultyRating(
+                flashlight?.difficultyValue() ?? 0,
+            ),
+            readingDifficulty: 0,
+            readingDifficultNoteCount: 0,
+        };
+
+        if (aim && aimNoSlider) {
+            const aimDifficultyValue = aim.difficultyValue();
+
+            attributes.aimDifficulty = this.calculateAimDifficultyRating(
+                aimDifficultyValue,
+                totalHits,
+            );
+
+            attributes.aimDifficultSliderCount = aim.countDifficultSliders();
+            attributes.aimDifficultStrainCount =
+                aim.countTopWeightedStrains(aimDifficultyValue);
+
+            const aimNoSliderDifficultyValue = aimNoSlider.difficultyValue();
+
+            const aimNoSliderTopWeightedSliderCount =
+                aimNoSlider.countTopWeightedSliders(aimNoSliderDifficultyValue);
+            const aimNoSliderDifficultStrainCount =
+                aimNoSlider.countTopWeightedStrains(aimNoSliderDifficultyValue);
+
+            attributes.aimTopWeightedSliderFactor =
+                aimNoSliderTopWeightedSliderCount /
+                Math.max(
+                    1,
+                    aimNoSliderDifficultStrainCount -
+                        aimNoSliderTopWeightedSliderCount,
+                );
+
+            if (attributes.aimDifficulty > 0) {
+                attributes.sliderFactor =
+                    this.calculateAimDifficultyRating(
+                        aimNoSliderDifficultyValue,
+                        totalHits,
+                    ) / attributes.aimDifficulty;
+            }
+        }
+
+        if (reading) {
+            const readingDifficultyValue = reading.difficultyValue();
+
+            attributes.readingDifficulty =
+                this.calculateReadingDifficultyRating(
+                    readingDifficultyValue,
+                    totalHits,
+                );
+
+            attributes.readingDifficultNoteCount =
+                reading.countTopWeightedObjectDifficulties(
+                    readingDifficultyValue,
+                );
+        }
+
+        return attributes;
     }
 
     private calculateAimDifficultyRating(

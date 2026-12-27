@@ -1,5 +1,6 @@
 import { CacheableDifficultyAttributes } from "./CacheableDifficultyAttributes";
 import { DifficultyAttributes } from "./DifficultyAttributes";
+import { DroidOneHandDifficultyAttributes } from "./DroidOneHandDifficultyAttributes";
 import { IDroidDifficultyAttributes } from "./IDroidDifficultyAttributes";
 
 /**
@@ -14,6 +15,7 @@ export class DroidDifficultyAttributes
     rhythmDifficulty = 0;
     tapDifficultStrainCount = 0;
     maximumScore = 0;
+    oneHand?: DroidOneHandDifficultyAttributes;
 
     constructor(
         cacheableAttributes?: CacheableDifficultyAttributes<IDroidDifficultyAttributes>,
@@ -34,6 +36,7 @@ export class DroidDifficultyAttributes
         this.tapTopWeightedSliderFactor =
             cacheableAttributes.tapTopWeightedSliderFactor;
         this.maximumScore = cacheableAttributes.maximumScore;
+        this.oneHand = cacheableAttributes.oneHand;
     }
 
     override toString(): string {

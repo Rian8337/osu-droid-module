@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
     BeatmapDecoder,
+    DroidPlayableBeatmap,
     ModAutopilot,
     ModDoubleTime,
     ModFlashlight,
@@ -13,37 +14,62 @@ import {
     DroidDifficultyCalculator,
     ExtendedDroidDifficultyAttributes,
 } from "../src";
+import { Skill } from "../src/base/Skill";
 import { readFileSync } from "fs";
 import { join } from "path";
 
 const calculator = new DroidDifficultyCalculator();
 const beatmapPath = join(process.cwd(), "tests", "files", "beatmaps");
 
+type ModRatings = Readonly<{
+    tap: number;
+    rhythm: number;
+    twoHand: Readonly<{ aim: number; reading: number; total: number }>;
+    oneHand: Readonly<{ aim: number; reading: number }>;
+}>;
+
+const expectRatings = (
+    attributes: ExtendedDroidDifficultyAttributes,
+    { tap, rhythm, twoHand, oneHand }: ModRatings,
+) => {
+    const expectClose = (
+        name: string,
+        actual: number | undefined,
+        expected: number,
+        digits = 5,
+    ) => {
+        expect.soft(actual, name).toBeCloseTo(expected, digits);
+    };
+
+    expectClose("tap", attributes.tapDifficulty, tap);
+    expectClose("rhythm", attributes.rhythmDifficulty, rhythm);
+
+    expectClose("twoHand.aim", attributes.aimDifficulty, twoHand.aim);
+    expectClose(
+        "twoHand.reading",
+        attributes.readingDifficulty,
+        twoHand.reading,
+    );
+    expectClose("twoHand.total", attributes.starRating, twoHand.total, 6);
+
+    expectClose("oneHand.aim", attributes.oneHand?.aimDifficulty, oneHand.aim);
+    expectClose(
+        "oneHand.reading",
+        attributes.oneHand?.readingDifficulty,
+        oneHand.reading,
+    );
+
+    expect.soft(attributes.flashlightDifficulty).toBe(0);
+    expect.soft(attributes.oneHand?.flashlightDifficulty).toBe(0);
+};
+
 const testDiffCalc = (
     name: string,
     ratings: Readonly<{
-        noMod: Readonly<{
-            aim: number;
-            tap: number;
-            rhythm: number;
-            reading: number;
-            total: number;
-        }>;
-        doubleTime: Readonly<{
-            aim: number;
-            tap: number;
-            rhythm: number;
-            reading: number;
-            total: number;
-        }>;
-        hidden: Readonly<{
-            aim: number;
-            tap: number;
-            rhythm: number;
-            reading: number;
-            total: number;
-        }>;
-        flashlight: number;
+        noMod: ModRatings;
+        doubleTime: ModRatings;
+        hidden: ModRatings;
+        flashlight: Readonly<{ twoHand: number; oneHand: number }>;
     }>,
 ) => {
     const data = readFileSync(join(beatmapPath, `${name}.osu`), {
@@ -54,26 +80,7 @@ const testDiffCalc = (
     test("No mod difficulty", () => {
         const noModAttributes = calculator.calculate(beatmap);
 
-        expect
-            .soft(noModAttributes.aimDifficulty)
-            .toBeCloseTo(ratings.noMod.aim, 5);
-        expect
-            .soft(noModAttributes.tapDifficulty)
-            .toBeCloseTo(ratings.noMod.tap, 5);
-
-        expect
-            .soft(noModAttributes.rhythmDifficulty)
-            .toBeCloseTo(ratings.noMod.rhythm, 5);
-
-        expect.soft(noModAttributes.flashlightDifficulty).toBe(0);
-
-        expect
-            .soft(noModAttributes.readingDifficulty)
-            .toBeCloseTo(ratings.noMod.reading, 5);
-
-        expect
-            .soft(noModAttributes.starRating)
-            .toBeCloseTo(ratings.noMod.total, 6);
+        expectRatings(noModAttributes, ratings.noMod);
 
         const str = `${noModAttributes.starRating.toFixed(
             2,
@@ -96,27 +103,7 @@ const testDiffCalc = (
 
         const doubleTimeAttributes = calculator.calculate(beatmap, mods);
 
-        expect
-            .soft(doubleTimeAttributes.aimDifficulty)
-            .toBeCloseTo(ratings.doubleTime.aim, 5);
-
-        expect
-            .soft(doubleTimeAttributes.tapDifficulty)
-            .toBeCloseTo(ratings.doubleTime.tap, 5);
-
-        expect
-            .soft(doubleTimeAttributes.rhythmDifficulty)
-            .toBeCloseTo(ratings.doubleTime.rhythm, 5);
-
-        expect.soft(doubleTimeAttributes.flashlightDifficulty).toBe(0);
-
-        expect
-            .soft(doubleTimeAttributes.readingDifficulty)
-            .toBeCloseTo(ratings.doubleTime.reading, 5);
-
-        expect
-            .soft(doubleTimeAttributes.starRating)
-            .toBeCloseTo(ratings.doubleTime.total, 6);
+        expectRatings(doubleTimeAttributes, ratings.doubleTime);
     });
 
     test("Hidden difficulty", () => {
@@ -125,27 +112,7 @@ const testDiffCalc = (
 
         const hiddenAttributes = calculator.calculate(beatmap, mods);
 
-        expect
-            .soft(hiddenAttributes.aimDifficulty)
-            .toBeCloseTo(ratings.hidden.aim, 5);
-
-        expect
-            .soft(hiddenAttributes.tapDifficulty)
-            .toBeCloseTo(ratings.hidden.tap, 5);
-
-        expect
-            .soft(hiddenAttributes.rhythmDifficulty)
-            .toBeCloseTo(ratings.hidden.rhythm, 5);
-
-        expect.soft(hiddenAttributes.flashlightDifficulty).toBe(0);
-
-        expect
-            .soft(hiddenAttributes.readingDifficulty)
-            .toBeCloseTo(ratings.hidden.reading, 5);
-
-        expect
-            .soft(hiddenAttributes.starRating)
-            .toBeCloseTo(ratings.hidden.total, 6);
+        expectRatings(hiddenAttributes, ratings.hidden);
     });
 
     test("Autopilot aim difficulty calculation", () => {
@@ -175,7 +142,14 @@ const testDiffCalc = (
 
         expect
             .soft(flashlightAttributes.flashlightDifficulty)
-            .toBeCloseTo(ratings.flashlight, 5);
+            .toBeCloseTo(ratings.flashlight.twoHand, 5);
+
+        expect
+            .soft(
+                flashlightAttributes.oneHand?.flashlightDifficulty,
+                "oneHand.flashlight",
+            )
+            .toBeCloseTo(ratings.flashlight.oneHand, 5);
     });
 };
 
@@ -232,27 +206,48 @@ describe("Test difficulty calculation sample beatmap 1", () => {
         "YOASOBI - Love Letter (ohm002) [Please accept my overflowing emotions.]",
         {
             noMod: {
-                aim: 1.6726106034677142,
                 tap: 1.4400847871121425,
                 rhythm: 0.9333054406261815,
-                reading: 0.20080770411465962,
-                total: 3.2136088998895533,
+                twoHand: {
+                    aim: 1.6726106034677142,
+                    reading: 0.20080770411465962,
+                    total: 3.2136088998895533,
+                },
+                oneHand: {
+                    aim: 1.791912294143326,
+                    reading: 0.20080770411465962,
+                },
             },
             doubleTime: {
-                aim: 2.386191428573017,
                 tap: 2.1414609825625037,
                 rhythm: 1.2376980555746697,
-                reading: 1.1544255714074452,
-                total: 4.7338711195328855,
+                twoHand: {
+                    aim: 2.386191428573017,
+                    reading: 1.1544255714074452,
+                    total: 4.7338711195328855,
+                },
+                oneHand: {
+                    aim: 2.6531447435192854,
+                    reading: 1.3428543336493057,
+                },
             },
             hidden: {
-                aim: 1.6726106034677142,
                 tap: 1.4400847871121425,
                 rhythm: 0.9333054406261815,
-                reading: 1.6693944186592675,
-                total: 3.7168261028504888,
+                twoHand: {
+                    aim: 1.6726106034677142,
+                    reading: 1.6693944186592675,
+                    total: 3.7168261028504888,
+                },
+                oneHand: {
+                    aim: 1.791912294143326,
+                    reading: 1.6693944186592675,
+                },
             },
-            flashlight: 0.8084972311670593,
+            flashlight: {
+                twoHand: 0.8084972311670593,
+                oneHand: 0.862134028639081,
+            },
         },
     );
 });
@@ -260,27 +255,39 @@ describe("Test difficulty calculation sample beatmap 1", () => {
 describe("Test difficulty calculation sample beatmap 2", () => {
     testDiffCalc("Kenji Ninuma - DISCOPRINCE (peppy) [Normal]", {
         noMod: {
-            aim: 0.8344629723282573,
             tap: 0.888050485791926,
             rhythm: 0.6144939987729362,
-            reading: 0,
-            total: 1.7687570530009815,
+            twoHand: {
+                aim: 0.8344629723282573,
+                reading: 0,
+                total: 1.7687570530009815,
+            },
+            oneHand: { aim: 0.8348578051339262, reading: 0 },
         },
         doubleTime: {
-            aim: 1.111181239495961,
             tap: 1.298008008515071,
             rhythm: 0.8391881637371296,
-            reading: 0,
-            total: 2.488079337089193,
+            twoHand: {
+                aim: 1.111181239495961,
+                reading: 0,
+                total: 2.488079337089193,
+            },
+            oneHand: { aim: 1.1179326810526973, reading: 0 },
         },
         hidden: {
-            aim: 0.8344629723282573,
             tap: 0.888050485791926,
             rhythm: 0.6144939987729362,
-            reading: 1.231188734213621,
-            total: 2.368238658034641,
+            twoHand: {
+                aim: 0.8344629723282573,
+                reading: 1.231188734213621,
+                total: 2.368238658034641,
+            },
+            oneHand: { aim: 0.8348578051339262, reading: 1.231188734213621 },
         },
-        flashlight: 0.22579334526887188,
+        flashlight: {
+            twoHand: 0.22579334526887188,
+            oneHand: 0.22915524844778284,
+        },
     });
 });
 
@@ -289,27 +296,48 @@ describe("Test difficulty calculation sample beatmap 3", () => {
         "sphere - HIGH POWERED (TV Size) (Azunyan-) [POWER OVERLOAD EXPERT]",
         {
             noMod: {
-                aim: 1.9266679015217891,
                 tap: 2.973144761702706,
                 rhythm: 1.2497870031412892,
-                reading: 0.6121358668753737,
-                total: 5.282243850384522,
+                twoHand: {
+                    aim: 1.9266679015217891,
+                    reading: 0.6121358668753737,
+                    total: 5.282243850384522,
+                },
+                oneHand: {
+                    aim: 2.1606127352415454,
+                    reading: 0.6121358668753737,
+                },
             },
             doubleTime: {
-                aim: 2.6715293278214163,
                 tap: 4.290745197251786,
                 rhythm: 1.5138922786367834,
-                reading: 1.2331857216595647,
-                total: 7.588390739614427,
+                twoHand: {
+                    aim: 2.6715293278214163,
+                    reading: 1.2331857216595647,
+                    total: 7.588390739614427,
+                },
+                oneHand: {
+                    aim: 3.1721721619763765,
+                    reading: 1.4201575445354062,
+                },
             },
             hidden: {
-                aim: 1.9266679015217891,
                 tap: 2.973144761702706,
                 rhythm: 1.2497870031412892,
-                reading: 1.7595489035472762,
-                total: 5.493208504289222,
+                twoHand: {
+                    aim: 1.9266679015217891,
+                    reading: 1.7595489035472762,
+                    total: 5.493208504289222,
+                },
+                oneHand: {
+                    aim: 2.1606127352415454,
+                    reading: 1.7595489035472762,
+                },
             },
-            flashlight: 0.9136021006842081,
+            flashlight: {
+                twoHand: 0.9136021006842081,
+                oneHand: 1.0198916111740195,
+            },
         },
     );
 });
@@ -317,27 +345,39 @@ describe("Test difficulty calculation sample beatmap 3", () => {
 describe("Test difficulty calculation sample beatmap 4", () => {
     testDiffCalc("Ocelot - KAEDE (Hollow Wings) [EX EX]", {
         noMod: {
-            aim: 2.394161864305687,
             tap: 1.3200003457084835,
             rhythm: 0.7660843798109929,
-            reading: 0.20534662901633496,
-            total: 4.142713878948518,
+            twoHand: {
+                aim: 2.394161864305687,
+                reading: 0.20534662901633496,
+                total: 4.142713878948518,
+            },
+            oneHand: { aim: 2.836464069253899, reading: 0.20534662901633496 },
         },
         doubleTime: {
-            aim: 3.2291954676910803,
             tap: 1.9450743993437862,
             rhythm: 1.033114963493977,
-            reading: 1.806898833089823,
-            total: 5.860575778321912,
+            twoHand: {
+                aim: 3.2291954676910803,
+                reading: 1.806898833089823,
+                total: 5.860575778321912,
+            },
+            oneHand: { aim: 3.951578737737146, reading: 2.28382083493268 },
         },
         hidden: {
-            aim: 2.394161864305687,
             tap: 1.3200003457084835,
             rhythm: 0.7660843798109929,
-            reading: 1.4698314060181434,
-            total: 4.350189888624418,
+            twoHand: {
+                aim: 2.394161864305687,
+                reading: 1.4698314060181434,
+                total: 4.350189888624418,
+            },
+            oneHand: { aim: 2.836464069253899, reading: 1.4698314060181434 },
         },
-        flashlight: 1.7338420489571755,
+        flashlight: {
+            twoHand: 1.7338420489571755,
+            oneHand: 2.1876862628261353,
+        },
     });
 });
 
@@ -346,27 +386,48 @@ describe("Test difficulty calculation sample beatmap 5", () => {
         "m1dlet - Tell Me Why Speedcore Is So Awesome (None1637) [DROID Ultimate PP CS32 x2]",
         {
             noMod: {
-                aim: 9.460191677885366,
                 tap: 8.351774593718998,
                 rhythm: 1.6959729732285824,
-                reading: 6.619121799940998,
-                total: 19.31973841194768,
+                twoHand: {
+                    aim: 9.460191677885366,
+                    reading: 6.619121799940998,
+                    total: 19.31973841194768,
+                },
+                oneHand: {
+                    aim: 16.332351926434576,
+                    reading: 6.622072159220393,
+                },
             },
             doubleTime: {
-                aim: 10.673321426722076,
                 tap: 11.992449197885547,
                 rhythm: 1.8605371039628729,
-                reading: 9.593141045191068,
-                total: 25.180077794970195,
+                twoHand: {
+                    aim: 10.673321426722076,
+                    reading: 9.593141045191068,
+                    total: 25.180077794970195,
+                },
+                oneHand: {
+                    aim: 18.751753553977355,
+                    reading: 10.920137960342805,
+                },
             },
             hidden: {
-                aim: 9.460191677885366,
                 tap: 8.351774593718998,
                 rhythm: 1.6959729732285824,
-                reading: 7.245262854783065,
-                total: 19.63163706775223,
+                twoHand: {
+                    aim: 9.460191677885366,
+                    reading: 7.245262854783065,
+                    total: 19.63163706775223,
+                },
+                oneHand: {
+                    aim: 16.332351926434576,
+                    reading: 7.247997572464229,
+                },
             },
-            flashlight: 7.264155222303724,
+            flashlight: {
+                twoHand: 7.264155222303724,
+                oneHand: 9.827712756795597,
+            },
         },
     );
 });
@@ -374,54 +435,63 @@ describe("Test difficulty calculation sample beatmap 5", () => {
 describe("Test difficulty calculation sample beatmap 6", () => {
     testDiffCalc("negativeOD", {
         noMod: {
-            aim: 0,
             tap: 0.06843847602043751,
             rhythm: 0,
-            reading: 0,
-            total: 0.11379735592156094,
+            twoHand: { aim: 0, reading: 0, total: 0.11379735592156094 },
+            oneHand: { aim: 0, reading: 0 },
         },
         doubleTime: {
-            aim: 0,
             tap: 0.08381967251188711,
             rhythm: 0,
-            reading: 0,
-            total: 0.13937272804285508,
+            twoHand: { aim: 0, reading: 0, total: 0.13937272804285508 },
+            oneHand: { aim: 0, reading: 0 },
         },
         hidden: {
-            aim: 0,
             tap: 0.06843847602043751,
             rhythm: 0,
-            reading: 0,
-            total: 0.11379735592156094,
+            twoHand: { aim: 0, reading: 0, total: 0.11379735592156094 },
+            oneHand: { aim: 0, reading: 0 },
         },
-        flashlight: 0,
+        flashlight: { twoHand: 0, oneHand: 0 },
     });
 });
 
 describe("Test difficulty calculation sample beatmap 7", () => {
     testDiffCalc("Camellia - crystallized (-ckopoctb-) [Emilia's C9H13NO3]", {
         noMod: {
-            aim: 2.374355595574544,
             tap: 2.5640426291799736,
             rhythm: 1.3873224674771434,
-            reading: 0.2651176728367535,
-            total: 5.074408985493496,
+            twoHand: {
+                aim: 2.374355595574544,
+                reading: 0.2651176728367535,
+                total: 5.074408985493496,
+            },
+            oneHand: { aim: 2.6776159114835223, reading: 0.2651176728367535 },
         },
         doubleTime: {
-            aim: 3.4413354070869175,
             tap: 3.87008065194887,
             rhythm: 1.7411771942519765,
-            reading: 2.2110683712808696,
-            total: 7.736488228427035,
+            twoHand: {
+                aim: 3.4413354070869175,
+                reading: 2.2110683712808696,
+                total: 7.736488228427035,
+            },
+            oneHand: { aim: 4.0610437570352325, reading: 2.7867396332922105 },
         },
         hidden: {
-            aim: 2.374355595574544,
             tap: 2.5640426291799736,
             rhythm: 1.3873224674771434,
-            reading: 2.042262690247736,
-            total: 5.449527406086947,
+            twoHand: {
+                aim: 2.374355595574544,
+                reading: 2.042262690247736,
+                total: 5.449527406086947,
+            },
+            oneHand: { aim: 2.6776159114835223, reading: 2.042262690247736 },
         },
-        flashlight: 1.5895414747242178,
+        flashlight: {
+            twoHand: 1.5895414747242178,
+            oneHand: 1.7982009718906509,
+        },
     });
 });
 
@@ -486,6 +556,101 @@ describe("Test difficult aim sections", () => {
         expect(
             new ExtendedDroidDifficultyAttributes(cachedAttributes)
                 .difficultAimSections,
+        ).toBeUndefined();
+    });
+});
+
+describe("Test one-hand difficulty", () => {
+    const beatmaps = [
+        "YOASOBI - Love Letter (ohm002) [Please accept my overflowing emotions.]",
+        "Kenji Ninuma - DISCOPRINCE (peppy) [Normal]",
+        "sphere - HIGH POWERED (TV Size) (Azunyan-) [POWER OVERLOAD EXPERT]",
+        "Ocelot - KAEDE (Hollow Wings) [EX EX]",
+        "m1dlet - Tell Me Why Speedcore Is So Awesome (None1637) [DROID Ultimate PP CS32 x2]",
+        "negativeOD",
+        "Camellia - crystallized (-ckopoctb-) [Emilia's C9H13NO3]",
+    ].map((name) => ({
+        name,
+        beatmap: new BeatmapDecoder().decode(
+            readFileSync(join(beatmapPath, `${name}.osu`), {
+                encoding: "utf-8",
+            }),
+        ).result,
+    }));
+
+    describe.each([
+        { modName: "no mods", mod: null },
+        { modName: "Hidden", mod: new ModHidden() },
+        { modName: "Flashlight", mod: new ModFlashlight() },
+        { modName: "Relax", mod: new ModRelax() },
+        { modName: "Autopilot", mod: new ModAutopilot() },
+    ])("With $modName", ({ mod }) => {
+        test.each(beatmaps)(
+            "One-hand difficulty is not below two-hand difficulty in $name",
+            ({ beatmap }) => {
+                const mods = new ModMap();
+
+                if (mod) {
+                    mods.set(mod);
+                }
+
+                const attributes = calculator.calculate(beatmap, mods);
+                const oneHand = attributes.oneHand!;
+
+                for (const key of [
+                    "aimDifficulty",
+                    "flashlightDifficulty",
+                    "readingDifficulty",
+                ] as const) {
+                    expect
+                        .soft(oneHand[key], key)
+                        .toBeGreaterThanOrEqual(attributes[key] - 1e-9);
+                }
+
+                for (const [key, value] of Object.entries(oneHand)) {
+                    expect.soft(value, key).toSatisfy(Number.isFinite);
+                }
+            },
+        );
+    });
+
+    test.each(beatmaps)(
+        "One-hand skills do not change the aim sections in $name",
+        ({ beatmap }) => {
+            class TwoHandDifficultyCalculator extends DroidDifficultyCalculator {
+                protected override createSkills(
+                    beatmap: DroidPlayableBeatmap,
+                ): Skill[] {
+                    return super
+                        .createSkills(beatmap)
+                        .filter((s) => !("twoHanded" in s) || s.twoHanded);
+                }
+            }
+
+            const { difficultAimSections } = calculator.calculate(beatmap);
+
+            expect(difficultAimSections).toEqual(
+                new TwoHandDifficultyCalculator().calculate(beatmap)
+                    .difficultAimSections,
+            );
+        },
+    );
+
+    test("One-hand attributes are restored from cached attributes", () => {
+        const attributes = calculator.calculate(beatmaps[0].beatmap);
+        const cachedAttributes = JSON.parse(
+            JSON.stringify(attributes.toCacheableAttributes()),
+        ) as ReturnType<typeof attributes.toCacheableAttributes>;
+
+        expect(attributes.oneHand).toBeDefined();
+        expect(
+            new ExtendedDroidDifficultyAttributes(cachedAttributes).oneHand,
+        ).toEqual(attributes.oneHand);
+
+        delete cachedAttributes.oneHand;
+
+        expect(
+            new ExtendedDroidDifficultyAttributes(cachedAttributes).oneHand,
         ).toBeUndefined();
     });
 });

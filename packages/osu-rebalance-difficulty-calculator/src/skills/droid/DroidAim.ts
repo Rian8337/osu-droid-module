@@ -28,6 +28,9 @@ export class DroidAim extends VariableLengthStrainSkill {
     private readonly skillMultiplierTotal = 1.18;
     private readonly combinedSnapNormExponent = 1.5;
 
+    private readonly twoHandExponent = 0.82;
+    private readonly oneHandExponent = 1;
+
     /**
      * The number of sections with the highest strains, which the peak strain reductions will apply to.
      * This is done in order to decrease their impact on the overall difficulty of the beatmap.
@@ -45,6 +48,7 @@ export class DroidAim extends VariableLengthStrainSkill {
     constructor(
         mods: ModMap,
         readonly withSliders: boolean,
+        readonly twoHanded = true,
     ) {
         super(mods);
     }
@@ -134,6 +138,12 @@ export class DroidAim extends VariableLengthStrainSkill {
         current: DroidDifficultyHitObject,
         difficulty: number,
     ) {
+        // The aim sections are built from the saved values, and the two-hand index is measured with those sections, so
+        // one-hand values must not replace them.
+        if (!this.twoHanded) {
+            return;
+        }
+
         if (this.withSliders) {
             current.aimStrainWithSliders = difficulty;
         } else {
@@ -196,9 +206,8 @@ export class DroidAim extends VariableLengthStrainSkill {
 
         const pFlow = 1 - pSnap;
 
-        // Invert rating summation to obtain a more accurate TD adjustment.
-        snapDifficulty = this.invertRatingSummation(snapDifficulty, 0.82);
-        agilityDifficulty = this.invertRatingSummation(agilityDifficulty, 0.82);
+        snapDifficulty = this.adjustForHands(snapDifficulty);
+        agilityDifficulty = this.adjustForHands(agilityDifficulty);
 
         combinedSnapDifficulty = MathUtils.norm(
             this.combinedSnapNormExponent,
@@ -327,6 +336,27 @@ export class DroidAim extends VariableLengthStrainSkill {
         strains.splice(0, strainsToRemove);
 
         return strains.sort((a, b) => b.value - a.value);
+    }
+
+    /**
+     * Adjusts a difficulty for the number of hands that are used.
+     */
+    private adjustForHands(difficulty: number): number {
+        // Invert rating summation to obtain a more accurate TD adjustment.
+        const twoHandDifficulty = this.invertRatingSummation(
+            difficulty,
+            this.twoHandExponent,
+        );
+
+        if (this.twoHanded) {
+            return twoHandDifficulty;
+        }
+
+        // The two-hand adjustment raises low difficulties, but one hand is never easier than two.
+        return Math.max(
+            twoHandDifficulty,
+            this.invertRatingSummation(difficulty, this.oneHandExponent),
+        );
     }
 
     private invertRatingSummation(rating: number, exponent: number): number {
