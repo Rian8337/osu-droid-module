@@ -498,9 +498,12 @@ export class DroidDifficultyCalculator extends DifficultyCalculator<
         difficultyValue: number,
         totalHits: number,
     ): number {
-        difficultyValue *= this.calculateDeviationBasedLengthScaling(totalHits);
+        // "Legacy" length scaling, which was meant for performance points, so we scale it with cube root.
+        const lengthScaling = Math.cbrt(
+            this.calculateDeviationBasedLengthScaling(totalHits),
+        );
 
-        return Math.pow(difficultyValue, 0.64) * 0.02105;
+        return Math.pow(difficultyValue, 0.64) * 0.02105 * lengthScaling;
     }
 
     private calculateReadingDifficultyRating(
@@ -508,12 +511,15 @@ export class DroidDifficultyCalculator extends DifficultyCalculator<
         totalHits: number,
     ): number {
         // As reading is easily "bypassable" with memorization, punish for memorization.
-        difficultyValue *= Math.min(
-            1,
-            this.calculateDeviationBasedLengthScaling(totalHits, true),
+        // "Legacy" length scaling, which was meant for performance points, so we scale it with cube root.
+        const lengthScaling = Math.cbrt(
+            Math.min(
+                1,
+                this.calculateDeviationBasedLengthScaling(totalHits, true),
+            ),
         );
 
-        return this.calculateDifficultyRating(difficultyValue);
+        return this.calculateDifficultyRating(difficultyValue) * lengthScaling;
     }
 
     private calculateDifficultyRating(difficultyValue: number): number {
