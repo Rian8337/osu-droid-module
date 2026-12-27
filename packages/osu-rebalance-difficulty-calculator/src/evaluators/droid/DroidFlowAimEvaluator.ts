@@ -6,9 +6,9 @@ import { DroidSnapAimEvaluator } from "./DroidSnapAimEvaluator";
  * An evaluator for calculating osu!droid flow aim difficulty.
  */
 export abstract class DroidFlowAimEvaluator {
-    private static readonly velocityChangeMultiplier = 2.1;
+    private static readonly velocityChangeMultiplier = 2;
     private static readonly maximumRhythmChangeBonus = 0.1;
-    private static readonly acuteAngleMultiplier = 0.92;
+    private static readonly acuteAngleMultiplier = 0.78;
 
     static evaluateDifficultyOf(
         current: DroidDifficultyHitObject,
@@ -117,7 +117,7 @@ export abstract class DroidFlowAimEvaluator {
         const angularVelocity =
             angleDifferenceAdjusted / (current.strainTime * 0.1);
 
-        return 0.8 + Math.sqrt(angularVelocity / 270);
+        return 0.75 + 0.3 * Math.log10(1 + angularVelocity / 2);
     }
 
     private static calculateAcuteAngleBonus(

@@ -23,7 +23,7 @@ export class DroidAim extends VariableLengthStrainSkill {
 
     private readonly skillMultiplierSnap = 83.5;
     private readonly skillMultiplierAgility = 39.9;
-    private readonly skillMultiplierFlow = 261;
+    private readonly skillMultiplierFlow = 277;
     private readonly skillMultiplierSpinner = 1.8;
     private readonly skillMultiplierTotal = 1.18;
     private readonly combinedSnapNormExponent = 1.5;

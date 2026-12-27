@@ -7,9 +7,9 @@ import { OsuSnapAimEvaluator } from "./OsuSnapAimEvaluator";
  * An evaluator for calculating osu!standard flow aim difficulty.
  */
 export abstract class OsuFlowAimEvaluator {
-    private static readonly velocityChangeMultiplier = 2.1;
+    private static readonly velocityChangeMultiplier = 2;
     private static readonly maximumRhythmChangeBonus = 0.1;
-    private static readonly acuteAngleMultiplier = 0.92;
+    private static readonly acuteAngleMultiplier = 0.78;
 
     static evaluateDifficultyOf(
         current: OsuDifficultyHitObject,
@@ -75,7 +75,7 @@ export abstract class OsuFlowAimEvaluator {
         // distance and time, and we want to account for that.
         flowDifficulty = Math.pow(flowDifficulty, 1.32);
 
-        flowDifficulty += current.smallCircleBonus * 0.9;
+        flowDifficulty += current.smallCircleBonus;
 
         // Reduce difficulty for low spacing since spacing below radius is always to be flowed.
         return (
@@ -116,7 +116,7 @@ export abstract class OsuFlowAimEvaluator {
         const angularVelocity =
             angleDifferenceAdjusted / (current.strainTime * 0.1);
 
-        return 0.8 + Math.sqrt(angularVelocity / 270);
+        return 0.75 + 0.3 * Math.log10(1 + angularVelocity / 2);
     }
 
     private static calculateAcuteAngleBonus(
