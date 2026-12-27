@@ -43,6 +43,16 @@ interface Jump {
     readonly objectIndex: number;
 
     /**
+     * The start time of the second object.
+     */
+    readonly time: number;
+
+    /**
+     * Whether a new touch aimed the second object too soon for one finger to have pressed both.
+     */
+    readonly isTooFast: boolean;
+
+    /**
      * How the finger that aims changed.
      */
     readonly transition: Transition;
@@ -77,6 +87,20 @@ export class TwoHandLikelihoodCalculator {
     // Relative to the radius of the object. A finger barely has to move between objects that are closer than this, so
     // a second finger gives no advantage.
     private static readonly minJumpDistance = 3;
+
+    /**
+     * The least time between two objects for one finger to be able to press both, in milliseconds of real time.
+     */
+    // A finger that is lifted between two objects needs time to press again, even when they are close together. When there
+    // is less time, a second finger may have helped. A finger that stays down can be dragged at any speed.
+    static readonly minPressInterval = 100;
+
+    /**
+     * How far in time a jump can be from another one to say something about it, in milliseconds of real time.
+     */
+    // Without a limit, jumps before a break or a long stream would be evidence for the jumps after it. Aim sections use
+    // the same limit.
+    static readonly maxSurroundingTime = 2000;
 
     // The amount of jumps to consider on each side of a jump. A single jump says little by itself.
     private static readonly surroundingJumps = 8;
@@ -147,13 +171,21 @@ export class TwoHandLikelihoodCalculator {
                 continue;
             }
 
+            const isTooFast =
+                previousTouch.group !== currentTouch.group &&
+                this.getRealTime(
+                    objects[i].startTime - objects[i - 1].endTime,
+                ) < TwoHandLikelihoodCalculator.minPressInterval;
+
             if (!this.isJump(objects[i - 1], objects[i])) {
-                likelihoods[i] = 0;
+                likelihoods[i] = isTooFast ? null : 0;
                 continue;
             }
 
             jumps.push({
                 objectIndex: i,
+                time: objects[i].startTime,
+                isTooFast,
                 transition: this.getTransition(previousTouch, currentTouch),
                 // A finger that follows a slider moves along it until the end. That can be toward the next object, no
                 // matter which finger aims it.
@@ -173,6 +205,10 @@ export class TwoHandLikelihoodCalculator {
         }
 
         return likelihoods;
+    }
+
+    private getRealTime(duration: number): number {
+        return duration / this.beatmap.speedMultiplier;
     }
 
     private isJump(
@@ -250,6 +286,7 @@ export class TwoHandLikelihoodCalculator {
         const {
             maxChangedIndexShare,
             maxSameIndexLikelihood,
+            maxSurroundingTime,
             minChangedIndexShare,
             minFlickShare,
             shiftedIndexLikelihood,
@@ -264,10 +301,18 @@ export class TwoHandLikelihoodCalculator {
                 return 1;
         }
 
+        if (jumps[index].isTooFast) {
+            return null;
+        }
+
         const surrounding = [
             ...jumps.slice(Math.max(0, index - surroundingJumps), index),
             ...jumps.slice(index + 1, index + 1 + surroundingJumps),
-        ];
+        ].filter(
+            (j) =>
+                this.getRealTime(Math.abs(j.time - jumps[index].time)) <=
+                maxSurroundingTime,
+        );
 
         // Any other jump needs evidence of one finger. Without it, the jump is unknown.
         // A finger that is dragged to the next object is not lifted, so it cannot flick.

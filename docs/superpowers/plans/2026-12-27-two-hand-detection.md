@@ -175,10 +175,11 @@ Add one slider test: a head with `accuracy` beyond the 50 window gives `null`.
 Likelihood of object `i`, in this order:
 
 1. `null` if it or the previous object has no aiming touch.
-2. `0` if the previous `stackedEndPosition` is within `3 * radius` of its `stackedPosition`. The other cases are "jumps".
+2. If the objects have different touches and less than 100 ms of real time between the end of the previous object and the start of this one, `null`, except for a jump with a genuine change (rule 4), which stays `1`.
+   Otherwise, `0` if the previous `stackedEndPosition` is within `3 * radius` of its `stackedPosition`. The other cases are "jumps".
 3. `0` if both objects have the same touch.
 4. Different cursor index: `1` if genuine. The change is genuine if both touches were down at the same time. If not, take whichever of the two touches has the higher cursor index: the change is genuine if, when that touch went down, another aiming touch from `touches` on a lower cursor index was down.
-5. Any other new touch: the same cursor index, or a shifted one (a change that is not genuine). The surrounding jumps are up to 8 before and 8 after it, itself excluded.
+5. Any other new touch: the same cursor index, or a shifted one (a change that is not genuine). The surrounding jumps are up to 8 before and 8 after it, at most 2 seconds of real time away, itself excluded.
    - `null` unless at least 35% of the surrounding jumps with a new touch have a flick, out of at least 4. Jumps that start from a slider are left out, since following a slider can look like a flick.
    - Otherwise `0.9 * MathUtils.smoothstep(ratio, 0.4, 0.6)`, where `ratio` is the share of genuine changes among at least 4 surrounding jumps, and at least `0.1` for a shifted index.
 
@@ -206,6 +207,8 @@ All these numbers are starting values, so make them named constants with a comme
 | Same index among frequent changes | 12 objects alternating with flicks, except object 6 is a new touch with object 5's index | above 0.5 and below 1 at object 6 |
 | The same, without flicks | The same, without flicks | `null` at object 6 |
 | Close objects | 10 objects 1 radius apart, alternating fingers | first `null`, the rest 0 |
+| Fast objects | 10 objects less than 100 ms apart, a new touch each, close together or jumps | all `null`; 0 when dragged |
+| Distant jumps | 10 objects hopping with flicks, almost 2 s apart | `null` at object 5 |
 | Missing touch | 5 objects, one touch, none at object 2 | `[null, 0, null, null, 0]` |
 
 - [ ] **Step 3: Write the failing index tests** with `calculate(sections, likelihoods)`:

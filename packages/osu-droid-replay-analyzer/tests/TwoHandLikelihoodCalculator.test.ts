@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { Vector2 } from "@rian8337/osu-base";
+import { ModDoubleTime, ModMap, Vector2 } from "@rian8337/osu-base";
 import { AimingTouchFinder } from "../src/analysis/AimingTouchFinder";
 import { TwoHandLikelihoodCalculator } from "../src/analysis/TwoHandLikelihoodCalculator";
 import {
@@ -18,7 +18,7 @@ describe("Test the likelihood that objects were aimed with two hands", () => {
         Array.from({ length: count }, (_, i) => new Vector2(getX(i), 192));
 
     const calculate = (options: CreateReplayOptions) => {
-        const { beatmap, data } = createReplay({ ...options, interval });
+        const { beatmap, data } = createReplay({ interval, ...options });
 
         return new TwoHandLikelihoodCalculator(
             beatmap,
@@ -33,8 +33,9 @@ describe("Test the likelihood that objects were aimed with two hands", () => {
         cursor: number,
         index: number,
         flicks: boolean,
+        objectInterval = interval,
     ): ReplayTouch => {
-        const time = firstObjectTime + index * interval;
+        const time = firstObjectTime + index * objectInterval;
         const x = getX(index);
         const nextX = getX(index + 1);
 
@@ -358,6 +359,119 @@ describe("Test the likelihood that objects were aimed with two hands", () => {
                 })),
             }),
         ).toEqual([null, ...zeros(9)]);
+    });
+
+    describe("Objects that follow each other quickly", () => {
+        const { minPressInterval } = TwoHandLikelihoodCalculator;
+        const unknown = new Array<null>(10).fill(null);
+
+        // Every object is hit by a new touch of the same cursor, which flicks to the next object.
+        const calculateTaps = (
+            distance: number,
+            interval: number,
+            mods?: ModMap,
+        ) => {
+            const getTapX = (index: number) => 100 + (index % 2) * distance;
+
+            return calculate({
+                positions: Array.from(
+                    { length: 10 },
+                    (_, i) => new Vector2(getTapX(i), 192),
+                ),
+                interval,
+                mods,
+                touches: createTouches(10, (i) => {
+                    const time = firstObjectTime + i * interval;
+                    const x = getTapX(i);
+
+                    return {
+                        cursor: 0,
+                        path: [
+                            [time, x, 192],
+                            [
+                                time + interval * 0.6,
+                                x + (getTapX(i + 1) - x) * 0.2,
+                                192,
+                            ],
+                        ],
+                        up: time + interval * 0.7,
+                    };
+                }),
+            });
+        };
+
+        test.each([
+            ["Close objects", 40],
+            ["Jumps", 300],
+        ])(
+            "%s are unknown when one finger cannot press again",
+            (_, distance) => {
+                expect(calculateTaps(distance, minPressInterval * 0.8)).toEqual(
+                    unknown,
+                );
+
+                expect(calculateTaps(distance, minPressInterval)).toEqual([
+                    null,
+                    ...zeros(9),
+                ]);
+            },
+        );
+
+        test("Speed-changing mods are considered", () => {
+            const doubleTime = new ModMap();
+            doubleTime.set(ModDoubleTime);
+
+            expect(calculateTaps(40, minPressInterval * 1.2)).toEqual([
+                null,
+                ...zeros(9),
+            ]);
+
+            expect(
+                calculateTaps(40, minPressInterval * 1.2, doubleTime),
+            ).toEqual(unknown);
+        });
+
+        test("A finger can be dragged over them", () => {
+            const objectInterval = minPressInterval * 0.5;
+
+            expect(
+                calculate({
+                    positions: createJumps(10),
+                    interval: objectInterval,
+                    touches: [
+                        {
+                            cursor: 0,
+                            path: Array.from(
+                                { length: 10 },
+                                (_, i) =>
+                                    [
+                                        firstObjectTime + i * objectInterval,
+                                        getX(i),
+                                        192,
+                                    ] as const,
+                            ),
+                        },
+                    ],
+                }),
+            ).toEqual([null, ...zeros(9)]);
+        });
+    });
+
+    test("Jumps that are far away in time are not evidence", () => {
+        const { maxSurroundingTime } = TwoHandLikelihoodCalculator;
+
+        // Every jump flicks, but a jump needs enough other jumps near it.
+        const calculateHops = (objectInterval: number) =>
+            calculate({
+                positions: createJumps(10),
+                interval: objectInterval,
+                touches: createTouches(10, (i) =>
+                    createHop(0, i, true, objectInterval),
+                ),
+            });
+
+        expect(calculateHops(maxSurroundingTime / 4)[5]).toBe(0);
+        expect(calculateHops(maxSurroundingTime * 0.9)[5]).toBeNull();
     });
 
     test("Objects without a touch, and those after them, are unknown", () => {
