@@ -53,9 +53,11 @@ export abstract class DroidAgilityEvaluator {
             prev,
         );
 
+        // This grows slower with speed than in osu!standard since osu!droid
+        // scores can reach much higher speeds with alternating hands.
         let difficulty =
-            ((1 + angleSwitchingBonus) * 20_000_000) /
-            Math.pow(combinedDelta, 3.3);
+            ((1 + angleSwitchingBonus) * 2_000_000) /
+            Math.pow(combinedDelta, 2.8);
 
         difficulty += current.smallCircleBonus * 5;
 
