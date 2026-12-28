@@ -65,10 +65,14 @@ const expectRatings = (
 
     expectClose(
         "oneHand.total",
-        DroidTwoHandUtils.blend(attributes, 0).starRating,
+        attributes.oneHand?.starRating,
         oneHand.total,
         6,
     );
+
+    expect
+        .soft(DroidTwoHandUtils.blend(attributes, 0).starRating)
+        .toBe(attributes.oneHand?.starRating);
 
     expect.soft(attributes.flashlightDifficulty).toBe(0);
     expect.soft(attributes.oneHand?.flashlightDifficulty).toBe(0);
@@ -657,18 +661,12 @@ describe("Test one-hand difficulty", () => {
                     "aimDifficulty",
                     "flashlightDifficulty",
                     "readingDifficulty",
+                    "starRating",
                 ] as const) {
                     expect
                         .soft(oneHand[key], key)
                         .toBeGreaterThanOrEqual(attributes[key] - 1e-9);
                 }
-
-                expect
-                    .soft(
-                        DroidTwoHandUtils.blend(attributes, 0).starRating,
-                        "starRating",
-                    )
-                    .toBeGreaterThanOrEqual(attributes.starRating - 1e-9);
 
                 for (const [key, value] of Object.entries(oneHand)) {
                     expect.soft(value, key).toSatisfy(Number.isFinite);

@@ -89,27 +89,29 @@ export class DroidDifficultyCalculator extends DifficultyCalculator<
 
         const totalHits = playableBeatmap.hitObjects.objects.length;
 
+        this.populateTapAttributes(attributes, skills, objects);
+
+        const { tapDifficulty } = attributes;
+
         Object.assign(
             attributes,
-            this.calculateHandAttributes(skills, totalHits, true),
+            this.calculateHandAttributes(
+                skills,
+                totalHits,
+                tapDifficulty,
+                true,
+            ),
         );
 
         attributes.oneHand = this.calculateHandAttributes(
             skills,
             totalHits,
+            tapDifficulty,
             false,
         );
 
         this.populateAimAnalysisAttributes(attributes, objects);
-        this.populateTapAttributes(attributes, skills, objects);
         this.populateRhythmAttributes(attributes, skills);
-
-        attributes.starRating = DroidDifficultyCalculator.calculateStarRating(
-            attributes.aimDifficulty,
-            attributes.tapDifficulty,
-            attributes.flashlightDifficulty,
-            attributes.readingDifficulty,
-        );
 
         return attributes;
     }
@@ -387,6 +389,7 @@ export class DroidDifficultyCalculator extends DifficultyCalculator<
     private calculateHandAttributes(
         skills: Skill[],
         totalHits: number,
+        tapDifficulty: number,
         twoHanded: boolean,
     ): DroidOneHandDifficultyAttributes {
         const aim = skills.find(
@@ -424,6 +427,7 @@ export class DroidDifficultyCalculator extends DifficultyCalculator<
             ),
             readingDifficulty: 0,
             readingDifficultNoteCount: 0,
+            starRating: 0,
         };
 
         if (aim && aimNoSlider) {
@@ -476,6 +480,13 @@ export class DroidDifficultyCalculator extends DifficultyCalculator<
                     readingDifficultyValue,
                 );
         }
+
+        attributes.starRating = DroidDifficultyCalculator.calculateStarRating(
+            attributes.aimDifficulty,
+            tapDifficulty,
+            attributes.flashlightDifficulty,
+            attributes.readingDifficulty,
+        );
 
         return attributes;
     }

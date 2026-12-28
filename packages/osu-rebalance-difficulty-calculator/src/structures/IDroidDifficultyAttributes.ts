@@ -35,8 +35,8 @@ export interface IDroidDifficultyAttributes extends IDifficultyAttributes {
     maximumScore: number;
 
     /**
-     * The attributes that differ when the beatmap is played with one hand. All other attributes, including the star
-     * rating, are for playing with two hands.
+     * The attributes that differ when the beatmap is played with one hand. All other attributes are for
+     * playing with two hands.
      *
      * This is `undefined` for attributes that were cached before this property was added.
      */

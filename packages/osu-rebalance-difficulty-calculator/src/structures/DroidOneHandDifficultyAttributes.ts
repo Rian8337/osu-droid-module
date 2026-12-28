@@ -13,4 +13,5 @@ export type DroidOneHandDifficultyAttributes = Pick<
     | "flashlightDifficulty"
     | "readingDifficulty"
     | "readingDifficultNoteCount"
+    | "starRating"
 >;
