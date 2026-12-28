@@ -344,9 +344,9 @@ describe("Test difficulty calculation sample beatmap 3", () => {
                     total: 7.588390739614427,
                 },
                 oneHand: {
-                    aim: 3.1721721619763765,
+                    aim: 3.1721625981460813,
                     reading: 1.4201575445354062,
-                    total: 7.893972050761806,
+                    total: 7.893965759807812,
                 },
             },
             hidden: {
@@ -396,9 +396,9 @@ describe("Test difficulty calculation sample beatmap 4", () => {
                 total: 5.860575778321912,
             },
             oneHand: {
-                aim: 3.951578737737146,
+                aim: 3.9515802917457354,
                 reading: 2.28382083493268,
-                total: 7.047828507465333,
+                total: 7.0478307065591075,
             },
         },
         hidden: {
@@ -449,9 +449,9 @@ describe("Test difficulty calculation sample beatmap 5", () => {
                     total: 25.180077794970195,
                 },
                 oneHand: {
-                    aim: 18.751753553977355,
+                    aim: 18.764795263010132,
                     reading: 10.920137960342805,
-                    total: 34.66499264802435,
+                    total: 34.68199185980679,
                 },
             },
             hidden: {
@@ -525,9 +525,9 @@ describe("Test difficulty calculation sample beatmap 7", () => {
                 total: 7.736488228427035,
             },
             oneHand: {
-                aim: 4.0610437570352325,
+                aim: 4.087120547079715,
                 reading: 2.7867396332922105,
-                total: 8.506900800787188,
+                total: 8.532492195103028,
             },
         },
         hidden: {

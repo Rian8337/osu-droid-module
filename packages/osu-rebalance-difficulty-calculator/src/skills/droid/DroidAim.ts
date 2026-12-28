@@ -168,8 +168,10 @@ export class DroidAim extends VariableLengthStrainSkill {
             ) * this.skillMultiplierSnap;
 
         const agilityDifficulty =
-            DroidAgilityEvaluator.evaluateDifficultyOf(current) *
-            this.skillMultiplierAgility;
+            DroidAgilityEvaluator.evaluateDifficultyOf(
+                current,
+                this.twoHanded,
+            ) * this.skillMultiplierAgility;
 
         const flowDifficulty =
             DroidFlowAimEvaluator.evaluateDifficultyOf(

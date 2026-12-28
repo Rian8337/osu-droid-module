@@ -18,8 +18,12 @@ export abstract class DroidAgilityEvaluator {
      * Evaluates the difficulty of fast aiming the current object.
      *
      * @param current The current object.
+     * @param twoHanded Whether the object is aimed with two hands. Defaults to `true`.
      */
-    static evaluateDifficultyOf(current: DroidDifficultyHitObject): number {
+    static evaluateDifficultyOf(
+        current: DroidDifficultyHitObject,
+        twoHanded = true,
+    ): number {
         if (current.object instanceof Spinner) {
             return 0;
         }
@@ -55,10 +59,18 @@ export abstract class DroidAgilityEvaluator {
 
         // This grows slower with speed than in osu!standard since osu!droid
         // scores can reach much higher speeds with alternating hands.
-        let difficulty =
-            ((1 + angleSwitchingBonus) * 2_000_000) /
-            Math.pow(combinedDelta, 2.8);
+        let difficulty = 2_000_000 / Math.pow(combinedDelta, 2.8);
 
+        if (!twoHanded) {
+            // Without alternating hands, difficulty grows faster with speed.
+            // That growth gives lower values for slow movements.
+            difficulty = Math.max(
+                difficulty,
+                5_000_000 / Math.pow(combinedDelta, 3),
+            );
+        }
+
+        difficulty *= 1 + angleSwitchingBonus;
         difficulty += current.smallCircleBonus * 5;
 
         return difficulty;
