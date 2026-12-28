@@ -52,6 +52,7 @@ export abstract class DroidAgilityEvaluator {
 
         const combinedDelta =
             currentDelta + previousDelta * this.previousDeltaInfluence;
+
         const angleSwitchingBonus = this.calculateAngleSwitchingBonus(
             current,
             prev,
@@ -66,7 +67,7 @@ export abstract class DroidAgilityEvaluator {
             // That growth gives lower values for slow movements.
             difficulty = Math.max(
                 difficulty,
-                5_000_000 / Math.pow(combinedDelta, 3),
+                10_000_000 / Math.pow(combinedDelta, 3.1),
             );
         }
 
