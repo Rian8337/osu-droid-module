@@ -14,7 +14,7 @@ Detect from a replay's cursor data how much of a score's aim was done with two h
 ## Goals
 
 - A likelihood from 0 to 1 per object that a different finger aimed it than the previous object. Two fingers of one hand count the same as two hands (decided by the maintainer): the replay cannot tell them apart, and both skip movement that aim pp rewards.
-- A two-hand index from 0 to 1 per score, weighted by aim difficulty.
+- A two-hand index from 0 to 1 per score, measured on its jumps and weighted by aim difficulty.
 - A star rating and pp per score that blend a one-hand and a two-hand aim difficulty by the index, in the rebalance calculator only.
 - `osu-difficulty-calculator` only stays type-compatible with the detector. Its values do not change.
 
@@ -54,25 +54,25 @@ A single finger has to lift before it can press again, and Android then normally
 | Between two objects | Likelihood |
 | --- | --- |
 | Same touch moves across | 0 |
-| New touch less than 100 ms after the previous object, unless it is a jump with a genuine index change | Unknown; counts as 1 |
-| Objects too close together to need a second finger, with more time or the same touch | 0 |
-| New touch, different index | 1 |
-| New touch, different index, but the lower index was held by a touch that aimed nothing (a resting or tapping finger shifted the index), flicks are frequent among the jumps around it | Low |
-| New touch, same index, flicks are frequent among the jumps around it | 0, rising to high as index changes around it become frequent |
-| New touch, same or shifted index, flicks are not frequent around it | Unknown; counts as 1 |
+| Close objects, new touch at least 100 ms after the previous object | 0 |
+| Close objects, new touch sooner than that | Unknown; counts as 1 |
+| Jump, new touch, different index | 1 |
+| Jump, new touch, different index, but the lower index was held by a touch that aimed nothing (a resting or tapping finger shifted the index) | As for the same index, but at least 0.1 |
+| Jump, new touch, same index | 0, rising to 1 as jumps that one finger could not have made become frequent around it |
+| Jump with fewer than 4 lifted jumps around it, itself included | Unknown; counts as 1 |
 | No aiming touch found | Unknown; counts as 1 |
 
 Two aiming touches that are down at the same time are always a genuine index change, never a shifted one.
 
-The same index does not prove one finger: two hands that never overlap both get index 0. So one-handed play needs evidence too, or two-handed players could get the higher one-hand rating by avoiding overlap.
+The same index does not prove one finger: two hands that never overlap both get index 0. What tells them apart is *finger speed*. One finger has to travel to the next object after it lifts, while a second finger can already be waiting there. One finger could not have made a jump when the next press comes within 10 ms of lifting, or needs more than 8 osu!pixels per ms. Genuine index changes count as such jumps too.
 
-That evidence is the *flick*. A single finger has to travel to the next object itself, so it often already moves toward it while lifting. When a second finger takes over, the first one has no reason to. Flicks are only evidence *for* one finger: some one-finger replays have few of them, so a missing flick makes a jump unknown rather than proving two hands. Flicks after a slider are ignored, since following the slider can look like one. Both signals are judged over the surrounding jumps, since a single jump says little.
+A single jump says little, so the share is taken over the jump and up to 8 lifted jumps on each side, at most 2 seconds away, the same limit as for joining sections. The likelihood rises from 0 at a share of 10% to 1 at 30%. Drags are left out of the share, since a finger that is not lifted has no speed above the screen.
 
-The surrounding jumps are at most 2 seconds away, the same limit as for joining sections, so flicks before a break are not evidence for jumps after it.
+The 100 ms are measured from the end of the previous object with the speed multiplier applied. They only apply to close objects, as jumps are judged by finger speed.
 
-The 100 ms are measured from the end of the previous object with the speed multiplier applied, and equal 1/4 notes at 150 BPM. One finger needs time to lift and press again, even between close objects. A finger that stays down can be dragged at any speed, so dragging remains 0.
+**A jump that one finger could have made counts as one finger**, so slow two-handed play without overlap is rated as one-handed. This was accepted by the maintainer (2026-12-29): on slow jumps a second hand helps little, and counting them as two hands took part of the one-hand rating from players who do use one finger. An absolute strain limit does not solve it, since known one-handed replays are as difficult as the unclear ones.
 
-**Anything uncertain counts as two hands**, because an index below 1 will raise a score's rating. One-finger players who rarely flick can therefore miss part of the one-hand rating, but never lose anything.
+Until 2026-12-29, the evidence for one finger was a *flick*: a movement toward the next object while lifting. Many one-finger players rarely flick, which left most of their jumps unknown. Once finger speed was used, flicks no longer changed the result, so they were removed.
 
 ### Aim weights
 
@@ -98,7 +98,9 @@ Attributes cached before this change have no sections. The checker then returns 
 
 ### Index
 
-The index is the weighted average of the likelihoods, with unknown objects counting as 1. Leaving them out instead would let objects that are too close together to need a second finger, which score 0, decide the index of a replay whose jumps are all unknown. The index defaults to 1 whenever it could not be measured: the replay cannot be matched to the beatmap, or the attributes have no aim sections or belong to another version of the beatmap. At an index of 1 a score is rated as two-handed, which is today's value, so an unmeasured score keeps its current value, and consumers can store the index as a plain number that defaults to 1. The cost is that a stored 1 does not say whether the score was two-handed or never measured. Both are rated the same.
+The index is the weighted average of the likelihoods of the jumps, with unknown jumps counting as 1. Close objects are left out: anyone can aim them with one finger, so they say nothing about the player, and long streams would hide jumps that were aimed with two hands. When jumps are less than 5% of the total weight, all objects count instead, as so few jumps cannot speak for the whole score.
+
+The index defaults to 1 whenever it could not be measured: the replay cannot be matched to the beatmap, or the attributes have no aim sections or belong to another version of the beatmap. At an index of 1 a score is rated as two-handed, which is today's value, so an unmeasured score keeps its current value, and consumers can store the index as a plain number that defaults to 1. The cost is that a stored 1 does not say whether the score was two-handed or never measured. Both are rated the same.
 
 ### One-hand difficulty (later work)
 
@@ -146,6 +148,8 @@ Consumers that recalculate scores without rereading the replay should store the 
 
 ### First look at the data
 
+> The flick measurements below are from before flicks were replaced by finger speed.
+
 73 replays from 29 players on 50 maps, measured on jumps longer than three object radii with a throwaway script:
 
 - **Dragging (19 replays):** one touch aims at least 90% of jumps. Clearly one aiming finger.
@@ -173,6 +177,18 @@ Three cautions:
 
 - Synthetic cursor data for each row of the likelihood table, plus HR, slider heads per replay version, side taps while the aim cursor is held on the object, a tap on top of the aim cursor, and a resting finger that shifts the aim cursor's index.
 - Existing difficulty and performance values must not change when no two-hand index is given, or when it is 1.
+
+## Measurements of 2026-12-29
+
+On 239 replays, of which 165 were picked from the scores of the one-hand rework:
+
+| Replays | Previous index | Jump index |
+| --- | --- | --- |
+| Known one-handed (5) | 0.24 | 0.09 |
+| At least 80% of jumps dragged (48) | 0.01 | 0.01 |
+| At least 25% of jumps with an index change, not used to choose the limits (25) | 0.86 | 0.98 |
+
+The limit of 8 osu!pixels per ms lies between the fastest 10% of jumps in known one-handed replays (at most 5.1) and in replays with an index above 0.95 (at least 11.5). A limit of 10 gives nearly the same results, while 6 raises some players who aim with one finger.
 
 ## Order of work
 

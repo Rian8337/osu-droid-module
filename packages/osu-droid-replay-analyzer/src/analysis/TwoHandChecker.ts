@@ -16,7 +16,7 @@ export class TwoHandChecker {
     // 1. `AimingTouchFinder` finds the touch that was on each object when it was hit.
     // 2. `TwoHandLikelihoodCalculator` compares the touches of consecutive objects to find how likely it is that they
     //    came from different fingers. How two hands are recognized is explained there.
-    // 3. `TwoHandIndexCalculator` weighs the likelihoods by how difficult the objects are to aim.
+    // 3. `TwoHandIndexCalculator` weighs the likelihoods of the jumps by how difficult the objects are to aim.
 
     /**
      * The beatmap to analyze.
@@ -65,15 +65,18 @@ export class TwoHandChecker {
 
         const touches = new AimingTouchFinder(this.beatmap, this.data).find();
 
-        const likelihoods = new TwoHandLikelihoodCalculator(
+        const likelihoodCalculator = new TwoHandLikelihoodCalculator(
             this.beatmap,
             touches,
-        ).calculate();
+        );
+
+        const likelihoods = likelihoodCalculator.calculate();
 
         return {
             twoHandIndex: TwoHandIndexCalculator.calculate(
                 difficultAimSections,
                 likelihoods,
+                likelihoods.map((_, i) => likelihoodCalculator.isJump(i)),
             ),
             likelihoods,
         };

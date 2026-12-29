@@ -1,11 +1,5 @@
-import {
-    DroidPlayableBeatmap,
-    MathUtils,
-    PlaceableHitObject,
-    Slider,
-    Utils,
-} from "@rian8337/osu-base";
-import { FlickDetector } from "./FlickDetector";
+import { DroidPlayableBeatmap, MathUtils, Utils } from "@rian8337/osu-base";
+import { FingerSpeedChecker } from "./FingerSpeedChecker";
 import { AimingTouch } from "./structures/AimingTouch";
 
 /**
@@ -48,19 +42,15 @@ interface Jump {
     readonly time: number;
 
     /**
-     * Whether a new touch aimed the second object too soon for one finger to have pressed both.
-     */
-    readonly isTooFast: boolean;
-
-    /**
      * How the finger that aims changed.
      */
     readonly transition: Transition;
 
     /**
-     * Whether the finger that aimed the first object flicked toward the second object, or `null` if that cannot be told.
+     * Whether one finger could not have aimed both objects, or `null` if that cannot be told. It cannot be told for a
+     * drag, as the finger was not lifted.
      */
-    readonly isFlick: boolean | null;
+    readonly isTooFast: boolean | null;
 }
 
 /**
@@ -79,8 +69,11 @@ export class TwoHandLikelihoodCalculator {
     // on the screen, or taps on the side, also holds an index.
     //
     // The same index is not evidence of one finger. Two fingers that never touch the screen together also get the same
-    // index every time. These jumps are judged by the jumps around them instead, and are left unknown when those do not
-    // tell either. Assuming one finger would let players hide a second one by lifting early.
+    // index every time. These jumps are judged by whether one finger could have made the jumps around them: a finger has
+    // to travel to the next object, while a second finger can already be waiting there.
+    //
+    // A single jump says little, as a finger is sometimes recorded late or lifted early. When there are too few jumps
+    // around it to tell, the jump is left unknown.
     //
     // All constants below are expected to be tuned.
 
@@ -91,8 +84,8 @@ export class TwoHandLikelihoodCalculator {
     /**
      * The least time between two objects for one finger to be able to press both, in milliseconds of real time.
      */
-    // A finger that is lifted between two objects needs time to press again, even when they are close together. When there
-    // is less time, a second finger may have helped. A finger that stays down can be dragged at any speed.
+    // This is only for objects that are close together. Jumps are judged by how fast the finger would have to move. A
+    // finger that stays down can be dragged at any speed.
     static readonly minPressInterval = 100;
 
     /**
@@ -111,23 +104,16 @@ export class TwoHandLikelihoodCalculator {
     // Not 0, as a second aiming finger is still possible.
     private static readonly shiftedIndexLikelihood = 0.1;
 
-    // Not 1, as the evidence only comes from other jumps.
-    private static readonly maxSameIndexLikelihood = 0.9;
-
-    // The shares of changed indexes between which the likelihood of a jump with the same index rises. Players who
-    // alternate fingers change index on most jumps, while others rarely do. The likelihood rises gradually so that
-    // one more or one less change around a jump does not flip the result.
-    private static readonly minChangedIndexShare = 0.4;
-    private static readonly maxChangedIndexShare = 0.6;
-
-    // The share of flicks from which jumps with the same index are considered to be aimed with one finger. When two
-    // fingers alternate, some jumps still look like a flick by chance, so a few flicks are not enough.
-    private static readonly minFlickShare = 0.35;
+    // The shares of jumps that one finger could not have made between which the likelihood rises. A few are expected from
+    // one finger, as the times of touches are not exact. The likelihood rises gradually so that one more or one less of
+    // them around a jump does not flip the result.
+    private static readonly minTooFastShare = 0.1;
+    private static readonly maxTooFastShare = 0.3;
 
     // The touches that aimed an object, grouped by cursor index and sorted by time.
     private readonly aimingTouches: AimingTouch[][] = [];
 
-    private readonly flickDetector: FlickDetector;
+    private readonly fingerSpeedChecker: FingerSpeedChecker;
 
     /**
      * @param beatmap The beatmap that was played, with the mods of the replay applied.
@@ -137,7 +123,7 @@ export class TwoHandLikelihoodCalculator {
         private readonly beatmap: DroidPlayableBeatmap,
         private readonly touches: readonly (AimingTouch | null)[],
     ) {
-        this.flickDetector = new FlickDetector(beatmap);
+        this.fingerSpeedChecker = new FingerSpeedChecker(beatmap);
 
         for (const touch of touches) {
             if (!touch) {
@@ -171,31 +157,32 @@ export class TwoHandLikelihoodCalculator {
                 continue;
             }
 
-            const isTooFast =
-                previousTouch.group !== currentTouch.group &&
-                this.getRealTime(
-                    objects[i].startTime - objects[i - 1].endTime,
-                ) < TwoHandLikelihoodCalculator.minPressInterval;
+            if (!this.isJump(i)) {
+                // A finger that is lifted needs time to press again, even when the objects are close together.
+                const canPressAgain =
+                    previousTouch.group === currentTouch.group ||
+                    this.getRealTime(
+                        objects[i].startTime - objects[i - 1].endTime,
+                    ) >= TwoHandLikelihoodCalculator.minPressInterval;
 
-            if (!this.isJump(objects[i - 1], objects[i])) {
-                likelihoods[i] = isTooFast ? null : 0;
+                likelihoods[i] = canPressAgain ? 0 : null;
                 continue;
             }
+
+            const transition = this.getTransition(previousTouch, currentTouch);
 
             jumps.push({
                 objectIndex: i,
                 time: objects[i].startTime,
-                isTooFast,
-                transition: this.getTransition(previousTouch, currentTouch),
-                // A finger that follows a slider moves along it until the end. That can be toward the next object, no
-                // matter which finger aims it.
-                isFlick:
-                    objects[i - 1] instanceof Slider
+                transition,
+                isTooFast:
+                    transition === Transition.Drag
                         ? null
-                        : this.flickDetector.isFlick(
-                              objects[i - 1],
-                              objects[i],
+                        : // Two aiming fingers were seen, no matter how fast they were.
+                          transition === Transition.ChangedIndex ||
+                          this.fingerSpeedChecker.isTooFast(
                               previousTouch,
+                              currentTouch,
                           ),
             });
         }
@@ -211,10 +198,20 @@ export class TwoHandLikelihoodCalculator {
         return duration / this.beatmap.speedMultiplier;
     }
 
-    private isJump(
-        previous: PlaceableHitObject,
-        current: PlaceableHitObject,
-    ): boolean {
+    /**
+     * Determines whether an object is so far from the object before it that a second finger gives an advantage.
+     *
+     * @param index The index of the object.
+     */
+    isJump(index: number): boolean {
+        if (index === 0) {
+            return false;
+        }
+
+        const { objects } = this.beatmap.hitObjects;
+        const current = objects[index];
+        const previous = objects[index - 1];
+
         return (
             previous.stackedEndPosition.getDistance(current.stackedPosition) >
             TwoHandLikelihoodCalculator.minJumpDistance * current.radius
@@ -284,16 +281,17 @@ export class TwoHandLikelihoodCalculator {
         index: number,
     ): number | null {
         const {
-            maxChangedIndexShare,
-            maxSameIndexLikelihood,
             maxSurroundingTime,
-            minChangedIndexShare,
-            minFlickShare,
+            maxTooFastShare,
+            minSurroundingJumps,
+            minTooFastShare,
             shiftedIndexLikelihood,
             surroundingJumps,
         } = TwoHandLikelihoodCalculator;
 
-        switch (jumps[index].transition) {
+        const jump = jumps[index];
+
+        switch (jump.transition) {
             case Transition.Drag:
                 return 0;
 
@@ -301,60 +299,35 @@ export class TwoHandLikelihoodCalculator {
                 return 1;
         }
 
-        if (jumps[index].isTooFast) {
+        // A finger that is dragged to the next object says nothing about how fast it is above the screen.
+        const lifted = jumps
+            .slice(
+                Math.max(0, index - surroundingJumps),
+                index + surroundingJumps + 1,
+            )
+            .filter(
+                (j) =>
+                    j.isTooFast !== null &&
+                    this.getRealTime(Math.abs(j.time - jump.time)) <=
+                        maxSurroundingTime,
+            );
+
+        if (lifted.length < minSurroundingJumps) {
             return null;
         }
 
-        const surrounding = [
-            ...jumps.slice(Math.max(0, index - surroundingJumps), index),
-            ...jumps.slice(index + 1, index + 1 + surroundingJumps),
-        ].filter(
-            (j) =>
-                this.getRealTime(Math.abs(j.time - jumps[index].time)) <=
-                maxSurroundingTime,
-        );
-
-        // Any other jump needs evidence of one finger. Without it, the jump is unknown.
-        // A finger that is dragged to the next object is not lifted, so it cannot flick.
-        const flickShare = this.getShare(
-            surrounding.filter(
-                (j) => j.transition !== Transition.Drag && j.isFlick !== null,
-            ),
-            (j) => j.isFlick === true,
-        );
-
-        if (flickShare < minFlickShare) {
-            return null;
-        }
-
-        // Two fingers can also flick by chance, so flicks do not outweigh frequent changes of index.
-        const changedIndexShare = this.getShare(
-            surrounding,
-            (j) => j.transition === Transition.ChangedIndex,
-        );
+        const tooFastShare =
+            lifted.filter((j) => j.isTooFast).length / lifted.length;
 
         return Math.max(
-            jumps[index].transition === Transition.ShiftedIndex
+            jump.transition === Transition.ShiftedIndex
                 ? shiftedIndexLikelihood
                 : 0,
-            maxSameIndexLikelihood *
-                MathUtils.smoothstep(
-                    changedIndexShare,
-                    minChangedIndexShare,
-                    maxChangedIndexShare,
-                ),
+            MathUtils.smoothstep(
+                tooFastShare,
+                minTooFastShare,
+                maxTooFastShare,
+            ),
         );
-    }
-
-    /**
-     * Calculates the share of jumps that meet a condition, or 0 if there are too few jumps.
-     */
-    private getShare(
-        jumps: readonly Jump[],
-        condition: (jump: Jump) => boolean,
-    ): number {
-        return jumps.length < TwoHandLikelihoodCalculator.minSurroundingJumps
-            ? 0
-            : jumps.filter(condition).length / jumps.length;
     }
 }
