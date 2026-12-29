@@ -8,7 +8,12 @@ import {
 } from "./helpers/createReplay";
 
 describe("Test whether one finger could have moved between two touches", () => {
-    const check = (first: ReplayTouch, second: ReplayTouch, mods?: ModMap) => {
+    const check = (
+        first: ReplayTouch,
+        second: ReplayTouch,
+        mods?: ModMap,
+        method: "isTooFast" | "isFast" = "isTooFast",
+    ) => {
         const { beatmap, data } = createReplay({
             positions: [new Vector2(100, 192), new Vector2(400, 192)],
             touches: [first, second],
@@ -22,7 +27,7 @@ describe("Test whether one finger could have moved between two touches", () => {
                       (t) => data.cursorMovement[t.cursor].occurrenceGroups[0],
                   );
 
-        return new FingerSpeedChecker(beatmap).isTooFast(
+        return new FingerSpeedChecker(beatmap)[method](
             { cursorIndex: first.cursor, group: a },
             { cursorIndex: second.cursor, group: b },
         );
@@ -101,6 +106,16 @@ describe("Test whether one finger could have moved between two touches", () => {
         doubleTime.set(ModDoubleTime);
 
         expect(check(...touches, doubleTime)).toBe(true);
+    });
+
+    test("A fast movement that one finger can still make", () => {
+        const slow = createTouch(100, time, time + 80);
+        const fast = createTouch(100, time, time + 150);
+        const next = createTouch(400, time + 200, time + 280);
+
+        expect(check(fast, next)).toBe(false);
+        expect(check(fast, next, undefined, "isFast")).toBe(true);
+        expect(check(slow, next, undefined, "isFast")).toBe(false);
     });
 
     test("A touch that was never lifted cannot be told", () => {

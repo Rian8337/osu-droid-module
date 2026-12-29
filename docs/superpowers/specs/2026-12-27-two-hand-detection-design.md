@@ -58,13 +58,13 @@ A single finger has to lift before it can press again, and Android then normally
 | Close objects, new touch sooner than that | Unknown; counts as 1 |
 | Jump, new touch, different index | 1 |
 | Jump, new touch, different index, but the lower index was held by a touch that aimed nothing (a resting or tapping finger shifted the index) | As for the same index, but at least 0.1 |
-| Jump, new touch, same index | 0, rising to 1 as jumps that one finger could not have made become frequent around it |
+| Jump, new touch, same index | 0, rising to 1 as jumps that look like they needed a second finger become frequent around it |
 | Jump with fewer than 4 lifted jumps around it, itself included | Unknown; counts as 1 |
 | No aiming touch found | Unknown; counts as 1 |
 
 Two aiming touches that are down at the same time are always a genuine index change, never a shifted one.
 
-The same index does not prove one finger: two hands that never overlap both get index 0. What tells them apart is *finger speed*. One finger has to travel to the next object after it lifts, while a second finger can already be waiting there. One finger could not have made a jump when the next press comes within 10 ms of lifting, or needs more than 8 osu!pixels per ms. Genuine index changes count as such jumps too.
+The same index does not prove one finger: two hands that never overlap both get index 0. What tells them apart is *finger speed*. One finger has to travel to the next object after it lifts, while a second finger can already be waiting there. One finger could not have made a jump when the next press comes within 10 ms of lifting, or needs more than 8 osu!pixels per ms. Genuine index changes count as jumps that needed a second finger too.
 
 A single jump says little, so the share is taken over the jump and up to 8 lifted jumps on each side, at most 2 seconds away, the same limit as for joining sections. The likelihood rises from 0 at a share of 10% to 1 at 30%. Drags are left out of the share, since a finger that is not lifted has no speed above the screen.
 
@@ -72,7 +72,13 @@ The 100 ms are measured from the end of the previous object with the speed multi
 
 **A jump that one finger could have made counts as one finger**, so slow two-handed play without overlap is rated as one-handed. This was accepted by the maintainer (2026-12-29): on slow jumps a second hand helps little, and counting them as two hands took part of the one-hand rating from players who do use one finger. An absolute strain limit does not solve it, since known one-handed replays are as difficult as the unclear ones.
 
-Until 2026-12-29, the evidence for one finger was a *flick*: a movement toward the next object while lifting. Many one-finger players rarely flick, which left most of their jumps unknown. Once finger speed was used, flicks no longer changed the result, so they were removed.
+Between 5 and 8 osu!pixels per ms, one finger can make the jump but has to hurry. It is then seen moving to the next object just before it lifts: a *flick*. A jump at that speed without a flick counts as one that needed a second finger. A flick is a movement of more than 0.3 radii in the last 40 ms of a touch, within 30° of the direction to the next object. The angle matters: fingers also slide in other directions, and a long slide to the side is no sign of going to the next object.
+
+A missing flick only counts on fast jumps. On slower ones, many one-finger players do not flick, and counting it would take part of their rating. It also does not count after a slider, because the finger follows it until its end and does not leave it as it leaves a circle. It does count after a burst of close objects: a finger that stays on the burst has less time left to travel, so it has to hurry even more.
+
+The start of a touch is not used. A finger could keep sliding for a moment in the direction it came from, but that is almost never recorded, not even for known one-handed replays.
+
+At first, flicks were evidence for one finger on every jump, which left most jumps of players who rarely flick unknown. They were removed when finger speed was added, and came back in the form above on the same day.
 
 ### Aim weights
 
@@ -148,7 +154,7 @@ Consumers that recalculate scores without rereading the replay should store the 
 
 ### First look at the data
 
-> The flick measurements below are from before flicks were replaced by finger speed.
+> The flick measurements below are from when flicks were evidence for one finger on every jump, without a limit on the angle.
 
 73 replays from 29 players on 50 maps, measured on jumps longer than three object radii with a throwaway script:
 
@@ -189,6 +195,17 @@ On 239 replays, of which 165 were picked from the scores of the one-hand rework:
 | At least 25% of jumps with an index change, not used to choose the limits (25) | 0.86 | 0.98 |
 
 The limit of 8 osu!pixels per ms lies between the fastest 10% of jumps in known one-handed replays (at most 5.1) and in replays with an index above 0.95 (at least 11.5). A limit of 10 gives nearly the same results, while 6 raises some players who aim with one finger.
+
+Jumps faster than 5 osu!pixels per ms, between circles that are both jumps:
+
+| Replays | Share with a flick |
+| --- | --- |
+| Known one-handed 24508187 | 77% |
+| Known one-handed 24371266 | 88% |
+| At least 25% of jumps with an index change | 3% |
+| 24537985, which looks one-handed on slower jumps and two-handed on fast ones | 4% |
+
+With the missing flick, the average index of the known one-handed replays goes from 0.09 to 0.12, and that of 24537985 from 0.20 to 0.58. Leaving out jumps after a burst gives 0.10 and 0.49, but misses most of a part of 24537985 that the maintainer confirmed as two-handed, where bursts and jumps alternate. With a limit of 4 instead of 5, also without jumps after a burst, the known one-handed replays rise to 0.17. Only two of them have enough fast jumps to measure, so the limit is provisional.
 
 ## Order of work
 

@@ -379,6 +379,114 @@ describe("Test the likelihood that objects were aimed with two hands", () => {
         });
     });
 
+    describe("Fast jumps that one finger could still make", () => {
+        const fastInterval = 130;
+        const count = 20;
+
+        // Every touch lifts just early enough for one finger to reach the next object.
+        const createFastTouches = (
+            positions: readonly Vector2[],
+            withFlicks: boolean,
+        ) =>
+            createTouches(count, (i) => {
+                const time = firstObjectTime + i * fastInterval;
+                const { x } = positions[i];
+                const nextX = positions[i + 1]?.x ?? x;
+
+                return {
+                    cursor: 0,
+                    path: [
+                        [time, x, 192],
+                        [time + 60, x, 192],
+                        [
+                            time + 80,
+                            withFlicks ? x + (nextX - x) * 0.2 : x,
+                            192,
+                        ],
+                    ],
+                    up: time + 85,
+                };
+            });
+
+        const calculateFast = (
+            positions: readonly Vector2[],
+            withFlicks: boolean,
+        ) =>
+            calculate({
+                positions,
+                interval: fastInterval,
+                touches: createFastTouches(positions, withFlicks),
+            });
+
+        test("They need two fingers without flicks", () => {
+            const jumps = createJumps(count);
+
+            expect(calculateFast(jumps, true)).toEqual([
+                null,
+                ...zeros(count - 1),
+            ]);
+
+            expect(calculateFast(jumps, false)).toEqual([
+                null,
+                ...new Array<number>(count - 1).fill(1),
+            ]);
+        });
+
+        test("Flicks are expected after objects that are close together", () => {
+            // Two objects at every position, so that every jump starts from a short burst.
+            const bursts = Array.from(
+                { length: count },
+                (_, i) => new Vector2(getX(Math.floor(i / 2)), 192),
+            );
+
+            expect(calculateFast(bursts, true)).toEqual([
+                null,
+                ...zeros(count - 1),
+            ]);
+
+            // Only the jumps need two fingers, not the objects within a burst.
+            expect(calculateFast(bursts, false)).toEqual([
+                null,
+                ...Array.from({ length: count - 1 }, (_, i) => i % 2),
+            ]);
+        });
+
+        test("Flicks are not expected after sliders", () => {
+            const positions = Array.from(
+                { length: count },
+                (_, i) => new Vector2(i % 2 === 0 ? 50 : 450, 192),
+            );
+
+            expect(
+                calculate({
+                    positions,
+                    sliders: positions
+                        .map((_, i) => i)
+                        .filter((i) => i % 2 === 0),
+                    touches: positions.map(({ x }, i) => {
+                        const time = firstObjectTime + i * interval;
+
+                        return i % 2 === 0
+                            ? {
+                                  cursor: 0,
+                                  path: [
+                                      [time, x, 192],
+                                      [time + 100, x + 100, 192],
+                                      [time + 150, x + 100, 192],
+                                  ],
+                                  up: time + 155,
+                              }
+                            : {
+                                  cursor: 0,
+                                  path: [[time, x, 192]],
+                                  up: time + 85,
+                              };
+                    }),
+                }),
+            ).toEqual([null, ...zeros(count - 1)]);
+        });
+    });
+
     test("Jumps that are far away in time are not evidence", () => {
         const { maxSurroundingTime } = TwoHandLikelihoodCalculator;
 
