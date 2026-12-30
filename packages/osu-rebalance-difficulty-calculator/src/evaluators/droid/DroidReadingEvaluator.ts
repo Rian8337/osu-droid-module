@@ -22,6 +22,7 @@ export abstract class DroidReadingEvaluator {
     private static readonly densityDifficultyBase = 2.5;
     private static readonly preemptMultiplier = (227 * 14) / 15;
     private static readonly preemptStartingPoint = 500; // AR 9.66 in milliseconds
+    private static readonly twoHandPreemptExponent = 0.89;
     private static readonly minimumAngleRelevancyTime = 2000; // 2 seconds
     private static readonly maximumAngleRelevancyTime = 200;
 
@@ -200,10 +201,19 @@ export abstract class DroidReadingEvaluator {
                 : preemptDifficulty;
 
         // Apply multipliers to inherent difficulty and velocity factor.
-        const difficulty =
+        let difficulty =
             25 * baseDifficulty + 0.06 * velocityFactor * preemptDifficulty;
 
-        return difficulty * constantAngleNerfFactor;
+        difficulty *= constantAngleNerfFactor;
+
+        // Finding out where and when to aim takes the same skill with any number of hands, so only this difficulty
+        // depends on them. The exponent raises difficulties below 1, so it is capped to never make an object harder.
+        difficulty = Math.min(
+            difficulty,
+            Math.pow(difficulty, this.twoHandPreemptExponent),
+        );
+
+        return difficulty;
     }
 
     /**

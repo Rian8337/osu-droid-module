@@ -21,7 +21,6 @@ export class DroidReading extends Skill {
 
     private readonly skillMultiplier = 2.24;
     private readonly difficultyDecayBase = 0.8;
-    private readonly twoHandExponent = 0.89;
 
     /**
      * The duration for which the difficulty of objects is reduced, assuming the player has
@@ -141,13 +140,6 @@ export class DroidReading extends Skill {
         let difficulty = DroidReadingEvaluator.evaluateDifficultyOf(
             current,
             this.mods,
-        );
-
-        // Objects are easier to read when both hands share them. The penalty raises difficulties below 1, so it is
-        // capped to never make an object harder.
-        difficulty = Math.min(
-            difficulty,
-            Math.pow(difficulty, this.twoHandExponent),
         );
 
         if (this.mods.has(ModRelax)) {
