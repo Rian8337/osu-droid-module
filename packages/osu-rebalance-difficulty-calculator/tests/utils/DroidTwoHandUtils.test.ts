@@ -1,7 +1,7 @@
 import {
     BeatmapDecoder,
+    ModDoubleTime,
     ModFlashlight,
-    ModHidden,
     ModMap,
 } from "@rian8337/osu-base";
 import { readFileSync } from "fs";
@@ -26,9 +26,10 @@ const beatmap = new BeatmapDecoder().decode(
     ),
 ).result;
 
-// Hidden and Flashlight together make aim, flashlight and reading all differ between one and two hands.
+// Double Time and Flashlight together make aim, flashlight and reading all differ between one and two hands. Reading
+// only differs at high approach rates, which Double Time reaches.
 const mods = new ModMap();
-mods.set(new ModHidden());
+mods.set(new ModDoubleTime());
 mods.set(new ModFlashlight());
 
 const attributes = new DroidDifficultyCalculator().calculate(beatmap, mods);

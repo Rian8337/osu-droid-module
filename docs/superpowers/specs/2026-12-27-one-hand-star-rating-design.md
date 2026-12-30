@@ -33,14 +33,14 @@ Two hands make an object easier, which each skill expresses as an exponent below
 | --- | --- | --- | --- |
 | Aim (snap and agility, through `invertRatingSummation`) | 0.82 | 1 | 0.82 |
 | Flashlight | 0.9 | 1 | 0.9, not labelled as a touch penalty |
-| Reading | 0.89 | 1 | none; removed on 2026-10-30 |
+| Reading (high approach rates only, since 2026-12-30) | 0.89 | 1 | none; removed on 2026-10-30 |
 
 The two-hand flashlight and reading exponents are the ones osu!lazer uses for its Touch Device mod. For aim, osu!lazer uses plain powers of 0.93 for snap and 0.89 for agility.
 
 An exponent below 1 raises small values instead of lowering them, so two rules keep the order right:
 
 - **Aim and flashlight:** the one-hand difficulty of an object is the higher of its one-hand and two-hand values. The two-hand value stays exactly as it is today.
-- **Reading:** the two-hand difficulty of an object is the lower of its original and penalized values. The one-hand value stays exactly as it is today.
+- **Reading:** the two-hand difficulty of an object is the lower of its original and penalized values. The one-hand value stays exactly as it is today. Since 2026-12-30, this only applies to the difficulty of high approach rates: density, Hidden and Traceable are about finding out where and when to aim, which takes the same skill with any number of hands. The measurements below are from before that.
 
 So one-hand difficulty is never below two-hand difficulty. This held for aim, flashlight, reading and star rating on all 51 maps, each without mods, with Hidden and with Flashlight.
 
