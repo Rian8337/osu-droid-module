@@ -59,7 +59,7 @@ A single finger has to lift before it can press again, and Android then normally
 | Jump, new touch, different index | 1 |
 | Jump, new touch, different index, but the lower index was held by a touch that aimed nothing (a resting or tapping finger shifted the index) | As for the same index, but at least 0.1 |
 | Jump, new touch, same index | 0, rising to 1 as jumps that look like they needed a second finger become frequent around it |
-| Jump with fewer than 4 lifted jumps around it, itself included | Unknown; counts as 1 |
+| Jump with fewer than 4 lifted jumps around it, itself included | Unknown; counts as 1, or is left out if it is easy |
 | No aiming touch found | Unknown; counts as 1 |
 
 Two aiming touches that are down at the same time are always a genuine index change, never a shifted one.
@@ -75,6 +75,8 @@ The 100 ms are measured from the end of the previous object with the speed multi
 Between 5 and 8 osu!pixels per ms, one finger can make the jump but has to hurry. It is then seen moving to the next object just before it lifts: a *flick*. A jump at that speed without a flick counts as one that needed a second finger. A flick is a movement of more than 0.3 radii in the last 40 ms of a touch, within 30° of the direction to the next object. The angle matters: fingers also slide in other directions, and a long slide to the side is no sign of going to the next object.
 
 A missing flick only counts on fast jumps. On slower ones, many one-finger players do not flick, and counting it would take part of their rating. It also does not count after a slider, because the finger follows it until its end and does not leave it as it leaves a circle. It does count after a burst of close objects: a finger that stays on the burst has less time left to travel, so it has to hurry even more.
+
+On slow maps, jumps are often too isolated to judge, and counting them as two hands gave scores without any sign of a second finger an index of up to 0.9. Such a jump is left out of the index when it does not look like it needed a second finger itself, and the beatmap does not require more than 2.5 osu!pixels per ms for it. That is the distance between the objects over the real time between them, not the speed of the finger. Counting these jumps as one hand instead would lower the index without evidence. Leaving out *every* easy jump, for example in the difficulty calculation, does not work: the hard jumps that are unknown then decide the index, and many maps have hardly any jumps left. The limit is a choice of which jumps are easy enough not to matter (2026-12-30).
 
 The start of a touch is not used. A finger could keep sliding for a moment in the direction it came from, but that is almost never recorded, not even for known one-handed replays.
 
@@ -104,7 +106,7 @@ Attributes cached before this change have no sections. The checker then returns 
 
 ### Index
 
-The index is the weighted average of the likelihoods of the jumps, with unknown jumps counting as 1. Close objects are left out: anyone can aim them with one finger, so they say nothing about the player, and long streams would hide jumps that were aimed with two hands. When jumps are less than 5% of the total weight, all objects count instead, as so few jumps cannot speak for the whole score.
+The index is the weighted average of the likelihoods of the jumps, with unknown jumps counting as 1. Close objects are left out: anyone can aim them with one finger, so they say nothing about the player, and long streams would hide jumps that were aimed with two hands. Easy jumps that are too isolated to judge are left out of everything, as if they were not in the beatmap. When jumps are less than 5% of the remaining weight, all remaining objects count instead, as so few jumps cannot speak for the whole score.
 
 The index defaults to 1 whenever it could not be measured: the replay cannot be matched to the beatmap, or the attributes have no aim sections or belong to another version of the beatmap. At an index of 1 a score is rated as two-handed, which is today's value, so an unmeasured score keeps its current value, and consumers can store the index as a plain number that defaults to 1. The cost is that a stored 1 does not say whether the score was two-handed or never measured. Both are rated the same.
 

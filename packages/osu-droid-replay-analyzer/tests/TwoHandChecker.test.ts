@@ -117,6 +117,52 @@ describe("Test two-hand check", () => {
         expect(likelihoods[5]).toBeLessThan(0.5);
     });
 
+    test("Easy jumps that are too isolated to judge do not count", () => {
+        const slowInterval = 1800;
+        const getSlowTime = (index: number) =>
+            firstObjectTime + index * slowInterval;
+
+        const checkSlow = (cursor: number, heldUntil: number) =>
+            check({
+                interval: slowInterval,
+                touches: createTouches((i) => ({
+                    cursor: i === 5 ? cursor : 0,
+                    path: [[getSlowTime(i), getX(i), 192]],
+                    up: getSlowTime(i) + (i === 4 ? heldUntil : 85),
+                })),
+            });
+
+        // The fifth touch is still down when the sixth one starts, so the jumps to and from the sixth object needed
+        // another finger. All other jumps have too few jumps around them.
+        const overlapping = checkSlow(1, slowInterval + 50);
+
+        expect(overlapping.likelihoods.filter((l) => l === null)).toHaveLength(
+            objectCount - 2,
+        );
+        expect(overlapping.twoHandIndex).toBe(1);
+
+        // Only the jump that was dragged can be judged.
+        const dragged = check({
+            interval: slowInterval,
+            touches: createTouches((i) => ({
+                cursor: 0,
+                path:
+                    i === 4
+                        ? [
+                              [getSlowTime(4), getX(4), 192],
+                              [getSlowTime(5), getX(5), 192],
+                          ]
+                        : [[getSlowTime(i), getX(i), 192]],
+                up: getSlowTime(i === 4 ? 5 : i) + 85,
+            })).filter((_, i) => i !== 5),
+        });
+
+        expect(dragged.likelihoods.filter((l) => l === null)).toHaveLength(
+            objectCount - 1,
+        );
+        expect(dragged.twoHandIndex).toBe(0);
+    });
+
     test("Nothing is measured when every object was missed", () => {
         expect(
             check({ touches: [drag], misses: positions.map((_, i) => i) }),

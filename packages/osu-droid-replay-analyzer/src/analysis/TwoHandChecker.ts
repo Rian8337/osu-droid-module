@@ -77,6 +77,11 @@ export class TwoHandChecker {
                 difficultAimSections,
                 likelihoods,
                 likelihoods.map((_, i) => likelihoodCalculator.isJump(i)),
+                likelihoods.map(
+                    (likelihood, i) =>
+                        likelihood === null &&
+                        likelihoodCalculator.isTooEasyToMatter(i),
+                ),
             ),
             likelihoods,
         };

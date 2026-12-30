@@ -504,6 +504,78 @@ describe("Test the likelihood that objects were aimed with two hands", () => {
         expect(calculateHops(maxSurroundingTime * 0.9)[5]).toBeNull();
     });
 
+    describe("Unknown jumps that are too easy to matter", () => {
+        const count = 4;
+
+        const isTooEasy = (
+            objectInterval: number,
+            options: Partial<CreateReplayOptions> = {},
+        ) => {
+            const { beatmap, data } = createReplay({
+                positions: createJumps(count),
+                interval: objectInterval,
+                // Lifting early leaves enough time to travel, so that the finger is never in a hurry.
+                touches: createTouches(count, (i) => ({
+                    ...createHop(0, i, objectInterval),
+                    up: firstObjectTime + i * objectInterval + 20,
+                })),
+                ...options,
+            });
+
+            const calculator = new TwoHandLikelihoodCalculator(
+                beatmap,
+                new AimingTouchFinder(beatmap, data).find(),
+            );
+
+            return calculator.isTooEasyToMatter(2);
+        };
+
+        // The jumps are 300 osu!pixels long.
+        const limit = 300 / TwoHandLikelihoodCalculator.maxEasySpeed;
+
+        test("Only slow jumps are", () => {
+            expect(isTooEasy(limit + 5)).toBe(true);
+            expect(isTooEasy(limit - 5)).toBe(false);
+        });
+
+        test("Speed-changing mods are considered", () => {
+            const mods = new ModMap();
+            mods.set(new ModDoubleTime());
+
+            expect(isTooEasy(limit * 1.5 + 5, { mods })).toBe(true);
+            expect(isTooEasy(limit * 1.5 - 5, { mods })).toBe(false);
+        });
+
+        test("Jumps that look like they needed a second finger are not", () => {
+            expect(
+                isTooEasy(interval, {
+                    touches: createTouches(count, (i) => ({
+                        ...createHop(0, i),
+                        up: firstObjectTime + (i + 1) * interval - 5,
+                    })),
+                }),
+            ).toBe(false);
+        });
+
+        test("Objects without a touch are not", () => {
+            expect(isTooEasy(interval, { misses: [2] })).toBe(false);
+        });
+
+        test("Close objects are not", () => {
+            expect(
+                isTooEasy(interval, {
+                    positions: new Array<Vector2>(count).fill(
+                        new Vector2(100, 192),
+                    ),
+                    touches: createTouches(count, (i) => ({
+                        ...createHop(0, i),
+                        path: [[firstObjectTime + i * interval, 100, 192]],
+                    })),
+                }),
+            ).toBe(false);
+        });
+    });
+
     test("Objects without a touch, and those after them, are unknown", () => {
         expect(
             calculate({

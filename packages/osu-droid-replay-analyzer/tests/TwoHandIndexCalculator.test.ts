@@ -12,7 +12,9 @@ describe("Test weighing likelihoods into a two-hand index", () => {
         sections: Parameters<typeof TwoHandIndexCalculator.calculate>[0],
         likelihoods: readonly (number | null)[],
         jumps = likelihoods.map(() => true),
-    ) => TwoHandIndexCalculator.calculate(sections, likelihoods, jumps);
+        ignored = likelihoods.map(() => false),
+    ) =>
+        TwoHandIndexCalculator.calculate(sections, likelihoods, jumps, ignored);
 
     test("Difficult sections weigh more", () => {
         expect(
@@ -47,6 +49,52 @@ describe("Test weighing likelihoods into a two-hand index", () => {
         ).toBeCloseTo(0.25);
 
         expect(calculate([createSection(0, 1, 1)], [null, null])).toBe(1);
+    });
+
+    test("Ignored objects have no effect", () => {
+        const sections = [createSection(0, 3, 4)];
+        const jumps = [true, true, true, true];
+
+        // Neither as two hands nor as one hand.
+        expect(
+            calculate(sections, [null, 1, 0, 0], jumps, [
+                true,
+                false,
+                false,
+                false,
+            ]),
+        ).toBeCloseTo(1 / 3);
+
+        expect(
+            calculate(sections, [null, null, null, 1], jumps, [
+                true,
+                true,
+                true,
+                false,
+            ]),
+        ).toBe(1);
+    });
+
+    test("Ignored objects have no effect when there are hardly any jumps", () => {
+        expect(
+            calculate(
+                [createSection(0, 3, 4)],
+                [null, 0, 0, 0],
+                [true, false, false, false],
+                [true, false, false, false],
+            ),
+        ).toBe(0);
+    });
+
+    test("The index is 1 when every object is ignored", () => {
+        expect(
+            calculate(
+                [createSection(0, 1, 2)],
+                [null, null],
+                [true, true],
+                [true, true],
+            ),
+        ).toBe(1);
     });
 
     test("The index is 1 when the sections are of another beatmap", () => {

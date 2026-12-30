@@ -81,9 +81,18 @@ export class TwoHandLikelihoodCalculator {
     // jumps, many players who aim with one finger do not flick, so a missing flick says nothing there.
     //
     // A single jump says little, as a finger is sometimes recorded late or lifted early. When there are too few jumps
-    // around it to tell, the jump is left unknown.
+    // around it to tell, the jump is left unknown. If it is also so slow that a second finger would hardly have helped, it
+    // is not worth guessing, and should be left out of the index.
     //
     // All constants below are expected to be tuned.
+
+    /**
+     * The highest speed that the beatmap can require for a jump to be easy with one finger, in osu!pixels per
+     * millisecond of real time.
+     */
+    // This is over the whole time between two objects, so it is lower than the limits for how fast a finger travels, which
+    // are only over the time that the finger is lifted.
+    static readonly maxEasySpeed = 2.5;
 
     // Relative to the radius of the object. A finger barely has to move between objects that are closer than this, so
     // a second finger gives no advantage.
@@ -226,6 +235,40 @@ export class TwoHandLikelihoodCalculator {
         return (
             previous.stackedEndPosition.getDistance(current.stackedPosition) >
             TwoHandLikelihoodCalculator.minJumpDistance * current.radius
+        );
+    }
+
+    /**
+     * Determines whether an object of unknown likelihood is a jump that is easy with one finger, and that does not look like
+     * it needed a second one. Such a jump says nothing about how the player aims.
+     *
+     * @param index The index of the object.
+     */
+    isTooEasyToMatter(index: number): boolean {
+        if (!this.isJump(index)) {
+            return false;
+        }
+
+        const previousTouch = this.touches[index - 1];
+        const currentTouch = this.touches[index];
+
+        // Without a touch, there is nothing that speaks against a second finger.
+        if (!previousTouch || !currentTouch) {
+            return false;
+        }
+
+        const { objects } = this.beatmap.hitObjects;
+        const previous = objects[index - 1];
+        const current = objects[index];
+
+        const distance = previous.stackedEndPosition.getDistance(
+            current.stackedPosition,
+        );
+        const duration = this.getRealTime(current.startTime - previous.endTime);
+
+        return (
+            distance <= TwoHandLikelihoodCalculator.maxEasySpeed * duration &&
+            this.needsSecondFinger(index, previousTouch, currentTouch) === false
         );
     }
 
