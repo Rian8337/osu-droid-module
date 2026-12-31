@@ -16,9 +16,9 @@ import { DroidDifficultyHitObject } from "../../preprocessing/DroidDifficultyHit
  */
 export abstract class DroidReadingEvaluator {
     private static readonly readingWindowSize = 3000; // 3 seconds
-    private static readonly hiddenMultiplier = 0.28;
+    private static readonly hiddenMultiplier = 0.25;
     private static readonly traceableMultiplier = 0.26;
-    private static readonly densityMultiplier = 2.3;
+    private static readonly densityMultiplier = 2;
     private static readonly densityDifficultyBase = 2.5;
     private static readonly preemptMultiplier = (227 * 14) / 15;
     private static readonly preemptStartingPoint = 500; // AR 9.66 in milliseconds
