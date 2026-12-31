@@ -307,7 +307,7 @@ export class DroidPerformanceCalculator extends PerformanceCalculator<
             return 0;
         }
 
-        let accuracyValue = 750 * Math.exp(-0.1 * this._deviation);
+        let accuracyValue = 700 * Math.exp(-0.1 * this._deviation);
 
         const ncircles = this.mods.has(ModScoreV2)
             ? this.totalHits - this.difficultyAttributes.spinnerCount
