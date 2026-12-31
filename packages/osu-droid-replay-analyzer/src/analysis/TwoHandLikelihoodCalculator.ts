@@ -322,7 +322,11 @@ export class TwoHandLikelihoodCalculator {
             return Transition.SameIndex;
         }
 
-        // One finger cannot make two touches at once.
+        // Touches that overlap always have different indices, but different indices do not mean that the touches overlapped.
+        // When a resting finger lifts, the finger that aims gets a lower index on its next press.
+        //
+        // One finger cannot make two touches at once, so an overlap proves that there are two. The check below misses this
+        // when the second finger takes the index that a resting finger left while the first finger is still down.
         if (this.areOverlapping(previous, current)) {
             return Transition.ChangedIndex;
         }
@@ -338,6 +342,9 @@ export class TwoHandLikelihoodCalculator {
             : Transition.ShiftedIndex;
     }
 
+    /**
+     * Determines whether two touches were on the screen at the same time.
+     */
     private areOverlapping(a: AimingTouch, b: AimingTouch): boolean {
         // A touch without an up event was held until the end of the replay.
         const aEnd = a.group.up?.time ?? Number.POSITIVE_INFINITY;
