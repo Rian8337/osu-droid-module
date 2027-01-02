@@ -161,17 +161,15 @@ export class DroidAim extends VariableLengthStrainSkill {
             );
         }
 
-        const snapDifficulty =
-            DroidSnapAimEvaluator.evaluateDifficultyOf(
-                current,
-                this.withSliders,
-            ) * this.skillMultiplierSnap;
+        const twoHandSnapDifficulty = this.calculateSnapDifficulty(
+            current,
+            true,
+        );
 
-        const agilityDifficulty =
-            DroidAgilityEvaluator.evaluateDifficultyOf(
-                current,
-                this.twoHanded,
-            ) * this.skillMultiplierAgility;
+        const twoHandAgilityDifficulty = this.calculateAgilityDifficulty(
+            current,
+            true,
+        );
 
         const flowDifficulty =
             DroidFlowAimEvaluator.evaluateDifficultyOf(
@@ -179,14 +177,50 @@ export class DroidAim extends VariableLengthStrainSkill {
                 this.withSliders,
             ) * this.skillMultiplierFlow;
 
-        return this.calculateTotalValue(
-            snapDifficulty,
-            agilityDifficulty,
+        // Any number of hands uses the same probability. With its own difficulty, one hand would flow more often, which
+        // can make an object easier than with two hands.
+        const pSnap = this.calculateSnapProbability(
+            twoHandSnapDifficulty,
+            twoHandAgilityDifficulty,
             flowDifficulty,
+        );
+
+        return this.calculateTotalValue(
+            this.twoHanded
+                ? twoHandSnapDifficulty
+                : this.calculateSnapDifficulty(current, false),
+            this.twoHanded
+                ? twoHandAgilityDifficulty
+                : this.calculateAgilityDifficulty(current, false),
+            flowDifficulty,
+            pSnap,
         );
     }
 
-    private calculateTotalValue(
+    private calculateSnapDifficulty(
+        current: DroidDifficultyHitObject,
+        twoHanded: boolean,
+    ): number {
+        return (
+            DroidSnapAimEvaluator.evaluateDifficultyOf(
+                current,
+                this.withSliders,
+                twoHanded,
+            ) * this.skillMultiplierSnap
+        );
+    }
+
+    private calculateAgilityDifficulty(
+        current: DroidDifficultyHitObject,
+        twoHanded: boolean,
+    ): number {
+        return (
+            DroidAgilityEvaluator.evaluateDifficultyOf(current, twoHanded) *
+            this.skillMultiplierAgility
+        );
+    }
+
+    private calculateSnapProbability(
         snapDifficulty: number,
         agilityDifficulty: number,
         flowDifficulty: number,
@@ -196,22 +230,29 @@ export class DroidAim extends VariableLengthStrainSkill {
         // velocity changes while snapping. This means snapping every circle on a stream requires an enormous
         // amount of agility at which point it is easier to flow.
 
-        let combinedSnapDifficulty = MathUtils.norm(
+        const combinedSnapDifficulty = MathUtils.norm(
             this.combinedSnapNormExponent,
             snapDifficulty,
             agilityDifficulty,
         );
 
-        const pSnap = this.calculateSnapFlowProbability(
+        return this.calculateSnapFlowProbability(
             flowDifficulty / combinedSnapDifficulty,
         );
+    }
 
+    private calculateTotalValue(
+        snapDifficulty: number,
+        agilityDifficulty: number,
+        flowDifficulty: number,
+        pSnap: number,
+    ): number {
         const pFlow = 1 - pSnap;
 
         snapDifficulty = this.adjustForHands(snapDifficulty);
         agilityDifficulty = this.adjustForHands(agilityDifficulty);
 
-        combinedSnapDifficulty = MathUtils.norm(
+        let combinedSnapDifficulty = MathUtils.norm(
             this.combinedSnapNormExponent,
             snapDifficulty,
             agilityDifficulty,

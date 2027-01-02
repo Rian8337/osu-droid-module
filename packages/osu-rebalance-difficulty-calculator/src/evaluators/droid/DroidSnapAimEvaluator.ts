@@ -12,6 +12,11 @@ export abstract class DroidSnapAimEvaluator {
     private static readonly sliderMultiplier = 1.3;
     private static readonly velocityChangeMultiplier = 0.8;
 
+    // One hand has to travel every jump and follow every change in velocity by itself. Wide angles, sliders and small
+    // circles do not get easier with a second hand, so they have no one-hand multiplier.
+    private static readonly oneHandVelocityMultiplier = 1.05;
+    private static readonly oneHandVelocityChangeMultiplier = 1.2;
+
     private static readonly angleRepetitionNoteLimit = 6;
     private static readonly maximumRepetitionNerf = 0.18;
     private static readonly maximumVectorInfluence = 0.5;
@@ -26,10 +31,12 @@ export abstract class DroidSnapAimEvaluator {
      *
      * @param current The current object.
      * @param withSliders Whether to take slider difficulty into account.
+     * @param twoHanded Whether the object is aimed with two hands. Defaults to `true`.
      */
     static evaluateDifficultyOf(
         current: DroidDifficultyHitObject,
         withSliders: boolean,
+        twoHanded = true,
     ): number {
         if (
             current.object instanceof Spinner ||
@@ -66,6 +73,10 @@ export abstract class DroidSnapAimEvaluator {
         // Start strain with regular velocity.
         let strain = currentVelocity;
 
+        if (!twoHanded) {
+            strain *= this.oneHandVelocityMultiplier;
+        }
+
         strain *= this.calculateVectorAngleRepetition(current, last);
 
         strain += this.calculateWideAngleBonus(
@@ -83,6 +94,7 @@ export abstract class DroidSnapAimEvaluator {
             currentDistance,
             current,
             last,
+            twoHanded,
         );
 
         if (current.object instanceof Slider && withSliders) {
@@ -188,6 +200,7 @@ export abstract class DroidSnapAimEvaluator {
         currentDistance: number,
         current: DroidDifficultyHitObject,
         last: DroidDifficultyHitObject,
+        twoHanded: boolean,
     ): number {
         if (Math.max(prevVelocity, currentVelocity) === 0) {
             return 0;
@@ -234,7 +247,12 @@ export abstract class DroidSnapAimEvaluator {
             3,
         );
 
-        return velocityChangeBonus * this.velocityChangeMultiplier;
+        return (
+            velocityChangeBonus *
+            (twoHanded
+                ? this.velocityChangeMultiplier
+                : this.oneHandVelocityChangeMultiplier)
+        );
     }
 
     private static calculateSliderBonus(

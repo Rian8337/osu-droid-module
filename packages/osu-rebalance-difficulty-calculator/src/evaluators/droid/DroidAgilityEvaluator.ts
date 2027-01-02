@@ -13,6 +13,7 @@ import { DroidSnapAimEvaluator } from "./DroidSnapAimEvaluator";
 export abstract class DroidAgilityEvaluator {
     private static readonly previousDeltaInfluence = 0.5;
     private static readonly angleSwitchingBonus = 0.8;
+    private static readonly oneHandAngleSwitchingBonus = 1.2;
 
     /**
      * Evaluates the difficulty of fast aiming the current object.
@@ -56,6 +57,7 @@ export abstract class DroidAgilityEvaluator {
         const angleSwitchingBonus = this.calculateAngleSwitchingBonus(
             current,
             prev,
+            twoHanded,
         );
 
         // This grows slower with speed than in osu!standard since osu!droid
@@ -80,6 +82,7 @@ export abstract class DroidAgilityEvaluator {
     private static calculateAngleSwitchingBonus(
         current: DroidDifficultyHitObject,
         prev: DroidDifficultyHitObject | null,
+        twoHanded: boolean,
     ): number {
         if (current.angle === null || typeof prev?.angle !== "number") {
             return 0;
@@ -113,7 +116,9 @@ export abstract class DroidAgilityEvaluator {
                 prev.normalizedRadius,
                 prev.normalizedDiameter,
             ) *
-            this.angleSwitchingBonus
+            (twoHanded
+                ? this.angleSwitchingBonus
+                : this.oneHandAngleSwitchingBonus)
         );
     }
 }
